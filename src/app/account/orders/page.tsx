@@ -1,12 +1,14 @@
-import type { Metadata, Route } from "next"
+import type { Metadata } from "next"
 import Image from "next/image"
 import Link from "next/link"
 
 import { Button } from "@/components/ui/button"
+import { Card } from "@/components/ui/card"
 import { requireUser } from "@/features/auth/session"
 import { OrderStatusBadge } from "@/features/orders/components/OrderStatusBadge"
 import { listOrders } from "@/features/orders/queries"
 import { formatPrice } from "@/lib/format"
+import { route } from "@/lib/route"
 
 export const metadata: Metadata = { title: "Orders" }
 
@@ -51,45 +53,47 @@ export default async function OrdersPage() {
             )?.imageUrl
             return (
               <li key={order.id}>
-                <Link
-                  href={
-                    `/account/orders/${order.number}` as Route
-                  }
-                  className="flex gap-4 rounded-lg border border-border p-4 hover:bg-accent/40"
-                >
-                  <div className="relative h-20 w-16 shrink-0 overflow-hidden rounded-md bg-muted">
-                    {image && (
-                      <Image
-                        src={image}
-                        alt=""
-                        fill
-                        sizes="64px"
-                        className="object-cover"
-                      />
+                <Card className="py-0 hover:bg-accent/40">
+                  <Link
+                    href={route(
+                      `/account/orders/${order.number}`
                     )}
-                  </div>
-                  <div className="min-w-0 flex-1 space-y-1">
-                    <p className="flex flex-wrap items-center gap-2 font-medium">
-                      {order.number}
-                      <OrderStatusBadge
-                        status={order.status}
-                      />
+                    className="flex gap-4 p-4"
+                  >
+                    <div className="relative h-20 w-16 shrink-0 overflow-hidden rounded-md bg-muted">
+                      {image && (
+                        <Image
+                          src={image}
+                          alt=""
+                          fill
+                          sizes="64px"
+                          className="object-cover"
+                        />
+                      )}
+                    </div>
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <p className="flex flex-wrap items-center gap-2 font-medium">
+                        {order.number}
+                        <OrderStatusBadge
+                          status={order.status}
+                        />
+                      </p>
+                      <p className="text-sm text-muted-foreground">
+                        {date.format(order.placedAt)} ·{" "}
+                        {count}{" "}
+                        {count === 1 ? "item" : "items"}
+                      </p>
+                      <p className="truncate text-sm text-muted-foreground">
+                        {order.items
+                          .map((i) => i.name)
+                          .join(", ")}
+                      </p>
+                    </div>
+                    <p className="font-semibold">
+                      {formatPrice(order.totalCents)}
                     </p>
-                    <p className="text-sm text-muted-foreground">
-                      {date.format(order.placedAt)} ·{" "}
-                      {count}{" "}
-                      {count === 1 ? "item" : "items"}
-                    </p>
-                    <p className="truncate text-sm text-muted-foreground">
-                      {order.items
-                        .map((i) => i.name)
-                        .join(", ")}
-                    </p>
-                  </div>
-                  <p className="font-semibold">
-                    {formatPrice(order.totalCents)}
-                  </p>
-                </Link>
+                  </Link>
+                </Card>
               </li>
             )
           })}

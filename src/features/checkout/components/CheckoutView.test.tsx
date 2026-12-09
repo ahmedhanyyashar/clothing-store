@@ -97,7 +97,21 @@ describe("CheckoutView", () => {
     ).toBeInTheDocument()
   })
 
-  it("shows the items, the default address and the totals with shipping", async () => {
+  it("REQ-PRV-02: links to the terms and the privacy policy", async () => {
+    lookup.mockResolvedValue([tee])
+    fill({ size: "M", quantity: 1 })
+
+    render(<CheckoutView addresses={[home]} />)
+
+    expect(
+      await screen.findByRole("link", { name: /terms/i })
+    ).toHaveAttribute("href", "/terms")
+    expect(
+      screen.getByRole("link", { name: /privacy/i })
+    ).toHaveAttribute("href", "/privacy")
+  })
+
+  it("REQ-ORD-02, REQ-ORD-03: shows the items, the default address and the totals with shipping", async () => {
     lookup.mockResolvedValue([tee])
     fill({ size: "M", quantity: 2 })
 
@@ -124,7 +138,7 @@ describe("CheckoutView", () => {
     ).toHaveTextContent("$45.00")
   })
 
-  it("does not charge shipping once the order is large enough", async () => {
+  it("REQ-ORD-03: does not charge shipping once the order is large enough", async () => {
     lookup.mockResolvedValue([{ ...tee, priceCents: 4000 }])
     fill({ size: "M", quantity: 2 })
 
@@ -173,6 +187,9 @@ describe("CheckoutView", () => {
       items: [{ productId: "tee", size: "M", quantity: 2 }],
     })
     expect(useCartStore.getState().lines).toEqual([])
+    expect(
+      screen.queryByRole("alert")
+    ).not.toBeInTheDocument()
   })
 
   it("pays by card by default, and goes to Stripe's page with the order made", async () => {
@@ -274,7 +291,7 @@ describe("CheckoutView", () => {
     )
   })
 
-  it("sends a double click once", async () => {
+  it("REQ-ORD-06: sends a double click once", async () => {
     lookup.mockResolvedValue([tee])
     place.mockReturnValue(new Promise(() => {}))
     fill({ size: "M", quantity: 1 })
@@ -369,7 +386,7 @@ describe("CheckoutView", () => {
     expect(placeButton()).toBeDisabled()
   })
 
-  it("asks for an address first, and links to adding one that brings the shopper back", async () => {
+  it("REQ-ORD-02: asks for an address first, and links to adding one that brings the shopper back", async () => {
     lookup.mockResolvedValue([tee])
     fill({ size: "M", quantity: 1 })
 

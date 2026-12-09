@@ -9,6 +9,7 @@ import {
   vi,
 } from "vitest"
 
+import { checkAccountDeletableAction } from "@/features/account/actions"
 import { authClient } from "@/features/auth/client"
 
 import { DeleteAccount } from "./delete-account"
@@ -18,6 +19,9 @@ const refresh = vi.fn()
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push, refresh }),
+}))
+vi.mock("@/features/account/actions", () => ({
+  checkAccountDeletableAction: vi.fn(),
 }))
 vi.mock("@/features/auth/client", () => ({
   authClient: { deleteUser: vi.fn() },
@@ -40,7 +44,12 @@ const confirm = (
     })
   )
 
-beforeEach(() => vi.resetAllMocks())
+beforeEach(() => {
+  vi.resetAllMocks()
+  vi.mocked(checkAccountDeletableAction).mockResolvedValue({
+    ok: true,
+  })
+})
 
 describe("DeleteAccount", () => {
   it("asks for confirmation before anything is deleted", async () => {
@@ -88,6 +97,32 @@ describe("DeleteAccount", () => {
       password: "my-password-123",
     })
     expect(refresh).toHaveBeenCalled()
+  })
+
+  it("REQ-ACC-08: keeps the account and says why while an order is on its way", async () => {
+    vi.mocked(
+      checkAccountDeletableAction
+    ).mockResolvedValue({
+      ok: false,
+      message:
+        "You have an order that is not delivered yet.",
+    })
+    render(<DeleteAccount withPassword />)
+    const user = await openDialog()
+
+    await user.type(
+      screen.getByLabelText(
+        "Enter your password to confirm"
+      ),
+      "my-password-123"
+    )
+    await confirm(user)
+
+    expect(
+      await screen.findByRole("alert")
+    ).toHaveTextContent("not delivered yet")
+    expect(authClient.deleteUser).not.toHaveBeenCalled()
+    expect(push).not.toHaveBeenCalled()
   })
 
   it("keeps the account and says why when the password is wrong", async () => {

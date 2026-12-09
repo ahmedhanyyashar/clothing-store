@@ -25,6 +25,7 @@ import {
   FormMessage,
 } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
+import { checkAccountDeletableAction } from "@/features/account/actions"
 import { authClient } from "@/features/auth/client"
 import {
   deleteAccountSchema,
@@ -53,6 +54,11 @@ export function DeleteAccount({
   async function onSubmit({
     password,
   }: DeleteAccountInput) {
+    const deletable = await checkAccountDeletableAction()
+    if (!deletable.ok) {
+      form.setError("root", { message: deletable.message })
+      return
+    }
     const { error } = await authClient.deleteUser(
       withPassword ? { password } : {}
     )

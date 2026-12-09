@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
   Card,
@@ -61,9 +62,9 @@ export default async function AddressesPage() {
                     <CardTitle className="flex items-center gap-2">
                       {name}
                       {address.isDefault && (
-                        <span className="rounded-md bg-accent px-2 py-0.5 text-xs font-medium">
+                        <Badge variant="secondary">
                           Default
-                        </span>
+                        </Badge>
                       )}
                     </CardTitle>
                     <CardDescription>

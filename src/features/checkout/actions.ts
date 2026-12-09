@@ -1,22 +1,14 @@
 "use server"
 
 import { requireUser } from "@/features/auth/session"
-import {
-  cancelOrder,
-  type CancelResult,
-} from "@/features/orders/cancel"
 import { sendOrderConfirmation } from "@/features/orders/email"
 import {
   placeOrder,
   type LineProblem,
 } from "@/features/orders/place"
 import { placeOrderSchema } from "@/features/orders/validations"
-import {
-  expireSession,
-  paymentUrlFor,
-} from "@/features/payments/checkout"
+import { paymentUrlFor } from "@/features/payments/checkout"
 import { abandonCardOrder } from "@/features/payments/unpaid"
-import { prisma } from "@/lib/db/client"
 import { logger } from "@/lib/logger"
 
 export type PlaceOrderActionResult =
@@ -98,22 +90,4 @@ export async function placeOrderAction(
     )
   }
   return { ok: true, number: result.number }
-}
-
-export async function cancelOrderAction(
-  number: string
-): Promise<CancelResult> {
-  const user = await requireUser("/account/orders")
-  const result = await cancelOrder(user.id, number)
-
-  if (result === "cancelled") {
-    // close the payment page too, so the order cannot be paid afterwards
-    const order = await prisma.order.findFirst({
-      where: { userId: user.id, number },
-      select: { stripeSessionId: true },
-    })
-    if (order?.stripeSessionId)
-      await expireSession(order.stripeSessionId)
-  }
-  return result
 }

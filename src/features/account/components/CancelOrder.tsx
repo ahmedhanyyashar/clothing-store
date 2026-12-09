@@ -16,7 +16,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
 import { Button } from "@/components/ui/button"
-import { cancelOrderAction } from "@/features/checkout/actions"
+import { cancelOrderAction } from "@/features/account/actions"
 
 /** Cancels a pending order after confirmation. The server decides if it still can. */
 export function CancelOrder({
