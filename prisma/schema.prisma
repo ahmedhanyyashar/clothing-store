@@ -113,6 +113,21 @@ model RateLimit {
   @@map("rate_limit")
 }
 
+// Mail that could not be delivered, kept until a later attempt succeeds.
+model EmailOutbox {
+  id        String   @id @default(cuid())
+  to        String
+  subject   String
+  html      String
+  text      String
+  attempts  Int      @default(1)
+  lastError String
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@map("email_outbox")
+}
+
 enum Category {
   MEN
   WOMEN
