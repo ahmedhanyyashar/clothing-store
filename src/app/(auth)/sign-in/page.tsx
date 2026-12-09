@@ -1,7 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 
-import { DemoSignIn } from "@/components/auth/DemoSignIn"
 import {
   Card,
   CardContent,
@@ -9,6 +8,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
+import { DemoSignIn } from "@/features/auth/components/DemoSignIn"
 import { getSafeRedirect } from "@/lib/utils"
 
 import { SignInForm } from "./form"

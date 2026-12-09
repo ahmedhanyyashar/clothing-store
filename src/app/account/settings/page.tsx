@@ -10,7 +10,7 @@ import {
 import {
   hasPassword,
   requireUser,
-} from "@/lib/auth/session"
+} from "@/features/auth/session"
 
 import { ChangePasswordForm } from "./change-password-form"
 import { DeleteAccount } from "./delete-account"

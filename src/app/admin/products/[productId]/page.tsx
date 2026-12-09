@@ -9,12 +9,12 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
+import { requireRole } from "@/features/auth/session"
 import { getAdminProduct } from "@/lib/admin/product-queries"
 import {
   priceText,
   type ProductInput,
 } from "@/lib/admin/product-validations"
-import { requireRole } from "@/lib/auth/session"
 
 export const metadata: Metadata = { title: "Edit product" }
 

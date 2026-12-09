@@ -12,7 +12,7 @@ vi.mock("next/navigation", () => ({
 vi.mock("@/lib/cart/actions", () => ({
   loadCartProducts: vi.fn(),
 }))
-vi.mock("@/lib/auth/client", () => ({
+vi.mock("@/features/auth/client", () => ({
   authClient: {
     useSession: () => ({ data: null, isPending: false }),
   },

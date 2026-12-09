@@ -6,8 +6,8 @@ import {
   vi,
 } from "vitest"
 
-import { auth } from "@/lib/auth/auth"
-import { hasPassword } from "@/lib/auth/session"
+import { auth } from "@/features/auth/auth"
+import { hasPassword } from "@/features/auth/session"
 import { prisma } from "@/lib/db/client"
 import { sendEmail } from "@/lib/email/mailer"
 import { placeOrder } from "@/lib/orders/place"

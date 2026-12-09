@@ -9,11 +9,11 @@ import {
   vi,
 } from "vitest"
 
-import { authClient } from "@/lib/auth/client"
+import { authClient } from "@/features/auth/client"
 
 import { ForgotPasswordForm } from "./form"
 
-vi.mock("@/lib/auth/client", () => ({
+vi.mock("@/features/auth/client", () => ({
   authClient: { requestPasswordReset: vi.fn() },
 }))
 

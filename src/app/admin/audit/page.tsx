@@ -13,8 +13,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import { requireRole } from "@/features/auth/session"
 import { listAudit } from "@/lib/admin/audit"
-import { requireRole } from "@/lib/auth/session"
 
 export const metadata: Metadata = { title: "Audit log" }
 

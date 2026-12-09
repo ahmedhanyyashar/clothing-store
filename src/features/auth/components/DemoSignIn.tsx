@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation"
 import { useState } from "react"
 
 import { Button } from "@/components/ui/button"
-import { authClient } from "@/lib/auth/client"
+import { authClient } from "@/features/auth/client"
 
 // The accounts `pnpm db:seed` creates (prisma/seed.ts has the same values). The
 // password is public on purpose: the buttons give everyone this access anyway.

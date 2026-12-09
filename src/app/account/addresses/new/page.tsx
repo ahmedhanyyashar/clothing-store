@@ -10,7 +10,7 @@ import {
 import { AddressForm } from "@/features/address/components/AddressForm"
 import { listAddresses } from "@/features/address/queries"
 import { MAX_ADDRESSES } from "@/features/address/validations"
-import { requireUser } from "@/lib/auth/session"
+import { requireUser } from "@/features/auth/session"
 import { getSafeRedirect } from "@/lib/utils"
 
 export const metadata: Metadata = { title: "Add address" }

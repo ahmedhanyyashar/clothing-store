@@ -9,11 +9,11 @@ import {
   vi,
 } from "vitest"
 
-import { authClient } from "@/lib/auth/client"
+import { authClient } from "@/features/auth/client"
 
 import { SignUpForm } from "./form"
 
-vi.mock("@/lib/auth/client", () => ({
+vi.mock("@/features/auth/client", () => ({
   authClient: {
     signIn: { social: vi.fn() },
     signUp: { email: vi.fn() },

@@ -14,7 +14,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { authClient } from "@/lib/auth/client"
+import { authClient } from "@/features/auth/client"
 
 // The session is read in the browser, so no page becomes dynamic just because
 // the header is on it. The placeholder keeps the layout from shifting.

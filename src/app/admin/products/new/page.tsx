@@ -8,7 +8,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import { requireRole } from "@/lib/auth/session"
+import { requireRole } from "@/features/auth/session"
 
 export const metadata: Metadata = { title: "Add product" }
 

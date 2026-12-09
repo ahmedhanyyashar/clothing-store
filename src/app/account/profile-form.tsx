@@ -15,11 +15,11 @@ import {
   FormMessage,
 } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
-import { authClient } from "@/lib/auth/client"
+import { authClient } from "@/features/auth/client"
 import {
   updateProfileSchema,
   type UpdateProfileInput,
-} from "@/lib/auth/validations"
+} from "@/features/auth/validations"
 
 export function ProfileForm({ name }: { name: string }) {
   const router = useRouter()

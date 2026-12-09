@@ -10,7 +10,7 @@ import {
   vi,
 } from "vitest"
 
-import { authClient } from "@/lib/auth/client"
+import { authClient } from "@/features/auth/client"
 
 import { ChangePasswordForm } from "./change-password-form"
 
@@ -21,7 +21,7 @@ vi.mock("sonner", () => ({
     error: vi.fn(),
   },
 }))
-vi.mock("@/lib/auth/client", () => ({
+vi.mock("@/features/auth/client", () => ({
   authClient: { changePassword: vi.fn() },
 }))
 
