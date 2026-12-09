@@ -49,7 +49,7 @@ describe("authentication", () => {
     )
   })
 
-  it("refuses to sign in until the address is verified", async () => {
+  it("REQ-ACC-02: refuses to sign in until the address is verified", async () => {
     await auth.api.signUpEmail({ body: account })
 
     await expect(
@@ -77,7 +77,7 @@ describe("authentication", () => {
     expect(result.user.email).toBe(account.email)
   })
 
-  it("rejects a password shorter than 12 characters", async () => {
+  it("REQ-ACC-01: rejects a password shorter than 12 characters", async () => {
     await expect(
       auth.api.signUpEmail({
         body: { ...account, password: "short" },
@@ -86,7 +86,7 @@ describe("authentication", () => {
     expect(await prisma.user.count()).toBe(0)
   })
 
-  it("answers a repeat sign-up like a new one, without creating a user", async () => {
+  it("REQ-ACC-01, NFR-SEC-04: answers a repeat sign-up like a new one, without creating a user", async () => {
     await auth.api.signUpEmail({ body: account })
     const original = await prisma.user.findUniqueOrThrow({
       where: { email: account.email },
@@ -107,7 +107,7 @@ describe("authentication", () => {
     ).toEqual(original)
   })
 
-  it("does not let a sign-up request choose its own role", async () => {
+  it("REQ-ADM-02: does not let a sign-up request choose its own role", async () => {
     const body = { ...account, role: "ADMIN" }
 
     await auth.api

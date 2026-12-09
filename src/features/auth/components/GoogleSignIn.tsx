@@ -5,7 +5,6 @@ import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { authClient } from "@/features/auth/client"
 
-/** "Continue with Google" and the divider that separates it from the form. */
 export function GoogleSignIn({
   redirectTo,
 }: {

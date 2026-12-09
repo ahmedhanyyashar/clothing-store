@@ -1,11 +1,11 @@
 "use client"
 
-import type { Route } from "next"
 import { useRouter } from "next/navigation"
 import { useState } from "react"
 
 import { Button } from "@/components/ui/button"
 import { authClient } from "@/features/auth/client"
+import { route } from "@/lib/route"
 
 // The accounts `pnpm db:seed` creates (prisma/seed.ts has the same values). The
 // password is public on purpose: the buttons give everyone this access anyway.
@@ -47,7 +47,7 @@ export function DemoSignIn({
       return
     }
     router.push(
-      (kind === "admin" ? "/admin" : redirectTo) as Route
+      route(kind === "admin" ? "/admin" : redirectTo)
     )
     router.refresh()
   }
