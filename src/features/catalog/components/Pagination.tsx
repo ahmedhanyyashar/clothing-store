@@ -1,14 +1,17 @@
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import Link from "next/link"
 
-import { shopHref } from "@/features/catalog/search-params"
-import { cn } from "@/lib/utils"
+import { Button } from "@/components/ui/button"
+import {
+  shopHref,
+  type Sort,
+} from "@/features/catalog/search-params"
 
 type View = {
   category: string[]
   type: string[]
   q: string
-  sort: "newest" | "price-asc" | "price-desc"
+  sort: Sort
 }
 
 /** At most `size` page numbers, kept around the current page. */
@@ -28,7 +31,6 @@ function visiblePages(
   )
 }
 
-/** Links to the other pages of the same filtered view. */
 export function Pagination({
   page,
   pageCount,
@@ -42,8 +44,6 @@ export function Pagination({
 
   const hrefFor = (target: number) =>
     shopHref({ ...view, page: target })
-  const linkClass =
-    "border-border hover:bg-accent inline-flex h-9 min-w-9 items-center justify-center rounded-md border px-3 text-sm"
 
   return (
     <nav aria-label="Pagination" className="mt-10">
@@ -51,56 +51,62 @@ export function Pagination({
         {/* the arrows keep their place at the ends, so the numbers do not move */}
         <li>
           {page > 1 ? (
-            <Link
-              href={hrefFor(page - 1)}
-              className={linkClass}
+            <Button asChild variant="outline">
+              <Link
+                href={hrefFor(page - 1)}
+                aria-label="Previous page"
+              >
+                <ChevronLeft />
+              </Link>
+            </Button>
+          ) : (
+            <Button
+              variant="outline"
+              disabled
               aria-label="Previous page"
             >
-              <ChevronLeft className="size-4" />
-            </Link>
-          ) : (
-            <span
-              aria-hidden="true"
-              className={cn(linkClass, "invisible")}
-            >
-              <ChevronLeft className="size-4" />
-            </span>
+              <ChevronLeft />
+            </Button>
           )}
         </li>
         {visiblePages(page, pageCount).map((target) => (
           <li key={target}>
-            <Link
-              href={hrefFor(target)}
-              aria-label={`Page ${target}`}
-              aria-current={
-                target === page ? "page" : undefined
+            <Button
+              asChild
+              variant={
+                target === page ? "default" : "outline"
               }
-              className={cn(
-                linkClass,
-                target === page &&
-                  "bg-primary text-primary-foreground hover:bg-primary"
-              )}
             >
-              {target}
-            </Link>
+              <Link
+                href={hrefFor(target)}
+                aria-label={`Page ${target}`}
+                aria-current={
+                  target === page ? "page" : undefined
+                }
+              >
+                {target}
+              </Link>
+            </Button>
           </li>
         ))}
         <li>
           {page < pageCount ? (
-            <Link
-              href={hrefFor(page + 1)}
-              className={linkClass}
+            <Button asChild variant="outline">
+              <Link
+                href={hrefFor(page + 1)}
+                aria-label="Next page"
+              >
+                <ChevronRight />
+              </Link>
+            </Button>
+          ) : (
+            <Button
+              variant="outline"
+              disabled
               aria-label="Next page"
             >
-              <ChevronRight className="size-4" />
-            </Link>
-          ) : (
-            <span
-              aria-hidden="true"
-              className={cn(linkClass, "invisible")}
-            >
-              <ChevronRight className="size-4" />
-            </span>
+              <ChevronRight />
+            </Button>
           )}
         </li>
       </ul>

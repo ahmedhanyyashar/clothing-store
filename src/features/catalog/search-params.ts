@@ -1,4 +1,3 @@
-import type { Route } from "next"
 import {
   createSearchParamsCache,
   createSerializer,
@@ -12,6 +11,7 @@ import type {
   Category,
   ProductType,
 } from "@/generated/prisma/enums"
+import { route } from "@/lib/route"
 
 import {
   CATEGORIES,
@@ -97,5 +97,5 @@ export function shopHref(
     page: number
   }> = {}
 ) {
-  return serialize("/shop", values) as Route
+  return route(serialize("/shop", values))
 }

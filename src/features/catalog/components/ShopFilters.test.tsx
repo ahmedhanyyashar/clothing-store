@@ -67,7 +67,7 @@ describe("ShopFilters", () => {
     expect(queryString).not.toContain("men%2C")
   })
 
-  it("starts again from the first page whenever a filter changes", async () => {
+  it("REQ-CAT-05: starts again from the first page whenever a filter changes", async () => {
     const { onUrlUpdate } = renderFilters("?page=3")
 
     await userEvent.click(

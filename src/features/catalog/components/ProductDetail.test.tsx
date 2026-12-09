@@ -49,15 +49,16 @@ describe("ProductInfo", () => {
     ).toBeInTheDocument()
   })
 
-  it("lets the shopper pick a size, and tells a screen reader which are sold out", () => {
-    render(<ProductInfo product={product} />)
+  it("shows what the page puts in its purchase slot", () => {
+    render(
+      <ProductInfo product={product}>
+        <button type="button">Buy it</button>
+      </ProductInfo>
+    )
 
     expect(
-      screen.getByRole("radio", { name: "30" })
-    ).toBeEnabled()
-    expect(
-      screen.getByRole("radio", { name: "32 (sold out)" })
-    ).toBeDisabled()
+      screen.getByRole("button", { name: "Buy it" })
+    ).toBeInTheDocument()
     expect(screen.getByText("In stock")).toBeInTheDocument()
   })
 
@@ -160,7 +161,7 @@ describe("ProductGallery", () => {
     ).not.toBeInTheDocument()
   })
 
-  it("renders a labelled placeholder when there are no images", () => {
+  it("REQ-CAT-06: renders a labelled placeholder when there are no images", () => {
     render(<ProductGallery images={[]} name="Tee" />)
 
     expect(

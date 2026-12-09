@@ -28,7 +28,7 @@ function daysAgo(days: number) {
 describe("listProducts", () => {
   beforeEach(resetDb)
 
-  it("returns the newest products first, one page at a time", async () => {
+  it("REQ-CAT-01: returns the newest products first, one page at a time", async () => {
     for (let day = 0; day < PAGE_SIZE + 2; day++) {
       await createProduct({
         name: `Item ${day}`,
@@ -64,7 +64,7 @@ describe("listProducts", () => {
     expect(new Set(ids).size).toBe(PAGE_SIZE + 3)
   })
 
-  it("filters by category and by type, alone or together", async () => {
+  it("REQ-CAT-02: filters by category and by type, alone or together", async () => {
     await createProduct({
       name: "Men tee",
       category: "MEN",
@@ -102,7 +102,7 @@ describe("listProducts", () => {
     ).toEqual(["Men tee"])
   })
 
-  it("accepts several categories or types at once", async () => {
+  it("REQ-CAT-02: accepts several categories or types at once", async () => {
     await createProduct({
       name: "Men tee",
       category: "MEN",
@@ -132,7 +132,7 @@ describe("listProducts", () => {
     ).toEqual(["Kids hoodie", "Women jeans"])
   })
 
-  it("searches names without regard to case", async () => {
+  it("REQ-CAT-03: searches names without regard to case", async () => {
     await createProduct({ name: "Classic White Tee" })
     await createProduct({ name: "Denim Jacket" })
 
@@ -146,7 +146,7 @@ describe("listProducts", () => {
     ])
   })
 
-  it("treats % and _ in a search as plain characters", async () => {
+  it("REQ-CAT-03: treats % and _ in a search as plain characters", async () => {
     await createProduct({ name: "Plain Tee" })
     await createProduct({ name: "100% Cotton Tee" })
 
@@ -160,7 +160,7 @@ describe("listProducts", () => {
     ).toBe(0)
   })
 
-  it("sorts by price in either direction", async () => {
+  it("REQ-CAT-04: sorts by price in either direction", async () => {
     await createProduct({ name: "Mid", priceCents: 5000 })
     await createProduct({ name: "Cheap", priceCents: 1000 })
     await createProduct({ name: "Dear", priceCents: 9000 })
