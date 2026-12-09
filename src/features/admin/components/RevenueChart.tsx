@@ -12,9 +12,9 @@ const dayLabel = (date: string) =>
   label.format(new Date(`${date}T00:00:00Z`))
 
 /**
- * Revenue per day as bars. The bars are for the eye; the table beside them is
- * what a screen reader gets, with every value, so nothing depends on seeing
- * the chart.
+ * Revenue per day as bars. The bars are for the eye; the table under them has
+ * every value and opens by keyboard, touch or mouse, so nothing depends on
+ * seeing or hovering over the chart.
  */
 export function RevenueChart({
   days,
@@ -41,7 +41,7 @@ export function RevenueChart({
         {days.map((day) => (
           <div
             key={day.date}
-            title={`${dayLabel(day.date)}: ${formatPrice(day.cents)}`}
+            data-bar
             className="flex-1 rounded-t bg-primary"
             style={{
               // a day with money always shows, even next to a much bigger one
@@ -54,23 +54,28 @@ export function RevenueChart({
           />
         ))}
       </div>
-      <table className="sr-only">
-        <caption>Revenue per day</caption>
-        <thead>
-          <tr>
-            <th scope="col">Day</th>
-            <th scope="col">Revenue</th>
-          </tr>
-        </thead>
-        <tbody>
-          {days.map((day) => (
-            <tr key={day.date}>
-              <th scope="row">{dayLabel(day.date)}</th>
-              <td>{formatPrice(day.cents)}</td>
+      <details className="mt-3 text-sm">
+        <summary className="cursor-pointer font-medium">
+          Show the values
+        </summary>
+        <table className="mt-2 w-full">
+          <caption>Revenue per day</caption>
+          <thead>
+            <tr>
+              <th scope="col">Day</th>
+              <th scope="col">Revenue</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {days.map((day) => (
+              <tr key={day.date}>
+                <th scope="row">{dayLabel(day.date)}</th>
+                <td>{formatPrice(day.cents)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </details>
     </figure>
   )
 }

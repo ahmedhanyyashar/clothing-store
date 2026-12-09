@@ -1,4 +1,4 @@
-import type { Metadata, Route } from "next"
+import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 
@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/table"
 import { listAudit } from "@/features/admin/audit"
 import { requireRole } from "@/features/auth/session"
+import { route } from "@/lib/route"
 
 export const metadata: Metadata = { title: "Audit log" }
 
@@ -41,7 +42,7 @@ export default async function AuditPage({
   // a page past the end is as missing as any other address
   if (page > pageCount) notFound()
   const href = (n: number) =>
-    `/admin/audit?page=${n}` as Route
+    route(`/admin/audit?page=${n}`)
 
   return (
     <>

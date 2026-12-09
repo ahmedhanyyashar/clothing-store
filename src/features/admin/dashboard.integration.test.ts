@@ -1,4 +1,10 @@
-import { beforeEach, describe, expect, it } from "vitest"
+import {
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest"
 
 import { prisma } from "@/lib/db/client"
 import {
@@ -41,7 +47,7 @@ async function paidOrder(
 }
 
 describe("revenue", () => {
-  it("counts paid orders on the day they were paid, in UTC", async () => {
+  it("REQ-ADM-04: counts paid orders on the day they were paid, in UTC", async () => {
     const before = await paidOrder(
       at("2026-11-07T23:59:59Z")
     )
@@ -81,7 +87,7 @@ describe("revenue", () => {
     )
   })
 
-  it("leaves out orders that are unpaid, failed or refunded", async () => {
+  it("REQ-ADM-04: leaves out orders that are unpaid, failed or refunded", async () => {
     const paid = await paidOrder(at("2026-11-08T08:00:00Z"))
     await paidOrder(null)
     const refunded = await paidOrder(
@@ -247,6 +253,18 @@ describe("running low", () => {
 
     expect((await getDashboard(NOW)).lowStock).toHaveLength(
       10
+    )
+  })
+})
+
+describe("a figure that cannot be loaded", () => {
+  it("REQ-ADM-04: raises an error instead of showing zero", async () => {
+    vi.spyOn(prisma.order, "count").mockRejectedValueOnce(
+      new Error("database down")
+    )
+
+    await expect(getDashboard(NOW)).rejects.toThrow(
+      "database down"
     )
   })
 })

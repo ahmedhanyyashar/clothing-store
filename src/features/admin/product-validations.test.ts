@@ -39,7 +39,7 @@ describe("parsePrice", () => {
     expect(parsePrice(text)).toBeNull()
   })
 
-  it("never goes through a fraction, so 19.99 and 0.07 are exact", () => {
+  it("REQ-APR-02: never goes through a fraction, so 19.99 and 0.07 are exact", () => {
     expect(parsePrice("19.99")).toBe(1999)
     expect(parsePrice("0.07")).toBe(7)
     expect(parsePrice("1.15")).toBe(115)
@@ -218,7 +218,7 @@ describe("productSchema", () => {
     for (const photo of [
       { id: "img1", key: KEY, url: "x" },
       { id: null, key: null, url: "x" },
-      { id: null, key: "@/lib/secret", url: "x" },
+      { id: null, key: "../secret", url: "x" },
       { id: null, key: "products/x.svg", url: "x" },
     ])
       expect(
@@ -228,7 +228,7 @@ describe("productSchema", () => {
       ).toBe(true)
   })
 
-  it(`allows at most ${MAX_PHOTOS} photos, and none twice`, () => {
+  it(`REQ-APR-06: allows at most ${MAX_PHOTOS} photos, and none twice`, () => {
     const many = Array.from(
       { length: MAX_PHOTOS + 1 },
       (_, i) => ({

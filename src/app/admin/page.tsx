@@ -1,4 +1,4 @@
-import type { Metadata, Route } from "next"
+import type { Metadata } from "next"
 import Link from "next/link"
 
 import {
@@ -15,6 +15,7 @@ import {
 } from "@/features/admin/dashboard"
 import { requireRole } from "@/features/auth/session"
 import { formatPrice } from "@/lib/format"
+import { route } from "@/lib/route"
 
 export const metadata: Metadata = { title: "Admin" }
 
@@ -131,9 +132,9 @@ export default async function DashboardPage() {
                   >
                     <span>
                       <Link
-                        href={
-                          `/admin/products/${size.product.id}` as Route
-                        }
+                        href={route(
+                          `/admin/products/${size.product.id}`
+                        )}
                         className="underline-offset-4 hover:underline"
                       >
                         {size.product.name}

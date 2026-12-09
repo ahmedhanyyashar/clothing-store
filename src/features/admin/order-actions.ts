@@ -112,6 +112,66 @@ export async function advanceOrder(
   return { ok: true }
 }
 
+/** The part of a cancel that must be all-or-nothing: the status, the stock and the audit entry. */
+async function cancelRows(
+  tx: Tx,
+  admin: Admin,
+  number: string
+) {
+  const order = await lockOrder(tx, number)
+  if (!order)
+    return {
+      ok: false as const,
+      reason: "not-found" as const,
+    }
+  if (!availableActions(order).includes("cancel")) {
+    return {
+      ok: false as const,
+      reason: "not-allowed" as const,
+    }
+  }
+
+  const paidByCard =
+    order.paymentMethod === "CARD" &&
+    order.paymentStatus === "PAID"
+  const unpaidCard =
+    order.paymentMethod === "CARD" &&
+    order.paymentStatus === "PENDING"
+
+  await tx.order.update({
+    where: { id: order.id },
+    data: {
+      status: "CANCELLED",
+      cancelledAt: new Date(),
+      // an unpaid card order did not get paid; a paid one is settled below
+      ...(unpaidCard
+        ? { paymentStatus: "FAILED" as const }
+        : {}),
+    },
+  })
+  await restoreStock(tx, order.items)
+  await recordAudit(tx, {
+    actor: actorOf(admin),
+    action: "order.cancel",
+    targetType: "order",
+    targetId: order.id,
+    summary: paidByCard
+      ? `${order.number} was cancelled; ${formatPrice(order.totalCents)} is to be refunded`
+      : `${order.number} was cancelled`,
+  })
+  return {
+    ok: true as const,
+    orderId: order.id,
+    sessionId: unpaidCard ? order.stripeSessionId : null,
+    refundOf: paidByCard
+      ? {
+          cents: order.totalCents,
+          intent: order.stripePaymentIntentId,
+        }
+      : null,
+  }
+}
+
 /**
  * Cancels an order that has not shipped. Its stock goes back; an unpaid card
  * order's payment page is closed; a paid card order is refunded. The refund is
@@ -123,60 +183,9 @@ export async function cancelAsAdmin(
   admin: Admin,
   number: string
 ): Promise<OrderChange> {
-  const result = await prisma.$transaction(async (tx) => {
-    const order = await lockOrder(tx, number)
-    if (!order)
-      return {
-        ok: false as const,
-        reason: "not-found" as const,
-      }
-    if (!availableActions(order).includes("cancel")) {
-      return {
-        ok: false as const,
-        reason: "not-allowed" as const,
-      }
-    }
-
-    const paidByCard =
-      order.paymentMethod === "CARD" &&
-      order.paymentStatus === "PAID"
-    const unpaidCard =
-      order.paymentMethod === "CARD" &&
-      order.paymentStatus === "PENDING"
-
-    await tx.order.update({
-      where: { id: order.id },
-      data: {
-        status: "CANCELLED",
-        cancelledAt: new Date(),
-        // an unpaid card order did not get paid; a paid one is settled below
-        ...(unpaidCard
-          ? { paymentStatus: "FAILED" as const }
-          : {}),
-      },
-    })
-    await restoreStock(tx, order.items)
-    await recordAudit(tx, {
-      actor: actorOf(admin),
-      action: "order.cancel",
-      targetType: "order",
-      targetId: order.id,
-      summary: paidByCard
-        ? `${order.number} was cancelled; ${formatPrice(order.totalCents)} is to be refunded`
-        : `${order.number} was cancelled`,
-    })
-    return {
-      ok: true as const,
-      orderId: order.id,
-      sessionId: unpaidCard ? order.stripeSessionId : null,
-      refundOf: paidByCard
-        ? {
-            cents: order.totalCents,
-            intent: order.stripePaymentIntentId,
-          }
-        : null,
-    }
-  })
+  const result = await prisma.$transaction((tx) =>
+    cancelRows(tx, admin, number)
+  )
 
   if (!result.ok) return result
   if (result.sessionId)

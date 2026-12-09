@@ -1,4 +1,4 @@
-import type { Metadata, Route } from "next"
+import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 
@@ -18,6 +18,7 @@ import { ORDER_STATUS_INFO } from "@/features/orders/status"
 import { PaymentStatusBadge } from "@/features/payments/components/PaymentStatusBadge"
 import type { OrderStatus } from "@/generated/prisma/enums"
 import { formatPrice } from "@/lib/format"
+import { route } from "@/lib/route"
 
 export const metadata: Metadata = { title: "Orders" }
 
@@ -77,7 +78,7 @@ export default async function AdminOrdersPage({
     }
     if (n > 1) next.set("page", String(n))
     const query = next.toString()
-    return `/admin/orders${query ? `?${query}` : ""}` as Route
+    return route(`/admin/orders${query ? `?${query}` : ""}`)
   }
   const filtered = Boolean(status || q)
 
@@ -155,9 +156,9 @@ export default async function AdminOrdersPage({
               className: "font-medium",
               cell: (order) => (
                 <Link
-                  href={
-                    `/admin/orders/${order.number}` as Route
-                  }
+                  href={route(
+                    `/admin/orders/${order.number}`
+                  )}
                   className="underline-offset-4 hover:underline"
                 >
                   {order.number}

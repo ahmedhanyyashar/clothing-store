@@ -13,7 +13,7 @@ const roleOf = async (id: string) =>
     .role
 
 describe("grantAdmin", () => {
-  it("makes a verified account an admin and records it", async () => {
+  it("REQ-ADM-02: makes a verified account an admin and records it", async () => {
     const user = await createUser({
       email: "ada@example.com",
     })
@@ -55,7 +55,7 @@ describe("grantAdmin", () => {
     expect(await prisma.auditLog.count()).toBe(1)
   })
 
-  it("refuses an account that has not verified its address", async () => {
+  it("REQ-ADM-02: refuses an account that has not verified its address", async () => {
     const user = await createUser({
       email: "ada@example.com",
     })
@@ -107,7 +107,7 @@ describe("revokeAdmin", () => {
     expect(entries[0].summary).toContain("ada@example.com")
   })
 
-  it("refuses to remove the only admin", async () => {
+  it("REQ-ADM-02: refuses to remove the only admin", async () => {
     const [ada] = await admins("ada@example.com")
 
     expect(await revokeAdmin("ada@example.com")).toBe(
