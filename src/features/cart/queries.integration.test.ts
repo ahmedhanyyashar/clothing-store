@@ -8,7 +8,7 @@ import { getCartProducts } from "./queries"
 beforeEach(resetDb)
 
 describe("getCartProducts", () => {
-  it("returns the current price, image and stock of each product and size", async () => {
+  it("REQ-CART-03: returns the current price, image and stock of each product and size", async () => {
     const tee = await createProduct({
       name: "Tee",
       priceCents: 1999,

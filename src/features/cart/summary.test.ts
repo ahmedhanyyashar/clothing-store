@@ -35,7 +35,7 @@ describe("buildCart", () => {
     expect(cart.subtotalCents).toBe(7497)
   })
 
-  it("cuts a quantity that is above the stock, and says so", () => {
+  it("REQ-CART-03: cuts a quantity that is above the stock, and says so", () => {
     const cart = buildCart(
       [line("tee", "M", 9)],
       [tee],

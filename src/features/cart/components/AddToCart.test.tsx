@@ -39,7 +39,7 @@ beforeEach(() => {
 })
 
 describe("AddToCart", () => {
-  it("asks for a size before adding anything", async () => {
+  it("REQ-CART-01: asks for a size before adding anything", async () => {
     render(<AddToCart productId="tee" sizes={sizes} />)
 
     await userEvent.click(
@@ -86,7 +86,7 @@ describe("AddToCart", () => {
     expect(push).toHaveBeenCalledWith("/cart")
   })
 
-  it("offers no more than the stock of the chosen size", async () => {
+  it("REQ-CART-01: offers no more than the stock of the chosen size", async () => {
     render(<AddToCart productId="tee" sizes={sizes} />)
 
     await userEvent.click(
@@ -100,7 +100,7 @@ describe("AddToCart", () => {
     ).toEqual(["1", "2"])
   })
 
-  it("says so when the cart cannot take all that was asked", async () => {
+  it("REQ-CART-01: says so when the cart cannot take all that was asked", async () => {
     render(<AddToCart productId="tee" sizes={sizes} />)
     await userEvent.click(
       screen.getByRole("radio", { name: "S" })
