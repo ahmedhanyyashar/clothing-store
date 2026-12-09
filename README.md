@@ -71,6 +71,8 @@ pnpm db:seed        # fills it with the sample catalog and the demo accounts and
 pnpm dev
 ```
 
+`pnpm build` also needs a `.env`: for a local build without the services, copy `.env.test` to `.env` (`cp .env.test .env`).
+
 The app runs on http://localhost:3000. Edit `.env` first: set `BETTER_AUTH_SECRET` (`openssl rand -base64 32`) the Google credentials and, for card payments, the Stripe test keys (see Environment variables below, the comments in `.env.example` and Payments below).
 
 | Endpoint          | Meaning                                                        |
