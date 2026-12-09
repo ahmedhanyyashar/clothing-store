@@ -16,15 +16,7 @@ function escapeHtml(value: string) {
     .replaceAll("'", "&#39;")
 }
 
-function render({
-  subject,
-  name,
-  intro,
-  sections = [],
-  action,
-  outro,
-}: {
-  subject: string
+type Parts = {
   name: string
   intro: string
   /** Titled lists of plain lines, shown between the intro and the button. */
@@ -32,9 +24,17 @@ function render({
   /** The button. A notice that needs no response has none. */
   action?: { label: string; url: string }
   outro: string
-}): EmailContent {
-  const greeting = `Hi ${name},`
+}
 
+const greetingOf = (name: string) => `Hi ${name},`
+
+function renderHtml({
+  name,
+  intro,
+  sections = [],
+  action,
+  outro,
+}: Parts) {
   const sectionsHtml = sections
     .map(
       ({ title, lines }) => `
@@ -54,19 +54,28 @@ function render({
       <p style="color:#555;font-size:14px;">If the button does not work, copy this address into your browser:<br>${escapeHtml(action.url)}</p>`
     : ""
 
-  const html = `<!doctype html>
+  return `<!doctype html>
 <html lang="en">
   <body style="margin:0;padding:24px;background:#f4f4f5;font-family:system-ui,sans-serif;color:#111;">
     <div style="max-width:480px;margin:0 auto;padding:32px;background:#fff;border-radius:8px;">
       <p style="margin:0 0 24px;font-size:18px;font-weight:600;">${BRAND}</p>
-      <p>${escapeHtml(greeting)}</p>
+      <p>${escapeHtml(greetingOf(name))}</p>
       <p>${escapeHtml(intro)}</p>${sectionsHtml}${button}
       <p style="color:#555;font-size:14px;">${escapeHtml(outro)}</p>${fallback}
     </div>
   </body>
 </html>`
+}
 
-  const text = [
+function renderText({
+  name,
+  intro,
+  sections = [],
+  action,
+  outro,
+}: Parts) {
+  const greeting = greetingOf(name)
+  return [
     greeting,
     "",
     intro,
@@ -81,8 +90,17 @@ function render({
     "",
     outro,
   ].join("\n")
+}
 
-  return { subject, html, text }
+function render({
+  subject,
+  ...parts
+}: Parts & { subject: string }): EmailContent {
+  return {
+    subject,
+    html: renderHtml(parts),
+    text: renderText(parts),
+  }
 }
 
 export function verificationEmail({
