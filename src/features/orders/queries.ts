@@ -71,3 +71,12 @@ export function getOrder(userId: string, number: string) {
     select: detailSelect,
   })
 }
+
+/** Every order of the user with everything stored on it, for the user's own copy of their data. */
+export function listOrdersWithDetails(userId: string) {
+  return prisma.order.findMany({
+    where: { userId },
+    orderBy: [{ placedAt: "asc" }, { id: "asc" }],
+    select: detailSelect,
+  })
+}

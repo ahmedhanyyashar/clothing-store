@@ -52,7 +52,7 @@ const stockOf = async (productId: string, size: string) =>
 const orderCount = () => prisma.order.count()
 
 describe("placing an order", () => {
-  it("stores what was bought, at the price of the moment", async () => {
+  it("REQ-ORD-07: stores what was bought, at the price of the moment", async () => {
     const tee = await createProduct({
       name: "Tee",
       priceCents: 2000,
@@ -111,7 +111,7 @@ describe("placing an order", () => {
     expect(await stockOf(tee.id, "S")).toBe(5)
   })
 
-  it("charges shipping below the threshold and not at or above it", async () => {
+  it("REQ-ORD-03: charges shipping below the threshold and not at or above it", async () => {
     const cheap = await createProduct({
       priceCents: FREE_SHIPPING_FROM_CENTS - 1,
     })
@@ -139,7 +139,7 @@ describe("placing an order", () => {
     ])
   })
 
-  it("prices every line from the database, however many there are", async () => {
+  it("REQ-ORD-04: prices every line from the database, however many there are", async () => {
     const a = await createProduct({ priceCents: 1000 })
     const b = await createProduct({ priceCents: 2500 })
 
@@ -157,7 +157,7 @@ describe("placing an order", () => {
 })
 
 describe("what an order keeps when other things change", () => {
-  it("keeps the address as it was when the saved one is edited or deleted", async () => {
+  it("REQ-ORD-07: keeps the address as it was when the saved one is edited or deleted", async () => {
     const tee = await createProduct()
     await place([
       { productId: tee.id, size: "M", quantity: 1 },
@@ -183,7 +183,7 @@ describe("what an order keeps when other things change", () => {
     })
   })
 
-  it("keeps the price paid when the product's price changes", async () => {
+  it("REQ-ORD-07: keeps the price paid when the product's price changes", async () => {
     const tee = await createProduct({
       priceCents: 2000,
       name: "Tee",
@@ -221,7 +221,7 @@ describe("what an order keeps when other things change", () => {
 })
 
 describe("lines that cannot be bought", () => {
-  it("reports each problem and changes nothing", async () => {
+  it("REQ-ORD-04: reports each problem and changes nothing", async () => {
     const tee = await createProduct({
       sizes: [
         { label: "S", stock: 2 },
@@ -314,7 +314,7 @@ describe("lines that cannot be bought", () => {
 })
 
 describe("repeating a request", () => {
-  it("returns the same order and takes the stock once", async () => {
+  it("REQ-ORD-06: returns the same order and takes the stock once", async () => {
     const tee = await createProduct({
       sizes: [{ label: "M", stock: 5 }],
     })
@@ -338,7 +338,7 @@ describe("repeating a request", () => {
     expect(await stockOf(tee.id, "M")).toBe(3)
   })
 
-  it("makes one order when the repeats arrive at the same moment", async () => {
+  it("REQ-ORD-06: makes one order when the repeats arrive at the same moment", async () => {
     const tee = await createProduct({
       sizes: [{ label: "M", stock: 5 }],
     })
@@ -401,7 +401,7 @@ describe("many buyers at once", () => {
     )
   }
 
-  it("never sells more than is in stock", async () => {
+  it("REQ-ORD-05: never sells more than is in stock", async () => {
     const shirt = await createProduct({
       sizes: [{ label: "M", stock: 5 }],
     })
@@ -426,7 +426,7 @@ describe("many buyers at once", () => {
     expect(await orderCount()).toBe(5)
   })
 
-  it("sells whole requests only, so stock is never split", async () => {
+  it("REQ-ORD-05: sells whole requests only, so stock is never split", async () => {
     const shirt = await createProduct({
       sizes: [{ label: "M", stock: 5 }],
     })
@@ -445,7 +445,7 @@ describe("many buyers at once", () => {
     expect(await stockOf(shirt.id, "M")).toBe(1)
   })
 
-  it("leaves no stock taken from a buyer who loses on a later line", async () => {
+  it("REQ-ORD-05, NFR-REL-02: leaves no stock taken from a buyer who loses on a later line", async () => {
     const plenty = await createProduct({
       sizes: [{ label: "M", stock: 100 }],
     })

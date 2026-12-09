@@ -8,7 +8,7 @@ import {
 } from "@/test/factories"
 import { resetDb } from "@/test/reset-db"
 
-import { anonymiseOrders, hasActiveOrders } from "./account"
+import { hasActiveOrders } from "./account"
 import { placeOrder } from "./place"
 
 let userId: string
@@ -77,20 +77,23 @@ describe("deleting an account", () => {
     expect(await hasActiveOrders(userId)).toBe(false)
   })
 
-  it("replaces the personal details on the user's orders and nothing else", async () => {
+  it("REQ-PRV-04: replaces the personal details on a deleted user's orders and nothing else", async () => {
     const tee = await createProduct({ name: "Tee" })
     await buy(tee.id)
     const strangers = await other()
     await buy(tee.id, 1, strangers)
+    await prisma.order.updateMany({
+      data: { status: "DELIVERED" },
+    })
 
-    await anonymiseOrders(userId)
+    await prisma.user.delete({ where: { id: userId } })
 
     const mine = await prisma.order.findFirstOrThrow({
-      where: { userId },
+      where: { shipName: "Deleted customer" },
       include: { items: true },
     })
     expect(mine).toMatchObject({
-      shipName: "Deleted customer",
+      userId: null,
       shipPhone: "",
       shipLine1: "Deleted",
       shipCity: "Deleted",
@@ -106,9 +109,32 @@ describe("deleting an account", () => {
     expect(theirs.shipName).toBe("Ada Lovelace")
   })
 
+  it("refuses to delete a user whose order is still on its way", async () => {
+    const tee = await createProduct()
+    for (const status of [
+      "PENDING",
+      "CONFIRMED",
+      "SHIPPED",
+    ] as const) {
+      await prisma.order.deleteMany()
+      await buy(tee.id)
+      await prisma.order.updateMany({ data: { status } })
+
+      await expect(
+        prisma.user.delete({ where: { id: userId } })
+      ).rejects.toThrow()
+    }
+    expect(
+      await prisma.user.count({ where: { id: userId } })
+    ).toBe(1)
+  })
+
   it("keeps the orders when the user is deleted", async () => {
     const tee = await createProduct()
     await buy(tee.id)
+    await prisma.order.updateMany({
+      data: { status: "DELIVERED" },
+    })
 
     await prisma.user.delete({ where: { id: userId } })
 
