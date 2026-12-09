@@ -9,8 +9,8 @@ import {
   vi,
 } from "vitest"
 
-import { saveProductAction } from "@/lib/admin/product-actions"
-import type { ProductInput } from "@/lib/admin/product-validations"
+import { saveProductAction } from "@/features/admin/product-actions"
+import type { ProductInput } from "@/features/admin/product-validations"
 import { uploadPhotos } from "@/lib/storage/browser"
 
 import { ProductForm } from "./ProductForm"
@@ -24,7 +24,7 @@ vi.mock("next/navigation", () => ({
 vi.mock("@/lib/storage/browser", () => ({
   uploadPhotos: vi.fn(),
 }))
-vi.mock("@/lib/admin/product-actions", () => ({
+vi.mock("@/features/admin/product-actions", () => ({
   saveProductAction: vi.fn(),
 }))
 

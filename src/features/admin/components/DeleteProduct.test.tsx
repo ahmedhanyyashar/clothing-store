@@ -13,7 +13,7 @@ import {
   vi,
 } from "vitest"
 
-import { deleteProductAction } from "@/lib/admin/product-actions"
+import { deleteProductAction } from "@/features/admin/product-actions"
 
 import { DeleteProduct } from "./DeleteProduct"
 
@@ -23,7 +23,7 @@ const refresh = vi.fn()
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push, refresh }),
 }))
-vi.mock("@/lib/admin/product-actions", () => ({
+vi.mock("@/features/admin/product-actions", () => ({
   deleteProductAction: vi.fn(),
 }))
 

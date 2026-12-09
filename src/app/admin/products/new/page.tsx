@@ -1,6 +1,5 @@
 import type { Metadata } from "next"
 
-import { ProductForm } from "@/components/admin/ProductForm"
 import {
   Card,
   CardContent,
@@ -8,6 +7,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
+import { ProductForm } from "@/features/admin/components/ProductForm"
 import { requireRole } from "@/features/auth/session"
 
 export const metadata: Metadata = { title: "Add product" }

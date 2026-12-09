@@ -6,7 +6,7 @@ import {
 import { axe } from "jest-axe"
 import { describe, expect, it } from "vitest"
 
-import type { RevenueDay } from "@/lib/admin/dashboard"
+import type { RevenueDay } from "@/features/admin/dashboard"
 
 import { RevenueChart } from "./RevenueChart"
 

@@ -1,7 +1,6 @@
 import type { Metadata, Route } from "next"
 import Link from "next/link"
 
-import { RevenueChart } from "@/components/admin/RevenueChart"
 import {
   Card,
   CardContent,
@@ -9,11 +8,12 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import { requireRole } from "@/features/auth/session"
+import { RevenueChart } from "@/features/admin/components/RevenueChart"
 import {
   getDashboard,
   LOW_STOCK_AT,
-} from "@/lib/admin/dashboard"
+} from "@/features/admin/dashboard"
+import { requireRole } from "@/features/auth/session"
 import { formatPrice } from "@/lib/format"
 
 export const metadata: Metadata = { title: "Admin" }

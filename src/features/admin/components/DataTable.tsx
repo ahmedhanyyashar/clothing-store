@@ -16,7 +16,7 @@ import {
   nextDirection,
   type Sort,
   type SortDirection,
-} from "@/lib/admin/sorting"
+} from "@/features/admin/sorting"
 import { cn } from "@/lib/utils"
 
 export type Column<Row, Key extends string> = {

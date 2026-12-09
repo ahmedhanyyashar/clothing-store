@@ -16,11 +16,11 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
 import { Button } from "@/components/ui/button"
-import { orderAction } from "@/lib/admin/actions"
+import { orderAction } from "@/features/admin/actions"
 import {
   ACTION_LABEL,
   type AdminAction,
-} from "@/lib/admin/order-rules"
+} from "@/features/admin/order-rules"
 
 /**
  * The buttons for what can be done to an order now. `actions` comes from the

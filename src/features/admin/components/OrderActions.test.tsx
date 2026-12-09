@@ -14,7 +14,7 @@ import {
   vi,
 } from "vitest"
 
-import { orderAction } from "@/lib/admin/actions"
+import { orderAction } from "@/features/admin/actions"
 
 import { OrderActions } from "./OrderActions"
 
@@ -30,7 +30,7 @@ vi.mock("sonner", () => ({
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ refresh }),
 }))
-vi.mock("@/lib/admin/actions", () => ({
+vi.mock("@/features/admin/actions", () => ({
   orderAction: vi.fn(),
 }))
 

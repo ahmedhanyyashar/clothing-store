@@ -1,20 +1,20 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 
-import { DeleteProduct } from "@/components/admin/DeleteProduct"
-import { ProductForm } from "@/components/admin/ProductForm"
 import {
   Card,
   CardContent,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import { requireRole } from "@/features/auth/session"
-import { getAdminProduct } from "@/lib/admin/product-queries"
+import { DeleteProduct } from "@/features/admin/components/DeleteProduct"
+import { ProductForm } from "@/features/admin/components/ProductForm"
+import { getAdminProduct } from "@/features/admin/product-queries"
 import {
   priceText,
   type ProductInput,
-} from "@/lib/admin/product-validations"
+} from "@/features/admin/product-validations"
+import { requireRole } from "@/features/auth/session"
 
 export const metadata: Metadata = { title: "Edit product" }
 
