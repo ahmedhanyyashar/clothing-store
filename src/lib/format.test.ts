@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 
 import { formatPrice } from "./format"
 
-describe("formatPrice", () => {
+describe("NFR-REL-01: formatPrice", () => {
   it.each([
     [2499, "$24.99"],
     [8000, "$80.00"],

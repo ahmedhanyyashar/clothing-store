@@ -1,4 +1,7 @@
-import { HeadObjectCommand } from "@aws-sdk/client-s3"
+import {
+  GetObjectCommand,
+  HeadObjectCommand,
+} from "@aws-sdk/client-s3"
 
 import { BUCKET, s3 } from "@/lib/storage/client"
 import { createUpload } from "@/lib/storage/uploads"
@@ -38,3 +41,13 @@ export const photoExists = (key: string) =>
       () => true,
       () => false
     )
+
+/** The stored bytes of a photo. */
+export async function photoBytes(key: string) {
+  const object = await s3.send(
+    new GetObjectCommand({ Bucket: BUCKET, Key: key })
+  )
+  return Buffer.from(
+    await object.Body!.transformToByteArray()
+  )
+}

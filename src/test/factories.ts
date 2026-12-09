@@ -53,7 +53,6 @@ export async function createProduct(
 
 let userCounter = 0
 
-/** Creates a verified user. */
 export async function createUser(
   overrides: { name?: string; email?: string } = {}
 ) {

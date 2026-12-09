@@ -8,6 +8,10 @@ export const MAX_OUTPUT_TOKENS = 1024
 /** Model calls in one request. */
 export const MAX_STEPS = 5
 
+/** Requests across every shopper in a day: the most the model can cost. */
+export const DAILY_LIMIT = 2000
+export const DAY_MS = 24 * 60 * 60 * 1000
+
 export const USER_LIMIT = 30
 export const VISITOR_LIMIT = 10
 export const WINDOW_MS = 5 * 60 * 1000

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest"
 import { buildCsp } from "./csp"
 
 describe("buildCsp", () => {
-  it("lets only scripts with this response's nonce run, and forbids framing", () => {
+  it("NFR-SEC-03: lets only scripts with this response's nonce run, and forbids framing", () => {
     const csp = buildCsp({ nonce: "abc123" })
 
     expect(csp).toContain(

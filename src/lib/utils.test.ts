@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest"
 import { getSafeRedirect } from "./utils"
 
 describe("getSafeRedirect", () => {
-  it("keeps a path on this site", () => {
+  it("REQ-ACC-03: keeps a path on this site", () => {
     expect(getSafeRedirect("/orders?page=2")).toBe(
       "/orders?page=2"
     )
@@ -16,11 +16,11 @@ describe("getSafeRedirect", () => {
     ["a relative path", "orders"],
     ["nothing", null],
     ["an empty string", ""],
-  ])("falls back for %s", (_label, value) => {
+  ])("REQ-ACC-03: falls back for %s", (_label, value) => {
     expect(getSafeRedirect(value)).toBe("/")
   })
 
-  it("uses the given fallback", () => {
+  it("REQ-ACC-03: uses the given fallback", () => {
     expect(getSafeRedirect(null, "/account")).toBe(
       "/account"
     )
