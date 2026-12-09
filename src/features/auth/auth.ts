@@ -1,17 +1,10 @@
 import { betterAuth } from "better-auth"
 import { prismaAdapter } from "better-auth/adapters/prisma"
-import {
-  APIError,
-  createAuthMiddleware,
-} from "better-auth/api"
+import { createAuthMiddleware } from "better-auth/api"
 import { nextCookies } from "better-auth/next-js"
 
 import { env } from "@/env"
 import { PASSWORD_MIN_LENGTH } from "@/features/auth/validations"
-import {
-  anonymiseOrders,
-  hasActiveOrders,
-} from "@/features/orders/account"
 import { prisma } from "@/lib/db/client"
 import { sendEmail } from "@/lib/email/mailer"
 import {
@@ -68,19 +61,6 @@ export const auth = betterAuth({
     // who sign in with Google and have no password.
     deleteUser: {
       enabled: true,
-      beforeDelete: async (user) => {
-        // An order that is still on its way needs its address and a person
-        // to receive it, so the account stays until the order is done.
-        if (await hasActiveOrders(user.id)) {
-          throw new APIError("BAD_REQUEST", {
-            message:
-              "You have an order that is not delivered or cancelled yet. Cancel it or wait for it to arrive, then delete your account.",
-          })
-        }
-        // Finished orders are kept for the shop's records, without the
-        // customer's personal details.
-        await anonymiseOrders(user.id)
-      },
     },
     additionalFields: {
       // Exposed on the session so the UI can show role-specific links. It is

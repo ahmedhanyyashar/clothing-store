@@ -61,7 +61,7 @@ describe("password reset", () => {
     )
   })
 
-  it("answers the same way for an unknown address, and sends nothing", async () => {
+  it("REQ-ACC-05, NFR-SEC-04: answers the same way for an unknown address, and sends nothing", async () => {
     await expect(
       auth.api.requestPasswordReset({
         body: {
@@ -74,7 +74,7 @@ describe("password reset", () => {
     expect(sendEmail).not.toHaveBeenCalled()
   })
 
-  it("replaces the password: the new one works and the old one does not", async () => {
+  it("REQ-ACC-05: replaces the password: the new one works and the old one does not", async () => {
     await createVerifiedUser()
     await auth.api.requestPasswordReset({
       body: {
@@ -105,7 +105,7 @@ describe("password reset", () => {
     ).rejects.toThrow()
   })
 
-  it("signs the user out everywhere", async () => {
+  it("REQ-ACC-05: signs the user out everywhere", async () => {
     await createVerifiedUser()
     await auth.api.signInEmail({
       body: {
@@ -126,6 +126,37 @@ describe("password reset", () => {
     })
 
     expect(await prisma.session.count()).toBe(0)
+  })
+
+  it("REQ-ACC-05: cannot use the same link twice", async () => {
+    await createVerifiedUser()
+    await auth.api.requestPasswordReset({
+      body: {
+        email: account.email,
+        redirectTo: "/reset-password",
+      },
+    })
+    const token = lastResetToken()
+    await auth.api.resetPassword({
+      body: { newPassword, token },
+    })
+
+    await expect(
+      auth.api.resetPassword({
+        body: {
+          newPassword: "yet-another-password",
+          token,
+        },
+      })
+    ).rejects.toThrow()
+    await expect(
+      auth.api.signInEmail({
+        body: {
+          email: account.email,
+          password: newPassword,
+        },
+      })
+    ).resolves.toBeDefined()
   })
 
   it("rejects a token that was never issued", async () => {
