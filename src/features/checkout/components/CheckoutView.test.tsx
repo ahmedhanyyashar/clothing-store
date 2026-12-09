@@ -13,7 +13,7 @@ import type { SavedAddress } from "@/features/address/queries"
 import { loadCartProducts } from "@/features/cart/actions"
 import type { CartProduct } from "@/features/cart/model"
 import { useCartStore } from "@/features/cart/store"
-import { placeOrderAction } from "@/lib/orders/actions"
+import { placeOrderAction } from "@/features/checkout/actions"
 
 import { CheckoutView } from "./CheckoutView"
 
@@ -25,7 +25,7 @@ vi.mock("next/navigation", () => ({
 vi.mock("@/features/cart/actions", () => ({
   loadCartProducts: vi.fn(),
 }))
-vi.mock("@/lib/orders/actions", () => ({
+vi.mock("@/features/checkout/actions", () => ({
   placeOrderAction: vi.fn(),
 }))
 
