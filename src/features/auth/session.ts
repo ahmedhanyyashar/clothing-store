@@ -2,8 +2,8 @@ import { headers } from "next/headers"
 import { notFound, redirect } from "next/navigation"
 import { cache } from "react"
 
+import { auth } from "@/features/auth/auth"
 import type { Role } from "@/generated/prisma/enums"
-import { auth } from "@/lib/auth/auth"
 import { prisma } from "@/lib/db/client"
 
 /**

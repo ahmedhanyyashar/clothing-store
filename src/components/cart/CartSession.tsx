@@ -2,7 +2,7 @@
 
 import { useEffect } from "react"
 
-import { authClient } from "@/lib/auth/client"
+import { authClient } from "@/features/auth/client"
 import { useCartStore } from "@/lib/cart/store"
 
 // The cart is kept in the browser, which every account on this machine shares.

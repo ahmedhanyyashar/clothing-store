@@ -17,7 +17,7 @@ import { POST } from "./route"
 const { getSession } = vi.hoisted(() => ({
   getSession: vi.fn(),
 }))
-vi.mock("@/lib/auth/session", () => ({ getSession }))
+vi.mock("@/features/auth/session", () => ({ getSession }))
 
 const ask = (body: unknown, ip = "203.0.113.1") =>
   POST(

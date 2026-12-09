@@ -2,7 +2,7 @@
 
 import { z } from "zod"
 
-import { requireUser } from "@/lib/auth/session"
+import { requireUser } from "@/features/auth/session"
 
 import {
   createAddress,

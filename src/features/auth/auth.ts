@@ -7,7 +7,7 @@ import {
 import { nextCookies } from "better-auth/next-js"
 
 import { env } from "@/env"
-import { PASSWORD_MIN_LENGTH } from "@/lib/auth/validations"
+import { PASSWORD_MIN_LENGTH } from "@/features/auth/validations"
 import { prisma } from "@/lib/db/client"
 import { sendEmail } from "@/lib/email/mailer"
 import {

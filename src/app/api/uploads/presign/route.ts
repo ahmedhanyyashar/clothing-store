@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server"
 import { z } from "zod"
 
-import { getSession } from "@/lib/auth/session"
+import { getSession } from "@/features/auth/session"
 import {
   MAX_PHOTO_BYTES,
   MAX_PHOTOS,

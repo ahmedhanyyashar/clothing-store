@@ -15,7 +15,7 @@ import {
   addressLines,
   MAX_ADDRESSES,
 } from "@/features/address/validations"
-import { requireUser } from "@/lib/auth/session"
+import { requireUser } from "@/features/auth/session"
 
 export const metadata: Metadata = { title: "Addresses" }
 

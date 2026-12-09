@@ -9,11 +9,11 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
+import { requireRole } from "@/features/auth/session"
 import {
   getDashboard,
   LOW_STOCK_AT,
 } from "@/lib/admin/dashboard"
-import { requireRole } from "@/lib/auth/session"
 import { formatPrice } from "@/lib/format"
 
 export const metadata: Metadata = { title: "Admin" }

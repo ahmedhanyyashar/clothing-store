@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server"
 
+import { getSession } from "@/features/auth/session"
 import {
   deleteConversation,
   getConversation,
 } from "@/lib/assistant/conversations"
-import { getSession } from "@/lib/auth/session"
 
 type Context = { params: Promise<{ id: string }> }
 

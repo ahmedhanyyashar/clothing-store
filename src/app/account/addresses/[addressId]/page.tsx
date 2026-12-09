@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/card"
 import { AddressForm } from "@/features/address/components/AddressForm"
 import { getAddress } from "@/features/address/queries"
-import { requireUser } from "@/lib/auth/session"
+import { requireUser } from "@/features/auth/session"
 
 export const metadata: Metadata = { title: "Edit address" }
 

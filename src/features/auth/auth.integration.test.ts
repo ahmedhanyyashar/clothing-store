@@ -6,7 +6,7 @@ import {
   vi,
 } from "vitest"
 
-import { auth } from "@/lib/auth/auth"
+import { auth } from "@/features/auth/auth"
 import { prisma } from "@/lib/db/client"
 import { sendEmail } from "@/lib/email/mailer"
 import { resetDb } from "@/test/reset-db"

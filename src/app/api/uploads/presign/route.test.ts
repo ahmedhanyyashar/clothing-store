@@ -6,12 +6,12 @@ import {
   vi,
 } from "vitest"
 
-import { getSession } from "@/lib/auth/session"
+import { getSession } from "@/features/auth/session"
 import { createUpload } from "@/lib/storage/uploads"
 
 import { POST } from "./route"
 
-vi.mock("@/lib/auth/session", () => ({
+vi.mock("@/features/auth/session", () => ({
   getSession: vi.fn(),
 }))
 vi.mock("@/lib/storage/uploads", () => ({

@@ -8,6 +8,7 @@ import {
 } from "ai"
 import { NextResponse } from "next/server"
 
+import { getSession } from "@/features/auth/session"
 import {
   conversationExists,
   createConversation,
@@ -27,7 +28,6 @@ import {
   WINDOW_MS,
 } from "@/lib/assistant/request"
 import { assistantTools } from "@/lib/assistant/tools"
-import { getSession } from "@/lib/auth/session"
 import { logger } from "@/lib/logger"
 import { takeRequest } from "@/lib/rate-limit"
 

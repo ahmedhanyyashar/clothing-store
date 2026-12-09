@@ -9,7 +9,7 @@ import {
   vi,
 } from "vitest"
 
-import { authClient } from "@/lib/auth/client"
+import { authClient } from "@/features/auth/client"
 
 import { UserMenu } from "./UserMenu"
 
@@ -18,7 +18,7 @@ const refresh = vi.fn()
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push, refresh }),
 }))
-vi.mock("@/lib/auth/client", () => ({
+vi.mock("@/features/auth/client", () => ({
   authClient: { useSession: vi.fn(), signOut: vi.fn() },
 }))
 

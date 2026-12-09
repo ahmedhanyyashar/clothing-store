@@ -13,9 +13,9 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { addressLines } from "@/features/address/validations"
+import { requireRole } from "@/features/auth/session"
 import { availableActions } from "@/lib/admin/order-rules"
 import { getAdminOrder } from "@/lib/admin/orders"
-import { requireRole } from "@/lib/auth/session"
 import { formatPrice } from "@/lib/format"
 import { ORDER_NUMBER_PATTERN } from "@/lib/orders/number"
 import { ORDER_STATUS_INFO } from "@/lib/orders/status"

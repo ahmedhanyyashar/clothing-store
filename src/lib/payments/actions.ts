@@ -1,6 +1,6 @@
 "use server"
 
-import { requireUser } from "@/lib/auth/session"
+import { requireUser } from "@/features/auth/session"
 import { prisma } from "@/lib/db/client"
 import { ORDER_NUMBER_PATTERN } from "@/lib/orders/number"
 

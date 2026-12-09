@@ -4,7 +4,7 @@ import Link from "next/link"
 
 import { OrderStatusBadge } from "@/components/orders/OrderStatusBadge"
 import { Button } from "@/components/ui/button"
-import { requireUser } from "@/lib/auth/session"
+import { requireUser } from "@/features/auth/session"
 import { formatPrice } from "@/lib/format"
 import { listOrders } from "@/lib/orders/queries"
 

@@ -1,6 +1,6 @@
 "use server"
 
-import { requireRole } from "@/lib/auth/session"
+import { requireRole } from "@/features/auth/session"
 import { ORDER_NUMBER_PATTERN } from "@/lib/orders/number"
 
 import {

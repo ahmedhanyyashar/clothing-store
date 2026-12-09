@@ -8,6 +8,7 @@ import { OrderStatusBadge } from "@/components/orders/OrderStatusBadge"
 import { PaymentStatusBadge } from "@/components/orders/PaymentStatusBadge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { requireRole } from "@/features/auth/session"
 import type { OrderStatus } from "@/generated/prisma/enums"
 import {
   DEFAULT_ORDER_SORT,
@@ -15,7 +16,6 @@ import {
   ORDER_SORTS,
 } from "@/lib/admin/orders"
 import { parseSort } from "@/lib/admin/sorting"
-import { requireRole } from "@/lib/auth/session"
 import { formatPrice } from "@/lib/format"
 import { ORDER_STATUS_INFO } from "@/lib/orders/status"
 

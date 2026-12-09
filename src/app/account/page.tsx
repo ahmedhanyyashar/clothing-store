@@ -7,7 +7,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import { requireUser } from "@/lib/auth/session"
+import { requireUser } from "@/features/auth/session"
 
 import { ProfileForm } from "./profile-form"
 

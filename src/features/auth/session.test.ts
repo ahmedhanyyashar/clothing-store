@@ -6,11 +6,11 @@ import {
   vi,
 } from "vitest"
 
-import { auth } from "@/lib/auth/auth"
+import { auth } from "@/features/auth/auth"
 
 import { requireRole, requireUser } from "./session"
 
-vi.mock("@/lib/auth/auth", () => ({
+vi.mock("@/features/auth/auth", () => ({
   auth: { api: { getSession: vi.fn() } },
 }))
 vi.mock("next/headers", () => ({
