@@ -6,8 +6,8 @@ import {
   vi,
 } from "vitest"
 
-import { MOCK_REPLY } from "@/lib/assistant/model"
-import { VISITOR_LIMIT } from "@/lib/assistant/request"
+import { MOCK_REPLY } from "@/features/assistant/model"
+import { VISITOR_LIMIT } from "@/features/assistant/request"
 import { prisma } from "@/lib/db/client"
 import { createUser } from "@/test/factories"
 import { resetDb } from "@/test/reset-db"

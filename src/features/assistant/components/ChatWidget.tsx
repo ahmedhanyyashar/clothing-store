@@ -3,8 +3,8 @@
 import { MessageCircle, X } from "lucide-react"
 import { useState } from "react"
 
-import { ChatPanel } from "@/components/assistant/ChatPanel"
 import { Button } from "@/components/ui/button"
+import { ChatPanel } from "@/features/assistant/components/ChatPanel"
 import { useConsent } from "@/features/consent/consent"
 import { cn } from "@/lib/utils"
 

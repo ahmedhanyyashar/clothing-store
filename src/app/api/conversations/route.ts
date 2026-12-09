@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server"
 
+import { listConversations } from "@/features/assistant/conversations"
 import { getSession } from "@/features/auth/session"
-import { listConversations } from "@/lib/assistant/conversations"
 
 /** The signed-in shopper's chats, newest first. */
 export async function GET() {

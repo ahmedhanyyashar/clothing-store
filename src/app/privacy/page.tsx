@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 
 import { LegalPage } from "@/components/layout/LegalPage"
-import { assistantEnabled } from "@/lib/assistant/model"
+import { assistantEnabled } from "@/features/assistant/model"
 
 export const metadata: Metadata = {
   title: "Privacy policy",
