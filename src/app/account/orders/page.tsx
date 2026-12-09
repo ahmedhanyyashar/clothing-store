@@ -5,7 +5,7 @@ import Link from "next/link"
 import { OrderStatusBadge } from "@/components/orders/OrderStatusBadge"
 import { Button } from "@/components/ui/button"
 import { requireUser } from "@/lib/auth/session"
-import { formatPrice } from "@/lib/catalog/format"
+import { formatPrice } from "@/lib/format"
 import { listOrders } from "@/lib/orders/queries"
 
 export const metadata: Metadata = { title: "Orders" }

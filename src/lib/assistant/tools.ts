@@ -5,7 +5,6 @@ import {
   cartItemSchema,
   MAX_QUANTITY,
 } from "@/lib/cart/model"
-import { formatPrice } from "@/lib/catalog/format"
 import {
   getBestSellers,
   getLatestProducts,
@@ -18,6 +17,7 @@ import {
   CATEGORIES,
   PRODUCT_TYPES,
 } from "@/lib/catalog/taxonomy"
+import { formatPrice } from "@/lib/format"
 import { getOrder, listOrders } from "@/lib/orders/queries"
 
 const card = (product: ProductSummary) => ({

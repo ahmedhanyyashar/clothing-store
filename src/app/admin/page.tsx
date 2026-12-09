@@ -14,7 +14,7 @@ import {
   LOW_STOCK_AT,
 } from "@/lib/admin/dashboard"
 import { requireRole } from "@/lib/auth/session"
-import { formatPrice } from "@/lib/catalog/format"
+import { formatPrice } from "@/lib/format"
 
 export const metadata: Metadata = { title: "Admin" }
 

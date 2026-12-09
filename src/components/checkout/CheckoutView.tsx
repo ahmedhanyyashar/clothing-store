@@ -12,7 +12,7 @@ import type { SavedAddress } from "@/lib/address/queries"
 import { addressLines } from "@/lib/address/validations"
 import { useCartStore } from "@/lib/cart/store"
 import { useCart } from "@/lib/cart/use-cart"
-import { formatPrice } from "@/lib/catalog/format"
+import { formatPrice } from "@/lib/format"
 import { placeOrderAction } from "@/lib/orders/actions"
 import type { LineProblem } from "@/lib/orders/place"
 import {

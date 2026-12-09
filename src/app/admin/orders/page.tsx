@@ -16,7 +16,7 @@ import {
 } from "@/lib/admin/orders"
 import { parseSort } from "@/lib/admin/sorting"
 import { requireRole } from "@/lib/auth/session"
-import { formatPrice } from "@/lib/catalog/format"
+import { formatPrice } from "@/lib/format"
 import { ORDER_STATUS_INFO } from "@/lib/orders/status"
 
 export const metadata: Metadata = { title: "Orders" }

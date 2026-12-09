@@ -5,7 +5,7 @@ import Link from "next/link"
 import { EmptyState } from "@/components/catalog/EmptyState"
 import { Button } from "@/components/ui/button"
 import { useCart } from "@/lib/cart/use-cart"
-import { formatPrice } from "@/lib/catalog/format"
+import { formatPrice } from "@/lib/format"
 import {
   computeTotals,
   FREE_SHIPPING_FROM_CENTS,

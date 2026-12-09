@@ -6,7 +6,7 @@ import {
 } from "@/lib/cart/model"
 import { useCartStore } from "@/lib/cart/store"
 import { buildCart } from "@/lib/cart/summary"
-import { formatPrice } from "@/lib/catalog/format"
+import { formatPrice } from "@/lib/format"
 
 /** The cart tools the model may call; they run here, in the browser. */
 export const CART_TOOLS = [

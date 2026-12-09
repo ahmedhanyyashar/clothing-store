@@ -1,5 +1,5 @@
 import type { RevenueDay } from "@/lib/admin/dashboard"
-import { formatPrice } from "@/lib/catalog/format"
+import { formatPrice } from "@/lib/format"
 
 const label = new Intl.DateTimeFormat("en-US", {
   month: "short",

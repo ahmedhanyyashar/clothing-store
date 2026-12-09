@@ -1,10 +1,10 @@
 import { AddToCart } from "@/components/cart/AddToCart"
-import { formatPrice } from "@/lib/catalog/format"
 import type { ProductDetails } from "@/lib/catalog/queries"
 import {
   CATEGORY_INFO,
   TYPE_INFO,
 } from "@/lib/catalog/taxonomy"
+import { formatPrice } from "@/lib/format"
 import { cn } from "@/lib/utils"
 
 export function ProductInfo({
