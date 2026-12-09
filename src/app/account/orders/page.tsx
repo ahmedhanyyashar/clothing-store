@@ -2,11 +2,11 @@ import type { Metadata, Route } from "next"
 import Image from "next/image"
 import Link from "next/link"
 
-import { OrderStatusBadge } from "@/components/orders/OrderStatusBadge"
 import { Button } from "@/components/ui/button"
 import { requireUser } from "@/features/auth/session"
+import { OrderStatusBadge } from "@/features/orders/components/OrderStatusBadge"
+import { listOrders } from "@/features/orders/queries"
 import { formatPrice } from "@/lib/format"
-import { listOrders } from "@/lib/orders/queries"
 
 export const metadata: Metadata = { title: "Orders" }
 

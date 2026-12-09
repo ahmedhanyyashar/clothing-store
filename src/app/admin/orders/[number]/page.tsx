@@ -4,7 +4,6 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 
 import { OrderActions } from "@/components/admin/OrderActions"
-import { OrderStatusBadge } from "@/components/orders/OrderStatusBadge"
 import { PaymentStatusBadge } from "@/components/orders/PaymentStatusBadge"
 import {
   Card,
@@ -14,11 +13,12 @@ import {
 } from "@/components/ui/card"
 import { addressLines } from "@/features/address/validations"
 import { requireRole } from "@/features/auth/session"
+import { OrderStatusBadge } from "@/features/orders/components/OrderStatusBadge"
+import { ORDER_NUMBER_PATTERN } from "@/features/orders/number"
+import { ORDER_STATUS_INFO } from "@/features/orders/status"
 import { availableActions } from "@/lib/admin/order-rules"
 import { getAdminOrder } from "@/lib/admin/orders"
 import { formatPrice } from "@/lib/format"
-import { ORDER_NUMBER_PATTERN } from "@/lib/orders/number"
-import { ORDER_STATUS_INFO } from "@/lib/orders/status"
 import { PAYMENT_METHOD_LABEL } from "@/lib/payments/status"
 
 export const metadata: Metadata = { title: "Order" }

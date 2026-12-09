@@ -1,11 +1,11 @@
 import { env } from "@/env"
+import { restoreStock } from "@/features/orders/stock"
 import type { Prisma } from "@/generated/prisma/client"
 import { prisma } from "@/lib/db/client"
 import { sendEmail } from "@/lib/email/mailer"
 import { orderStatusEmail } from "@/lib/email/templates"
 import { formatPrice } from "@/lib/format"
 import { logger } from "@/lib/logger"
-import { restoreStock } from "@/lib/orders/stock"
 import { expireSession } from "@/lib/payments/checkout"
 import { refundPayment } from "@/lib/payments/refund"
 

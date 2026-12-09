@@ -1,9 +1,9 @@
+import { canTransition } from "@/features/orders/status"
 import type {
   OrderStatus,
   PaymentMethod,
   PaymentStatus,
 } from "@/generated/prisma/enums"
-import { canTransition } from "@/lib/orders/status"
 
 export const ADMIN_ACTIONS = [
   "confirm",

@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it } from "vitest"
 
 import { getCartProducts } from "@/features/cart/queries"
+import { placeOrder } from "@/features/orders/place"
 import { prisma } from "@/lib/db/client"
-import { placeOrder } from "@/lib/orders/place"
 import {
   createCardOrder,
   createProduct as createFactoryProduct,

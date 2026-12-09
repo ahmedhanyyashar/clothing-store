@@ -1,9 +1,9 @@
+import { placeOrder } from "@/features/orders/place"
 import type {
   Category,
   ProductType,
 } from "@/generated/prisma/enums"
 import { prisma } from "@/lib/db/client"
-import { placeOrder } from "@/lib/orders/place"
 
 let counter = 0
 
