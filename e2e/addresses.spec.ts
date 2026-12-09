@@ -36,7 +36,7 @@ async function save(page: Page) {
   await expect(page).toHaveURL("/account/addresses")
 }
 
-test("a user saves addresses, picks a default and deletes one", async ({
+test("REQ-ADR-01: a user saves addresses, picks a default and deletes one", async ({
   page,
   account,
 }) => {
@@ -104,7 +104,7 @@ test("a user saves addresses, picks a default and deletes one", async ({
   ).toBeVisible()
 })
 
-test("a user edits an address", async ({
+test("REQ-ADR-01: a user edits an address", async ({
   page,
   account,
 }) => {
@@ -122,7 +122,7 @@ test("a user edits an address", async ({
   await expect(page.getByText("73301 Dallas")).toBeVisible()
 })
 
-test("a postal code that does not fit the country is refused with an example", async ({
+test("REQ-ADR-04: a postal code that does not fit the country is refused with an example", async ({
   page,
   account,
 }) => {
@@ -142,7 +142,7 @@ test("a postal code that does not fit the country is refused with an example", a
   await expect(page).toHaveURL("/account/addresses/new")
 })
 
-test("one user cannot open another user's address", async ({
+test("REQ-ADR-05: one user cannot open another user's address", async ({
   page,
   account,
 }) => {

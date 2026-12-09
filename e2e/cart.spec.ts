@@ -9,7 +9,7 @@ import {
 import { addToCart, openTee } from "./support/shop"
 import { expect, test } from "./support/test"
 
-test("a visitor fills a cart, changes it, and it survives a reload", async ({
+test("REQ-CART-02, REQ-CART-04, REQ-CART-07: a visitor fills a cart, changes it, and it survives a reload", async ({
   page,
 }) => {
   await openTee(page)
@@ -93,7 +93,7 @@ test("the quantity offered never exceeds the stock of the size", async ({
   ).toHaveText(["1", "2", "3", "4", "5", "6"])
 })
 
-test("a visitor keeps the cart after signing up", async ({
+test("REQ-CART-05: a visitor keeps the cart after signing up", async ({
   page,
   account,
 }) => {
@@ -108,7 +108,7 @@ test("a visitor keeps the cart after signing up", async ({
   ).toBeVisible()
 })
 
-test("signing out empties the cart, so the next person on this browser starts fresh", async ({
+test("REQ-CART-05: signing out empties the cart, so the next person on this browser starts fresh", async ({
   page,
   account,
 }) => {

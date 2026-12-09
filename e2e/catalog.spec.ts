@@ -4,7 +4,7 @@ import { expect, test } from "./support/test"
 // These tests browse the sample catalog loaded by the global setup: 14
 // products, 12 to a page, with one product that is sold out.
 
-test("the home page features best sellers and the latest arrivals", async ({
+test("REQ-CAT-07: the home page features best sellers and the latest arrivals", async ({
   page,
 }) => {
   await open(page, "/")
@@ -20,7 +20,7 @@ test("the home page features best sellers and the latest arrivals", async ({
   ).toBeVisible()
 })
 
-test("a shopper finds a product and reads its details", async ({
+test("REQ-CAT-06: a shopper finds a product and reads its details", async ({
   page,
 }) => {
   await open(page, "/")
@@ -44,7 +44,7 @@ test("a shopper finds a product and reads its details", async ({
   await expect(page.getByText("In stock")).toBeVisible()
 })
 
-test("the shop pages through the catalog 12 products at a time", async ({
+test("REQ-CAT-01: the shop pages through the catalog 12 products at a time", async ({
   page,
 }) => {
   await open(page, "/shop")
@@ -63,7 +63,7 @@ test("the shop pages through the catalog 12 products at a time", async ({
   ).toHaveAttribute("aria-current", "page")
 })
 
-test("ticking filters narrows the shop and puts them in the URL", async ({
+test("REQ-CAT-02: ticking filters narrows the shop and puts them in the URL", async ({
   page,
 }) => {
   await open(page, "/shop")
@@ -94,7 +94,7 @@ test("ticking filters narrows the shop and puts them in the URL", async ({
   ).toBeVisible()
 })
 
-test("a filtered view can be shared as a link", async ({
+test("REQ-CAT-05: a filtered view can be shared as a link", async ({
   page,
 }) => {
   await open(page, "/shop?category=men,women&type=shoes")
@@ -119,7 +119,7 @@ test("a filtered view can be shared as a link", async ({
   ).toBeVisible()
 })
 
-test("searching by name finds matching products", async ({
+test("REQ-CAT-03: searching by name finds matching products", async ({
   page,
 }) => {
   await open(page, "/shop")
@@ -138,7 +138,7 @@ test("searching by name finds matching products", async ({
   ).toBeVisible()
 })
 
-test("a search with no matches says so and offers a way back", async ({
+test("REQ-CAT-02: a search with no matches says so and offers a way back", async ({
   page,
 }) => {
   await open(page, "/shop?q=zzzz")
@@ -155,7 +155,7 @@ test("a search with no matches says so and offers a way back", async ({
   ).toBeVisible()
 })
 
-test("sorting by price puts the cheapest product first", async ({
+test("REQ-CAT-04: sorting by price puts the cheapest product first", async ({
   page,
 }) => {
   await open(page, "/shop")
@@ -170,7 +170,7 @@ test("sorting by price puts the cheapest product first", async ({
   ).toHaveText("Kids Graphic Tee")
 })
 
-test("a sold-out product is marked in the shop and on its page", async ({
+test("REQ-CAT-06: a sold-out product is marked in the shop and on its page", async ({
   page,
 }) => {
   await open(page, "/shop?q=tie-dye")
@@ -186,7 +186,7 @@ test("a sold-out product is marked in the shop and on its page", async ({
   await expect(page.getByText("In stock")).toHaveCount(0)
 })
 
-test("a product that does not exist, or a page past the end, is a 404", async ({
+test("REQ-CAT-06: a product that does not exist, or a page past the end, is a 404", async ({
   page,
 }) => {
   const missing = await page.goto(

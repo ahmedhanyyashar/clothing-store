@@ -7,7 +7,7 @@ import {
 import { waitForLink } from "./support/mailpit"
 import { expect, test } from "./support/test"
 
-test("a forgotten password is replaced through the emailed link", async ({
+test("REQ-ACC-05: a forgotten password is replaced through the emailed link", async ({
   page,
   account,
 }) => {

@@ -54,7 +54,7 @@ async function openInAdmin(page: Page, number: string) {
   ).toBeVisible()
 }
 
-test("an admin takes a cash order from confirmation to delivery, and the customer is told", async ({
+test("REQ-ORD-11, REQ-ORD-12: an admin takes a cash order from confirmation to delivery, and the customer is told", async ({
   page,
   account,
 }) => {
@@ -119,7 +119,7 @@ test("an admin takes a cash order from confirmation to delivery, and the custome
   await waitForLink(account.email, /was delivered/)
 })
 
-test("an admin cancels a paid card order and the customer is refunded", async ({
+test("REQ-AOR-05: an admin cancels a paid card order and the customer is refunded", async ({
   page,
   request,
   account,
@@ -188,7 +188,7 @@ test("an admin cancels a paid card order and the customer is refunded", async ({
   await waitForLink(account.email, /was cancelled/)
 })
 
-test("the order pages are for admins only", async ({
+test("REQ-ADM-01: the order pages are for admins only", async ({
   page,
   account,
 }) => {

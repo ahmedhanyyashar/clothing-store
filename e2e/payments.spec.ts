@@ -1,3 +1,14 @@
+// These specs prove the shop's journeys: what a shopper and an admin see and
+// can do around a payment. Stripe's side is stood in for twice: the hosted page
+// is a stub, and the events are hand-built and signed with the test secret.
+// What that leaves unproven is covered by the provider suite
+// (e2e/provider, `pnpm test:provider`), which runs against Stripe's test
+// mode: that Stripe accepts the session the shop asks for (REQ-PAY-01), that
+// its real events carry the fields the shop reads (REQ-PAY-02, REQ-PAY-03),
+// that a refund goes through (REQ-PAY-11), that a lost event is settled by
+// asking Stripe (REQ-PAY-09), and that a cancelled order closes its session
+// (REQ-PAY-06).
+
 import { open } from "./support/flows"
 import { waitForLink } from "./support/mailpit"
 import { readyToCheckOut } from "./support/shop"
@@ -33,7 +44,7 @@ async function startCardPayment(
   }
 }
 
-test("a shopper pays by card and the confirmation comes from Stripe, not the browser", async ({
+test("REQ-PAY-02: a shopper pays by card and the confirmation comes from Stripe, not the browser", async ({
   page,
   request,
   account,
@@ -85,7 +96,7 @@ test("a shopper pays by card and the confirmation comes from Stripe, not the bro
   expect(link).toContain(`/account/orders/${number}`)
 })
 
-test("an unpaid card order can be paid later from its page", async ({
+test("REQ-PAY-07: an unpaid card order can be paid later from its page", async ({
   page,
   account,
 }) => {
@@ -106,7 +117,7 @@ test("an unpaid card order can be paid later from its page", async ({
   ).toBeVisible()
 })
 
-test("an order that is not paid in time is cancelled, and a payment after that is refunded", async ({
+test("REQ-PAY-06, REQ-PAY-08: an order that is not paid in time is cancelled, and a payment after that is refunded", async ({
   page,
   request,
   account,
@@ -174,7 +185,7 @@ test("a shopper cancels an unpaid card order", async ({
   ).toBeVisible()
 })
 
-test("a payment for the wrong amount does not confirm the order", async ({
+test("REQ-PAY-05: a payment for the wrong amount does not confirm the order", async ({
   page,
   request,
   account,
@@ -199,7 +210,7 @@ test("a payment for the wrong amount does not confirm the order", async ({
   ).toBeVisible()
 })
 
-test("the webhook refuses requests that are not signed by Stripe", async ({
+test("REQ-PAY-02: the webhook refuses requests that are not signed by Stripe", async ({
   request,
 }) => {
   const unsigned = await request.post(
