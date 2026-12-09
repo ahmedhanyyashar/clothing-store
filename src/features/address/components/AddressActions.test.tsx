@@ -12,7 +12,7 @@ import {
 import {
   makeDefaultAddress,
   removeAddress,
-} from "@/lib/address/actions"
+} from "@/features/address/actions"
 
 import { AddressActions } from "./AddressActions"
 
@@ -21,7 +21,7 @@ const refresh = vi.fn()
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ refresh }),
 }))
-vi.mock("@/lib/address/actions", () => ({
+vi.mock("@/features/address/actions", () => ({
   makeDefaultAddress: vi.fn(),
   removeAddress: vi.fn(),
 }))

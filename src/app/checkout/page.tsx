@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 
 import { CheckoutView } from "@/components/checkout/CheckoutView"
 import { Container } from "@/components/layout/Container"
-import { listAddresses } from "@/lib/address/queries"
+import { listAddresses } from "@/features/address/queries"
 import { requireUser } from "@/lib/auth/session"
 
 export const metadata: Metadata = {

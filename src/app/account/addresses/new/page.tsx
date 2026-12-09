@@ -1,15 +1,15 @@
 import type { Metadata } from "next"
 import { redirect } from "next/navigation"
 
-import { AddressForm } from "@/components/address/AddressForm"
 import {
   Card,
   CardContent,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import { listAddresses } from "@/lib/address/queries"
-import { MAX_ADDRESSES } from "@/lib/address/validations"
+import { AddressForm } from "@/features/address/components/AddressForm"
+import { listAddresses } from "@/features/address/queries"
+import { MAX_ADDRESSES } from "@/features/address/validations"
 import { requireUser } from "@/lib/auth/session"
 import { getSafeRedirect } from "@/lib/utils"
 

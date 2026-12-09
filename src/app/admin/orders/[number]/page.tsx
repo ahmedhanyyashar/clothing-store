@@ -12,7 +12,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import { addressLines } from "@/lib/address/validations"
+import { addressLines } from "@/features/address/validations"
 import { availableActions } from "@/lib/admin/order-rules"
 import { getAdminOrder } from "@/lib/admin/orders"
 import { requireRole } from "@/lib/auth/session"

@@ -9,8 +9,8 @@ import {
   vi,
 } from "vitest"
 
-import { saveAddress } from "@/lib/address/actions"
-import type { SavedAddress } from "@/lib/address/queries"
+import { saveAddress } from "@/features/address/actions"
+import type { SavedAddress } from "@/features/address/queries"
 
 import { AddressForm } from "./AddressForm"
 
@@ -20,7 +20,7 @@ const refresh = vi.fn()
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push, refresh }),
 }))
-vi.mock("@/lib/address/actions", () => ({
+vi.mock("@/features/address/actions", () => ({
   saveAddress: vi.fn(),
 }))
 
