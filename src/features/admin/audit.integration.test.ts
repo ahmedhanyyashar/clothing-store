@@ -22,7 +22,7 @@ const entry = (n: number) => ({
 })
 
 describe("recordAudit", () => {
-  it("names the admin as they were at the time", async () => {
+  it("REQ-ADM-03: names the admin as they were at the time", async () => {
     const admin = await createUser({
       name: "Ada Lovelace",
       email: "ada@example.com",
@@ -42,7 +42,7 @@ describe("recordAudit", () => {
     })
   })
 
-  it("keeps the entry, with the name, after the account is deleted", async () => {
+  it("REQ-ADM-03: keeps the entry, with the name, after the account is deleted", async () => {
     const admin = await createUser({
       name: "Ada",
       email: "ada@example.com",
@@ -61,7 +61,7 @@ describe("recordAudit", () => {
     expect(saved.actorLabel).toBe("Ada <ada@example.com>")
   })
 
-  it("is saved with the change it describes, or not at all", async () => {
+  it("REQ-ADM-03: is saved with the change it describes, or not at all", async () => {
     const user = await createUser()
 
     await expect(
@@ -87,7 +87,7 @@ describe("recordAudit", () => {
 })
 
 describe("listAudit", () => {
-  it("lists the newest first and pages without losing or repeating an entry", async () => {
+  it("REQ-ADM-03: lists the newest first and pages without losing or repeating an entry", async () => {
     const total = AUDIT_PAGE_SIZE + 5
     const base = Date.now()
     await prisma.auditLog.createMany({

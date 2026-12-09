@@ -56,6 +56,39 @@ async function revenueByDay(
   )
 }
 
+/** Units sold in the period, from the copies on the orders, so a product that has since been renamed or deleted still counts under its old name. */
+function bestSellersSince(since: Date) {
+  return prisma.orderItem.groupBy({
+    by: ["name"],
+    where: {
+      order: {
+        status: { not: "CANCELLED" },
+        placedAt: { gte: since },
+      },
+    },
+    _sum: { quantity: true },
+    orderBy: [
+      { _sum: { quantity: "desc" } },
+      { name: "asc" },
+    ],
+    take: 5,
+  })
+}
+
+function lowStockSizes() {
+  return prisma.productSize.findMany({
+    where: { stock: { lte: LOW_STOCK_AT } },
+    orderBy: [{ stock: "asc" }, { id: "asc" }],
+    take: 10,
+    select: {
+      id: true,
+      label: true,
+      stock: true,
+      product: { select: { id: true, name: true } },
+    },
+  })
+}
+
 export async function getDashboard(now = new Date()) {
   const since = firstDay(now, REVENUE_DAYS)
 
@@ -76,34 +109,8 @@ export async function getDashboard(now = new Date()) {
     prisma.order.count({ where: { status: "PENDING" } }),
     prisma.user.count({ where: { role: "USER" } }),
     prisma.product.count(),
-    // units sold in the period, from the copies on the orders, so a product
-    // that has since been renamed or deleted still counts under its old name
-    prisma.orderItem.groupBy({
-      by: ["name"],
-      where: {
-        order: {
-          status: { not: "CANCELLED" },
-          placedAt: { gte: since },
-        },
-      },
-      _sum: { quantity: true },
-      orderBy: [
-        { _sum: { quantity: "desc" } },
-        { name: "asc" },
-      ],
-      take: 5,
-    }),
-    prisma.productSize.findMany({
-      where: { stock: { lte: LOW_STOCK_AT } },
-      orderBy: [{ stock: "asc" }, { id: "asc" }],
-      take: 10,
-      select: {
-        id: true,
-        label: true,
-        stock: true,
-        product: { select: { id: true, name: true } },
-      },
-    }),
+    bestSellersSince(since),
+    lowStockSizes(),
   ])
 
   return {

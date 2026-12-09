@@ -111,7 +111,7 @@ const audits = (action?: string) =>
   })
 
 describe("createProduct", () => {
-  it("saves the product with its sizes in order and its colors, in cents", async () => {
+  it("REQ-APR-02: saves the product with its sizes in order and its colors, in cents", async () => {
     const id = await created({ price: "19.99" })
 
     const product = await prisma.product.findUniqueOrThrow({
@@ -143,7 +143,7 @@ describe("createProduct", () => {
     ])
   })
 
-  it("records it, naming the admin, the price and the sizes", async () => {
+  it("REQ-APR-09: records it, naming the admin, the price and the sizes", async () => {
     const id = await created()
 
     const [entry, ...rest] = await audits()
@@ -161,7 +161,7 @@ describe("createProduct", () => {
 })
 
 describe("updateProduct", () => {
-  it("saves the changes and says exactly what changed", async () => {
+  it("REQ-APR-09: saves the changes and says exactly what changed", async () => {
     const id = await created()
 
     const result = await updateProduct(
@@ -204,7 +204,7 @@ describe("updateProduct", () => {
     expect(await audits("product.update")).toHaveLength(0)
   })
 
-  it("adds, removes and reorders sizes, keeping the ones that stay", async () => {
+  it("REQ-APR-04: adds, removes and reorders sizes, keeping the ones that stay", async () => {
     const id = await created()
     const before = await prisma.productSize.findMany({
       where: { productId: id },
@@ -303,7 +303,7 @@ describe("stock", () => {
     ).toContain("stock of M 10 → 25")
   })
 
-  it("is never overwritten by an old form when the admin did not touch it", async () => {
+  it("REQ-APR-03: is never overwritten by an old form when the admin did not touch it", async () => {
     const id = await created()
     const stale = await formFor(id) // the page, loaded when M had 10
     // a customer buys 3 while the page is open
@@ -333,7 +333,7 @@ describe("stock", () => {
     ).toBe("Renamed Tee")
   })
 
-  it("refuses to set a number the admin chose from a stock that has since changed, and saves nothing", async () => {
+  it("REQ-APR-03, NFR-REL-02: refuses to set a number the admin chose from a stock that has since changed, and saves nothing", async () => {
     const id = await created()
     const stale = await formFor(id)
     await prisma.productSize.updateMany({
@@ -368,7 +368,7 @@ describe("stock", () => {
     expect(await audits("product.update")).toHaveLength(0)
   })
 
-  it("lets only one of two admins who both changed the same stock win", async () => {
+  it("REQ-APR-03: lets only one of two admins who both changed the same stock win", async () => {
     const id = await created()
     const a = await formFor(id)
     const b = await formFor(id)
@@ -397,7 +397,7 @@ describe("stock", () => {
     expect([20, 30]).toContain(await stock(id, "M"))
   })
 
-  it("ends consistent when a sale and an admin's change happen together", async () => {
+  it("REQ-APR-03: ends consistent when a sale and an admin's change happen together", async () => {
     const id = await created()
     const user = await createUser()
     const address = await createSavedAddress(user.id)
@@ -424,7 +424,7 @@ describe("stock", () => {
 })
 
 describe("deleteProduct", () => {
-  it("removes the product, its sizes and colors, and records it", async () => {
+  it("REQ-APR-05: removes the product, its sizes and colors, and records it", async () => {
     const id = await created()
 
     expect(await deleteProduct(admin, id)).toEqual({
@@ -439,7 +439,7 @@ describe("deleteProduct", () => {
     ).toBe('"Classic Tee" ($24.99, 2 sizes) was deleted')
   })
 
-  it("leaves orders already placed untouched, and carts see it as gone", async () => {
+  it("REQ-APR-05: leaves orders already placed untouched, and carts see it as gone", async () => {
     const { order, product } = await createCardOrder(2)
 
     await deleteProduct(admin, product.id)
@@ -531,7 +531,7 @@ describe("photos", () => {
     expect(await prisma.product.count()).toBe(0)
   })
 
-  it("refuses a file that is not an image", async () => {
+  it("REQ-APR-06: refuses a file that is not an image", async () => {
     const fake = await uploadTestPhoto(
       new TextEncoder().encode("<script>alert(1)</script>")
     )
@@ -548,7 +548,7 @@ describe("photos", () => {
     expect(await prisma.product.count()).toBe(0)
   })
 
-  it("adds, reorders and removes photos, deleting the file of a removed one", async () => {
+  it("REQ-APR-06: adds, reorders and removes photos, deleting the file of a removed one", async () => {
     const [a, b, c] = [
       await uploadTestPhoto(),
       await uploadTestPhoto(),
@@ -673,7 +673,7 @@ describe("photos", () => {
     expect(await prisma.productImage.count()).toBe(0)
   })
 
-  it("keeps a file that a placed order still shows, whether the photo is removed or the product deleted", async () => {
+  it("REQ-APR-06: keeps a file that a placed order still shows, whether the photo is removed or the product deleted", async () => {
     const [removed, deleted] = [
       await uploadTestPhoto(),
       await uploadTestPhoto(),

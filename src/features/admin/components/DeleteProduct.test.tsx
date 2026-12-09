@@ -43,7 +43,7 @@ async function openDialog() {
 }
 
 describe("DeleteProduct", () => {
-  it("asks first and says what deleting means", async () => {
+  it("REQ-APR-05: asks first and says what deleting means", async () => {
     render(<DeleteProduct id="p1" name="Classic Tee" />)
 
     const { user, dialog } = await openDialog()
@@ -78,6 +78,9 @@ describe("DeleteProduct", () => {
     )
     expect(deleteProductAction).toHaveBeenCalledWith("p1")
     expect(refresh).toHaveBeenCalled()
+    expect(
+      within(dialog).queryByRole("alert")
+    ).not.toBeInTheDocument()
   })
 
   it("keeps the dialog open and says why when it could not", async () => {

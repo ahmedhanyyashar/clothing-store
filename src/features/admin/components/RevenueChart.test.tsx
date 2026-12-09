@@ -28,7 +28,7 @@ describe("RevenueChart", () => {
     )
   })
 
-  it("gives a screen reader every value in a table", () => {
+  it("REQ-ADM-04: gives a screen reader every value in a table", () => {
     render(<RevenueChart days={days} />)
 
     const table = screen.getByRole("table", {
@@ -54,7 +54,7 @@ describe("RevenueChart", () => {
     )
 
     const bars =
-      container.querySelectorAll<HTMLElement>("[title]")
+      container.querySelectorAll<HTMLElement>("[data-bar]")
     expect(bars[2].style.height).toBe("100%")
     expect(bars[1].style.height).toBe("25%")
     // a day with no money is a thin, faint line, not nothing
@@ -72,7 +72,7 @@ describe("RevenueChart", () => {
       screen.getByText(/Revenue, last 3 days: \$0\.00/)
     ).toBeInTheDocument()
     expect(
-      container.querySelectorAll("[title]")
+      container.querySelectorAll("[data-bar]")
     ).toHaveLength(3)
   })
 

@@ -93,7 +93,7 @@ describe("ProductForm for a new product", () => {
     ).not.toBeInTheDocument()
   })
 
-  it("says what is missing and sends nothing", async () => {
+  it("REQ-APR-02: says what is missing and sends nothing", async () => {
     const user = userEvent.setup()
     render(<ProductForm />)
 
@@ -177,6 +177,9 @@ describe("ProductForm for a new product", () => {
       colors: [],
     })
     expect(refresh).toHaveBeenCalled()
+    expect(
+      screen.queryByRole("alert")
+    ).not.toBeInTheDocument()
   })
 
   it("has no accessibility violations", async () => {
@@ -187,7 +190,7 @@ describe("ProductForm for a new product", () => {
 })
 
 describe("ProductForm for an existing product", () => {
-  it("shows what is saved, and does not let a size be renamed", () => {
+  it("REQ-APR-04: shows what is saved, and does not let a size be renamed", () => {
     render(<ProductForm id="p1" product={existing} />)
 
     expect(screen.getByLabelText("Name")).toHaveValue(
@@ -238,6 +241,9 @@ describe("ProductForm for an existing product", () => {
         ],
       })
     )
+    expect(
+      screen.queryByRole("alert")
+    ).not.toBeInTheDocument()
   })
 
   it("shows the server's problems beside the fields they are about", async () => {

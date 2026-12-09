@@ -1,6 +1,5 @@
 "use client"
 
-import type { Route } from "next"
 import { useRouter } from "next/navigation"
 import { useState } from "react"
 import { toast } from "sonner"
@@ -18,7 +17,6 @@ import {
 import { Button } from "@/components/ui/button"
 import { deleteProductAction } from "@/features/admin/product-actions"
 
-/** Deletes a product for good, after a confirmation. */
 export function DeleteProduct({
   id,
   name,
@@ -42,7 +40,7 @@ export function DeleteProduct({
       return
     }
     toast.success("Product deleted.")
-    router.push("/admin/products" as Route)
+    router.push("/admin/products")
     router.refresh()
   }
 

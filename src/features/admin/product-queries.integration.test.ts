@@ -13,7 +13,7 @@ import {
 beforeEach(resetDb)
 
 describe("listAdminProducts", () => {
-  it("lists the newest first and pages without losing or repeating a product", async () => {
+  it("REQ-APR-01: lists the newest first and pages without losing or repeating a product", async () => {
     const total = ADMIN_PRODUCTS_PAGE_SIZE + 4
     const base = Date.now() - total * 1000
     for (let i = 0; i < total; i++) {
@@ -40,7 +40,7 @@ describe("listAdminProducts", () => {
     expect(new Set(ids).size).toBe(total)
   })
 
-  it("searches by part of the name, ignoring case, and treats % and _ as plain characters", async () => {
+  it("REQ-APR-01: searches by part of the name, ignoring case, and treats % and _ as plain characters", async () => {
     await makeProduct({ name: "100% Cotton Tee" })
     await makeProduct({ name: "Denim Jacket" })
     await makeProduct({ name: "Plain Tee" })
@@ -166,7 +166,7 @@ describe("listAdminProducts sorting", () => {
     ])
   })
 
-  it("sorts by price", async () => {
+  it("REQ-APR-01: sorts by price", async () => {
     await three()
 
     expect(

@@ -1,4 +1,4 @@
-import type { Metadata, Route } from "next"
+import type { Metadata } from "next"
 import Image from "next/image"
 import Link from "next/link"
 import { notFound } from "next/navigation"
@@ -20,6 +20,7 @@ import {
   TYPE_INFO,
 } from "@/features/catalog/taxonomy"
 import { formatPrice } from "@/lib/format"
+import { route } from "@/lib/route"
 
 export const metadata: Metadata = { title: "Products" }
 
@@ -67,7 +68,9 @@ export default async function AdminProductsPage({
     }
     if (n > 1) next.set("page", String(n))
     const query = next.toString()
-    return `/admin/products${query ? `?${query}` : ""}` as Route
+    return route(
+      `/admin/products${query ? `?${query}` : ""}`
+    )
   }
 
   return (
@@ -83,7 +86,7 @@ export default async function AdminProductsPage({
           </p>
         </div>
         <Button asChild>
-          <Link href={"/admin/products/new" as Route}>
+          <Link href={"/admin/products/new"}>
             Add product
           </Link>
         </Button>
@@ -106,9 +109,7 @@ export default async function AdminProductsPage({
         <Button type="submit">Search</Button>
         {q && (
           <Button asChild variant="ghost">
-            <Link href={"/admin/products" as Route}>
-              Clear
-            </Link>
+            <Link href={"/admin/products"}>Clear</Link>
           </Button>
         )}
       </form>
@@ -158,9 +159,9 @@ export default async function AdminProductsPage({
               cell: (product) => (
                 <>
                   <Link
-                    href={
-                      `/admin/products/${product.id}` as Route
-                    }
+                    href={route(
+                      `/admin/products/${product.id}`
+                    )}
                     className="underline-offset-4 hover:underline"
                   >
                     {product.name}
