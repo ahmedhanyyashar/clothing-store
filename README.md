@@ -64,7 +64,7 @@ Requires [Node.js](https://nodejs.org) 24, [pnpm](https://pnpm.io) 12 (`corepack
 ```bash
 pnpm install
 cp .env.example .env
-pnpm compose        # starts the databases, mail catcher and photo storage
+pnpm compose        # starts the database, mail catcher and photo storage
 pnpm storage:setup  # creates the photo bucket in the local storage
 pnpm db:deploy      # applies the migrations to the development database
 pnpm db:seed        # fills it with the sample catalog and the demo accounts and orders
@@ -148,7 +148,7 @@ A short list; [docs/features.md](docs/features.md) has the detail of each.
 
 ### Testing
 
-Unit tests (`*.test.ts`) need nothing running. Component tests (`*.test.tsx`) render React in a simulated browser and include an accessibility check with axe. Integration tests (`*.integration.test.ts`) use the real test database from `pnpm compose`, run one file at a time, and have their migrations applied automatically before the run. End-to-end tests (`e2e/*.spec.ts`) drive a real browser through sign-up, email verification, sign-in, password reset and browsing the sample catalog against a production build, reading the emails from Mailpit. They need `pnpm compose` running and, the first time, `pnpm exec playwright install chromium`. They use the test database, so do not run them at the same time as the integration tests.
+Unit tests (`*.test.ts`) need nothing running. Component tests (`*.test.tsx`) render React in a simulated browser and include an accessibility check with axe. Integration tests (`*.integration.test.ts`) use the real test database from `pnpm compose:test`, run one file at a time, and have their migrations applied automatically before the run. End-to-end tests (`e2e/*.spec.ts`) drive a real browser through sign-up, email verification, sign-in, password reset and browsing the sample catalog against a production build, reading the emails from Mailpit. They need `pnpm compose:test` running (the test database, mail catcher, payment stand-in and photo bucket, not the development database) and, the first time, `pnpm exec playwright install chromium`. Locally they run four at a time in Chromium; CI also runs the shopper journeys on a phone viewport and in Firefox (`E2E_ALL=1` adds them locally, after `pnpm exec playwright install firefox`). Stop the containers with `pnpm compose:down`. They use the test database, so do not run them at the same time as the integration tests.
 
 ### Quality gates
 
@@ -164,47 +164,48 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the workflow, and [docs/decisions.md]
 
 ## Scripts
 
-| Script                                      | Purpose                                                             |
-| ------------------------------------------- | ------------------------------------------------------------------- |
-| `pnpm dev`                                  | Start the development server                                        |
-| `pnpm build` / `pnpm start`                 | Production build, and serve it                                      |
-| `pnpm lint` / `pnpm lint:fix`               | Check, or fix, lint errors                                          |
-| `pnpm format` / `pnpm format:check`         | Write, or check, formatting                                         |
-| `pnpm typecheck`                            | Generate route types and run `tsc`                                  |
-| `pnpm test` / `pnpm test:watch`             | Unit and component tests, once or watching                          |
-| `pnpm test:integration`                     | Integration tests (needs `pnpm compose`)                            |
-| `pnpm test:e2e`                             | End-to-end tests in a browser (see Testing)                         |
-| `pnpm compose` / `pnpm compose:down`        | Start or stop the local databases                                   |
-| `pnpm db:generate`                          | Generate the Prisma client                                          |
-| `pnpm db:migrate` / `pnpm db:deploy`        | Create and apply, or only apply, migrations                         |
-| `pnpm admin:grant <email>` / `admin:revoke` | Make an account an admin, or take it away                           |
-| `pnpm storage:sweep [--dry-run]`            | Delete photo files nothing uses                                     |
-| `pnpm db:seed`                              | Seed the database                                                   |
-| `pnpm screenshots`                          | Take the pictures in `docs/screenshots` from a running, seeded copy |
-| `pnpm db:studio`                            | Browse the database                                                 |
+| Script                                      | Purpose                                                                                            |
+| ------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `pnpm dev`                                  | Start the development server                                                                       |
+| `pnpm build` / `pnpm start`                 | Production build, and serve it                                                                     |
+| `pnpm lint` / `pnpm lint:fix`               | Check, or fix, lint errors                                                                         |
+| `pnpm format` / `pnpm format:check`         | Write, or check, formatting                                                                        |
+| `pnpm typecheck`                            | Generate route types and run `tsc`                                                                 |
+| `pnpm test` / `pnpm test:watch`             | Unit and component tests, once or watching                                                         |
+| `pnpm test:integration`                     | Integration tests (needs `pnpm compose:test`)                                                      |
+| `pnpm test:e2e`                             | End-to-end tests in a browser (see Testing)                                                        |
+| `pnpm compose` / `pnpm compose:down`        | Start the dev services, or stop every service                                                      |
+| `pnpm compose:test`                         | Start the test database, mail catcher, Stripe stand-in and photo bucket                            |
+| `pnpm db:generate`                          | Generate the Prisma client                                                                         |
+| `pnpm db:migrate` / `pnpm db:deploy`        | Create and apply, or only apply, migrations                                                        |
+| `pnpm admin:grant <email>` / `admin:revoke` | Make an account an admin, or take it away                                                          |
+| `pnpm storage:sweep [--dry-run]`            | Delete photo files nothing uses                                                                    |
+| `pnpm payments:reconcile`                   | Settle card orders whose payment events never arrived                                              |
+| `pnpm email:retry`                          | Send again the emails the mail server refused                                                      |
+| `pnpm maintenance`                          | The scheduled upkeep: settle card orders, retry emails, sweep photos, delete stale rows            |
+| `pnpm check:requirements`                   | Check that every must-have requirement has a test                                                  |
+| `pnpm test:provider`                        | Run the payment tests against Stripe test mode (needs the Stripe CLI and `STRIPE_TEST_SECRET_KEY`) |
+| `pnpm db:seed`                              | Seed the database                                                                                  |
+| `pnpm screenshots`                          | Take the pictures in `docs/screenshots` from a running, seeded copy                                |
+| `pnpm db:studio`                            | Browse the database                                                                                |
 
 ## Project structure
 
 ```text
 src/app/          routes, layouts, error and not-found pages, route handlers
-src/components/   ui/ holds shadcn primitives, layout/ the page shell, catalog/ the shop, cart/ the cart
+src/features/     one folder per feature with its server code and a components/ folder:
+                  base: auth, catalog, address, consent; domain: cart, orders, payments;
+                  composing: checkout, account, admin, assistant
+src/components/   ui/ holds shadcn primitives, layout/ the page shell
+src/lib/          code every feature shares: db, email, format, logger, csp, storage (S3 and photo uploads), utils
 src/env.ts        the validated environment, the only place variables are read
-src/lib/db/       the Prisma client
-src/lib/catalog/  product queries, shop URL parsing, price formatting
-src/lib/cart/     the cart store, its server lookup and the pure totals
-src/lib/address/  saved addresses: the country rules, validation and the queries
-src/lib/orders/   placing and reading orders, shipping and statuses
-src/lib/payments/ the Stripe client, the webhook and the card payment page
-src/lib/admin/    admin roles, the audit log and the dashboard queries
-scripts/          commands an operator runs (admin, storage, screenshots)
-src/lib/auth/     Better Auth setup, server-side guards and form schemas
-src/lib/email/    SMTP mailer and email templates
+scripts/          commands an operator runs (admin, storage, upkeep, screenshots) and the load test
 src/proxy.ts      redirects for signed-out and signed-in visitors
 src/test/         test helpers and global setup
 prisma/           schema and migrations
 docker/           local PostgreSQL (development and test databases) the mail catcher and a stand-in for the Stripe API
 e2e/              end-to-end tests (Playwright)
-docs/             decisions, features, known limitations, screenshots
+docs/             requirements, decisions, features, backlog, runbooks, security review, screenshots
 infra/            the AWS infrastructure (Pulumi), by tier
 Dockerfile        the app image and the migration image
 public/products/  sample product photos, with their credits
@@ -214,8 +215,14 @@ public/products/  sample product photos, with their credits
 
 ## More documentation
 
-- [docs/features.md](docs/features.md): what each part of the shop does and why.
-- [docs/decisions.md](docs/decisions.md): the reasoning behind the main choices, indexed at the top.
-- [docs/known-limitations.md](docs/known-limitations.md): what the project does not do.
+- [docs/brief.md](docs/brief.md): the product, its users, scope and non-goals.
+- [docs/requirements.md](docs/requirements.md): what the product must do, with acceptance criteria.
+- [docs/domain.md](docs/domain.md): the glossary, entities, invariants and status rules.
+- [docs/flows.md](docs/flows.md): the user journeys, with diagrams.
+- [docs/architecture.md](docs/architecture.md) and [docs/standards.md](docs/standards.md): the structure and the rules for the code.
+- [docs/decisions.md](docs/decisions.md): the reasoning behind the main choices, numbered.
+- [docs/backlog.md](docs/backlog.md): open work and accepted boundaries.
+- [docs/runbooks.md](docs/runbooks.md): what to do for each alert, and the release checklist.
+- [docs/security-review.md](docs/security-review.md): the requirements and the OWASP chapters mapped to the code, with the findings.
 - [infra/README.md](infra/README.md): the AWS topology, cost, and how to apply and remove it.
 - [CONTRIBUTING.md](CONTRIBUTING.md): the workflow and the conventions.
