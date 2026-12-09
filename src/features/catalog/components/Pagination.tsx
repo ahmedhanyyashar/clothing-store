@@ -1,7 +1,7 @@
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import Link from "next/link"
 
-import { shopHref } from "@/lib/catalog/search-params"
+import { shopHref } from "@/features/catalog/search-params"
 import { cn } from "@/lib/utils"
 
 type View = {

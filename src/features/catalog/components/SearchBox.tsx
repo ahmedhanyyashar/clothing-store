@@ -5,7 +5,7 @@ import { useQueryStates } from "nuqs"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { shopParsers } from "@/lib/catalog/search-params"
+import { shopParsers } from "@/features/catalog/search-params"
 
 export function SearchBox() {
   const [{ q }, setParams] = useQueryStates(

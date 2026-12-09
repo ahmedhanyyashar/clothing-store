@@ -16,6 +16,12 @@ import { PhotoFields } from "@/components/admin/PhotoFields"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import {
+  CATEGORIES,
+  CATEGORY_INFO,
+  PRODUCT_TYPES,
+  TYPE_INFO,
+} from "@/features/catalog/taxonomy"
 import { saveProductAction } from "@/lib/admin/product-actions"
 import {
   MAX_COLORS,
@@ -23,12 +29,6 @@ import {
   productSchema,
   type ProductInput,
 } from "@/lib/admin/product-validations"
-import {
-  CATEGORIES,
-  CATEGORY_INFO,
-  PRODUCT_TYPES,
-  TYPE_INFO,
-} from "@/lib/catalog/taxonomy"
 
 const control =
   "h-9 w-full rounded-md border border-input bg-background px-3 text-sm"

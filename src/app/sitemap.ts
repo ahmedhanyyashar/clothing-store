@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next"
 import { connection } from "next/server"
 
 import { env } from "@/env"
-import { listProductsForSitemap } from "@/lib/catalog/queries"
+import { listProductsForSitemap } from "@/features/catalog/queries"
 
 const STATIC_PATHS = [
   "/",

@@ -1,7 +1,7 @@
 import Image from "next/image"
 import Link from "next/link"
 
-import type { ProductSummary } from "@/lib/catalog/queries"
+import type { ProductSummary } from "@/features/catalog/queries"
 import { formatPrice } from "@/lib/format"
 
 export function ProductCard({

@@ -2,14 +2,14 @@ import type { Metadata } from "next"
 import { connection } from "next/server"
 import { Suspense } from "react"
 
-import { ProductGridSkeleton } from "@/components/catalog/ProductGridSkeleton"
-import { ProductSection } from "@/components/catalog/ProductSection"
-import { Hero } from "@/components/home/Hero"
 import { Container } from "@/components/layout/Container"
+import { Hero } from "@/features/catalog/components/Hero"
+import { ProductGridSkeleton } from "@/features/catalog/components/ProductGridSkeleton"
+import { ProductSection } from "@/features/catalog/components/ProductSection"
 import {
   getBestSellers,
   getLatestProducts,
-} from "@/lib/catalog/queries"
+} from "@/features/catalog/queries"
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },

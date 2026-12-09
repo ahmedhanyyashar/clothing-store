@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event"
 import { axe } from "jest-axe"
 import { describe, expect, it, vi } from "vitest"
 
-import type { ProductDetails } from "@/lib/catalog/queries"
+import type { ProductDetails } from "@/features/catalog/queries"
 
 import { ProductGallery } from "./ProductGallery"
 import { ProductInfo } from "./ProductInfo"

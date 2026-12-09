@@ -6,7 +6,7 @@ import {
   shopParsers,
   SORTS,
   type Sort,
-} from "@/lib/catalog/search-params"
+} from "@/features/catalog/search-params"
 
 const labels: Record<Sort, string> = {
   newest: "Newest",
