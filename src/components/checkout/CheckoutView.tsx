@@ -10,15 +10,15 @@ import { EmptyState } from "@/components/catalog/EmptyState"
 import { Button } from "@/components/ui/button"
 import type { SavedAddress } from "@/features/address/queries"
 import { addressLines } from "@/features/address/validations"
-import { useCartStore } from "@/lib/cart/store"
-import { useCart } from "@/lib/cart/use-cart"
-import { formatPrice } from "@/lib/format"
-import { placeOrderAction } from "@/lib/orders/actions"
-import type { LineProblem } from "@/lib/orders/place"
 import {
   computeTotals,
   FREE_SHIPPING_FROM_CENTS,
-} from "@/lib/orders/pricing"
+} from "@/features/cart/pricing"
+import { useCartStore } from "@/features/cart/store"
+import { useCart } from "@/features/cart/use-cart"
+import { formatPrice } from "@/lib/format"
+import { placeOrderAction } from "@/lib/orders/actions"
+import type { LineProblem } from "@/lib/orders/place"
 
 type PaymentMethod = "CARD" | "CASH_ON_DELIVERY"
 

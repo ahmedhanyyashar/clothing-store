@@ -10,7 +10,7 @@ import {
   vi,
 } from "vitest"
 
-import { useCartStore } from "@/lib/cart/store"
+import { useCartStore } from "@/features/cart/store"
 
 import { AddToCart } from "./AddToCart"
 

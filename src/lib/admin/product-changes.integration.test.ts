@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest"
 
-import { getCartProducts } from "@/lib/cart/queries"
+import { getCartProducts } from "@/features/cart/queries"
 import { prisma } from "@/lib/db/client"
 import { placeOrder } from "@/lib/orders/place"
 import {

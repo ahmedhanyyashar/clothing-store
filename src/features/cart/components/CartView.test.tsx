@@ -9,13 +9,13 @@ import {
   vi,
 } from "vitest"
 
-import { loadCartProducts } from "@/lib/cart/actions"
-import type { CartProduct } from "@/lib/cart/model"
-import { useCartStore } from "@/lib/cart/store"
+import { loadCartProducts } from "@/features/cart/actions"
+import type { CartProduct } from "@/features/cart/model"
+import { useCartStore } from "@/features/cart/store"
 
 import { CartView } from "./CartView"
 
-vi.mock("@/lib/cart/actions", () => ({
+vi.mock("@/features/cart/actions", () => ({
   loadCartProducts: vi.fn(),
 }))
 

@@ -1,9 +1,9 @@
 import Link from "next/link"
 
-import { CartButton } from "@/components/cart/CartButton"
 import { Container } from "@/components/layout/Container"
 import { ThemeToggle } from "@/components/layout/ThemeToggle"
 import { UserMenu } from "@/components/layout/UserMenu"
+import { CartButton } from "@/features/cart/components/CartButton"
 
 export function Header() {
   return (

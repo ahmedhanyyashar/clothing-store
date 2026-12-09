@@ -5,8 +5,8 @@ import { useState, type SubmitEvent } from "react"
 import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
-import { MAX_QUANTITY } from "@/lib/cart/model"
-import { useCartStore } from "@/lib/cart/store"
+import { MAX_QUANTITY } from "@/features/cart/model"
+import { useCartStore } from "@/features/cart/store"
 
 type Size = { label: string; stock: number }
 
