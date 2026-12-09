@@ -21,13 +21,13 @@ What each part of the shop does and why, in the order a customer meets it. The r
 - **Sign-up** needs a verified email address: the account cannot sign in until the emailed link is used. Google sign-in is also available.
 - **Passwords** must be at least 12 characters. A reset link signs the user out everywhere.
 - **Responses never reveal** whether an email address has an account.
-- **Access control** is checked on the server with `requireUser` and `requireRole` from `src/lib/auth/session.ts`. The proxy only redirects early.
+- **Access control** is checked on the server with `requireUser` and `requireRole` from `src/features/auth/session.ts`. The proxy only redirects early.
 - **Roles** are `USER` and `ADMIN`. A role cannot be set from a request.
 
 ## Account
 
 - `/account` shows the signed-in user's email and changes their name.
-- `/account/settings` changes the password: it needs the current one, can sign out the other devices, and emails the owner a notice with a reset link in case it was not them. Someone who only uses Google has no password, so that card says so.
+- `/account/settings` changes the password: it needs the current one, can sign out the other devices, and emails the owner a notice with a reset link in case it was not them. Someone who only uses Google has no password, so that card says so. A devices card lists the browsers signed in to the account, each with a sign-out button, and signs out all but the current one.
 - `/account/addresses` keeps up to 3 saved delivery addresses, one of them the default (the first is, automatically). Each has a label, recipient, phone, street, city, region, postal code, country and delivery notes. The form follows the country: a list of states or provinces where there is one, a postal code checked against that country's format (with an example), and a phone number checked for that country and stored in international form.
 - Deleting the account needs the password again (or a recently created session for Google-only users) and removes the user, their sessions and linked accounts.
 - The email address is the account's identity and cannot be changed (see decision 26).
@@ -36,7 +36,7 @@ What each part of the shop does and why, in the order a customer meets it. The r
 ## Checkout and orders
 
 - **Checkout** (`/checkout`) is for signed-in users: a visitor is sent to sign in and the cart waits for them. They review the items, choose a saved address (or add one and come straight back), and place the order. They pay by card on Stripe's page, or in cash on delivery.
-- **Totals:** shipping is a flat $5.00, free from $75.00, and prices include tax, so there is no tax line. Both numbers live in `src/lib/orders/pricing.ts`.
+- **Totals:** shipping is a flat $5.00, free from $75.00, and prices include tax, so there is no tax line. Both numbers live in `src/features/cart/pricing.ts`.
 - **Placing an order** reads prices and stock from the database again; the cart in the browser is only a request. Stock is taken with a guarded update inside one transaction, so two buyers can never both get the last item, and an order that cannot be filled changes nothing. A line that cannot be bought is reported by name, with how many are left.
 - **An order is a copy.** It keeps the name, size, image and price of each item and the delivery address as they were, so editing a product or an address later never changes it. Order numbers are random and readable (for example `CS-7K2M9QXD`).
 - **Double clicks and retries** are harmless: each checkout screen has one key, and the same key returns the same order.
@@ -77,7 +77,7 @@ What each part of the shop does and why, in the order a customer meets it. The r
 
 `pnpm db:seed` loads the sample catalog and a demo shop on top of it: twelve customers, a demo admin, and 72 orders over the last 60 days in every state (delivered, shipped, confirmed, pending, cancelled, refunded), with the admin log that goes with them and a few sizes running low or sold out. It uses fixed numbers, so it looks the same every time, and running it again replaces the previous demo data without touching other accounts. The demo accounts are `demo@clothing-store.example` and `demo-admin@clothing-store.example`, and the password is `demo-password`.
 
-The sign-in page offers **Use the demo shopper** and **Use the demo admin**, so a visitor can look around without an account. They are ordinary seeded accounts, so the demo admin can do everything an admin can. No email is sent to demo addresses, in any environment, so the demo users never receive order or status emails.
+The sign-in page offers **Use the demo shopper** and **Use the demo admin**, so a visitor can look around without an account. They are ordinary seeded accounts, so the demo admin can do everything an admin can. No email is sent to demo addresses, in any environment, so the demo users never receive order or status emails. The demo admin is a real admin on shared data: anyone who signs in with it can change products and orders, so it is for exploring a demonstration, and a shop with real customers does not offer it. Anyone's changes are undone by loading the demo data again (`pnpm db:seed`, or the _Seed the demo data_ workflow for the AWS stack), and a stack set up as a demonstration does that every night (`restoreSampleData`).
 
 ## Shopping assistant
 

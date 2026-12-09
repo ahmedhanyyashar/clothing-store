@@ -1,0 +1,136 @@
+# Runbooks
+
+What to do when an alert arrives or a routine job is due. Every alert is an email to the address in the stack's `alertEmail` setting; each names the runbook that answers it. The commands assume the AWS CLI is signed in to the production account and that the values in the Deploy workflow's `production` environment (`ECS_CLUSTER`, `ECS_SERVICE`, `ECR_REPOSITORY_URL`, `APP_URL`) are in the shell.
+
+## Alerts
+
+| Alert (CloudWatch alarm)                            | Meaning                                                                                 | Runbook                                                               |
+| --------------------------------------------------- | --------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| `payment-mismatch`                                  | A payment's amount, currency or order did not match; the shop did not confirm it.       | [A payment did not match](#a-payment-did-not-match)                   |
+| `webhook-failed`                                    | The payment webhook answered with an error, so Stripe is delivering the event again.    | [A webhook failed](#a-webhook-failed)                                 |
+| `email-gave-up`                                     | A message was tried the most times allowed and is still unsent.                         | [An email gave up](#an-email-gave-up)                                 |
+| `refund-failed`                                     | A cancelled order is paid and Stripe refused to refund it.                              | [A refund is owed](#a-refund-is-owed)                                 |
+| `maintenance-failed`, `task-failed`                 | A step of the scheduled upkeep threw, or any task of the cluster stopped with an error. | [A task failed](#a-task-failed)                                       |
+| Budget (80% of the limit, or a forecast above 100%) | The month's cost is heading past `budgetUsd`.                                           | Look at Cost Explorer; destroy a forgotten stack, or raise the limit. |
+
+## Deploy
+
+A push to `main` that passes CI deploys by itself (the Deploy workflow), when the `DEPLOY_ENABLED` variable is `true`. By hand: Actions, Deploy, Run workflow on `main`.
+
+The workflow builds the app image and the migration image from the commit, runs the migration as a one-off task, rolls the service onto the new image, waits for ECS to report the rollout `COMPLETED`, and then calls `/api/ready` on the live site. If the new tasks never become healthy, ECS's circuit breaker rolls back to the previous image by itself and the workflow fails.
+
+Migrations run before the new code starts and are never undone, so each one must work with the version that is still running: add a column first and use it in a later release; remove a column only after no running code reads it.
+
+## Roll back
+
+A deploy that passed its checks but misbehaves is rolled back by making the previous image the live one:
+
+```bash
+good=<the commit SHA of the last good release>
+repo=$(basename "$ECR_REPOSITORY_URL")
+manifest=$(aws ecr batch-get-image --repository-name "$repo" --image-ids imageTag="$good" --query 'images[0].imageManifest' --output text)
+aws ecr put-image --repository-name "$repo" --image-tag latest --image-manifest "$manifest"
+aws ecs update-service --cluster "$ECS_CLUSTER" --service "$ECS_SERVICE" --force-new-deployment
+aws ecs wait services-stable --cluster "$ECS_CLUSTER" --services "$ECS_SERVICE"
+curl --fail "$APP_URL/api/ready"
+```
+
+Then revert the change on `main` so the next deploy does not bring it back. The scheduled upkeep runs the image tagged `latest`, so it rolls back with the shop.
+
+## Restore the database
+
+Automated backups are kept for seven days, and the database can be restored to any moment in that time. A restore always goes into a new instance, so the damaged one is still there to compare with.
+
+```bash
+aws rds restore-db-instance-to-point-in-time \
+  --source-db-instance-identifier clothing-store-db-production \
+  --target-db-instance-identifier clothing-store-db-production-restore \
+  --restore-time 2026-01-01T12:00:00Z \
+  --db-subnet-group-name clothing-store-db-production \
+  --vpc-security-group-ids <the database security group> \
+  --no-publicly-accessible
+aws rds wait db-instance-available --db-instance-identifier clothing-store-db-production-restore
+```
+
+1. Check the restored data from inside the network with a one-off task that runs a query against the new instance's address.
+2. Put the new instance's address in the `DATABASE_URL` secret, then force a new deployment of the service.
+3. Check `/api/ready` and an order page.
+4. Keep the damaged instance until the shop is confirmed healthy, then delete it, and bring the stack's state back in line (`pulumi refresh`, then rename or import as needed).
+
+Payments made after the restore moment are in Stripe but not in the database. Settle them by replaying the events from Stripe's dashboard (see [A webhook failed](#a-webhook-failed)); the handler ignores an event it has already stored.
+
+## A payment did not match
+
+The shop kept the order as it was and logged `stripe payment did not match its order`. No retry follows, because the same event would fail the same way.
+
+1. Find the order by the number in the log line, and the payment in Stripe.
+2. If the customer paid the wrong amount or the order was already cancelled, refund the payment in Stripe.
+3. If the order is right and the amount is a legitimate change, correct the order by cancelling it and asking the customer to order again.
+
+## A webhook failed
+
+`stripe webhook failed` means something threw while handling an event, often a brief database or network failure. Stripe delivers the event again for days.
+
+1. Read the error in the log line.
+2. When the cause is fixed, resend the event from Stripe's dashboard (Developers, Webhooks, the event, Resend). Resending is safe: an event id is stored with its effects and a second copy changes nothing.
+3. Orders whose events were lost are settled by the scheduled upkeep within half an hour, by asking Stripe about each waiting order.
+
+## An email gave up
+
+The message is kept in the outbox with its last error. Fix the cause (usually the mail server's credentials or its sending limits in `SMTP_URL`), then reset the count so the upkeep tries again:
+
+```sql
+UPDATE email_outbox SET attempts = 0 WHERE attempts >= 8;
+```
+
+Run it from a one-off task, as the seed workflow does for its command.
+
+## A refund is owed
+
+A cancelled order whose payment is still `PAID` is a refund owed. The admin order page shows it with a retry button, which refunds through Stripe and records the result in the audit log.
+
+1. Retry from the order page.
+2. If Stripe refuses, the log line `order <number>: refund failed` carries the reason. A payment already refunded or disputed in Stripe's dashboard is settled there; one past the refund window is refunded to the customer another way.
+3. Cancel nothing else on the order while the refund is owed.
+
+## A task failed
+
+`maintenance step failed: <step>` names the step; a task that stopped without it (`task-failed`) is found in the cluster's stopped tasks.
+
+```bash
+aws logs tail /ecs/clothing-store-app-production --since 1h --filter-pattern '"maintenance"'
+aws ecs list-tasks --cluster "$ECS_CLUSTER" --desired-status STOPPED
+```
+
+The steps do not depend on each other, so a failing step does not stop the others, and each runs again on the next schedule. Run the whole upkeep by hand with `pnpm maintenance` against the right `DATABASE_URL`, or as a one-off task with the command `node maintenance.mjs`.
+
+## Rotate a secret
+
+Secrets are Pulumi configuration, stored in Secrets Manager. Change one and roll the service:
+
+```bash
+cd infra
+pulumi config set --secret <name>        # for example stripeSecretKey
+pulumi up
+aws ecs update-service --cluster "$ECS_CLUSTER" --service "$ECS_SERVICE" --force-new-deployment
+```
+
+| Secret                | Before and after                                                                                                                          |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `stripeSecretKey`     | Create the new key in Stripe, set it, deploy, then delete the old key.                                                                    |
+| `stripeWebhookSecret` | Roll the endpoint's signing secret in Stripe (which keeps the old one valid for a while), set the new one, deploy.                        |
+| `betterAuthSecret`    | Signs every user out, because sessions are signed with it. Do it outside busy hours.                                                      |
+| `googleClientSecret`  | Add a new secret in Google's console, set it, deploy, then delete the old one.                                                            |
+| `smtpUrl`             | Change the credentials at the mail provider, set the new URL, deploy.                                                                     |
+| The database password | Generated by the stack. `pulumi up --replace` on the password resource changes it, and the `DATABASE_URL` secret follows in the same run. |
+
+## Release checklist
+
+Before the first release, and after any change to payments:
+
+1. A full deploy succeeds, and so does a rollback (see above).
+2. The provider suite passes against Stripe's test mode (`pnpm test:provider`, run weekly by the Provider checks workflow).
+3. One card payment goes through Stripe's hosted page, which asks a bot check and so cannot be driven by a test. Run a copy of the app with `STRIPE_API_URL` unset and the Stripe CLI forwarding events (`stripe listen --forward-to localhost:3000/api/webhooks/stripe`, whose printed secret becomes `STRIPE_WEBHOOK_SECRET`). Check out by card, pay with test card `4242 4242 4242 4242`, and confirm the order page shows paid and the confirmation email arrives.
+4. A restore into a new instance succeeds and the shop runs against it.
+5. The alerts reach the alert address: stop a copy of the upkeep with a bad `DATABASE_URL` and wait for the `task-failed` email.
+6. A load test of browsing gives a baseline: `k6 run -e BASE_URL=<the site> scripts/load/browse.js` against a copy of the stack, with the result and the stack's size written beside the release.
