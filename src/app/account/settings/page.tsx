@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 
+import { Button } from "@/components/ui/button"
 import {
   Card,
   CardContent,
@@ -11,15 +12,18 @@ import {
   hasPassword,
   requireUser,
 } from "@/features/auth/session"
+import { listDeviceSessions } from "@/features/auth/sessions"
 
 import { ChangePasswordForm } from "./change-password-form"
 import { DeleteAccount } from "./delete-account"
+import { SessionsList } from "./sessions-list"
 
 export const metadata: Metadata = { title: "Settings" }
 
 export default async function SettingsPage() {
   const user = await requireUser("/account/settings")
   const withPassword = await hasPassword(user.id)
+  const sessions = await listDeviceSessions()
 
   return (
     <>
@@ -37,6 +41,36 @@ export default async function SettingsPage() {
             <ChangePasswordForm />
           </CardContent>
         )}
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Devices</CardTitle>
+          <CardDescription>
+            Where you are signed in. Sign out a device you
+            do not recognise, then change your password.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <SessionsList sessions={sessions} />
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Your data</CardTitle>
+          <CardDescription>
+            Download your name, email, addresses and orders
+            as a file.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Button asChild variant="outline">
+            <a href="/api/account/export" download>
+              Download my data
+            </a>
+          </Button>
+        </CardContent>
       </Card>
 
       <Card>

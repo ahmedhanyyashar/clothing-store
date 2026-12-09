@@ -44,7 +44,7 @@ describe("ProfileForm", () => {
     ).toBeDisabled()
   })
 
-  it("saves the new name and refreshes the page", async () => {
+  it("REQ-ACC-07: saves the new name and refreshes the page", async () => {
     vi.mocked(authClient.updateUser).mockResolvedValue({
       data: {},
       error: null,

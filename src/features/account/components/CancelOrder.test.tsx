@@ -13,7 +13,7 @@ import {
   vi,
 } from "vitest"
 
-import { cancelOrderAction } from "@/features/checkout/actions"
+import { cancelOrderAction } from "@/features/account/actions"
 
 import { CancelOrder } from "./CancelOrder"
 
@@ -22,7 +22,7 @@ const refresh = vi.fn()
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ refresh }),
 }))
-vi.mock("@/features/checkout/actions", () => ({
+vi.mock("@/features/account/actions", () => ({
   cancelOrderAction: vi.fn(),
 }))
 
@@ -61,6 +61,9 @@ describe("CancelOrder", () => {
       "CS-7K2M9QXD"
     )
     expect(refresh).toHaveBeenCalled()
+    expect(
+      screen.queryByRole("alertdialog")
+    ).not.toBeInTheDocument()
   })
 
   it("says so when the order can no longer be cancelled", async () => {
