@@ -9,11 +9,11 @@ import {
   vi,
 } from "vitest"
 
-import { resumePaymentAction } from "@/lib/payments/actions"
+import { resumePaymentAction } from "@/features/payments/actions"
 
 import { PayNow } from "./PayNow"
 
-vi.mock("@/lib/payments/actions", () => ({
+vi.mock("@/features/payments/actions", () => ({
   resumePaymentAction: vi.fn(),
 }))
 

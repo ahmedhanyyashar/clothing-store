@@ -2,12 +2,12 @@ import { NextResponse } from "next/server"
 
 import { env } from "@/env"
 import { sendOrderConfirmation } from "@/features/orders/email"
-import { logger } from "@/lib/logger"
-import { stripe } from "@/lib/payments/stripe"
+import { stripe } from "@/features/payments/stripe"
 import {
   handleStripeEvent,
   PaymentMismatchError,
-} from "@/lib/payments/webhook"
+} from "@/features/payments/webhook"
+import { logger } from "@/lib/logger"
 
 // The signature is the only authentication: Stripe signs the exact bytes of the
 // body, so it is read as text and never parsed before it is verified.

@@ -4,12 +4,12 @@ import { notFound } from "next/navigation"
 
 import { DataTable } from "@/components/admin/DataTable"
 import { Pagination } from "@/components/admin/Pagination"
-import { PaymentStatusBadge } from "@/components/orders/PaymentStatusBadge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { requireRole } from "@/features/auth/session"
 import { OrderStatusBadge } from "@/features/orders/components/OrderStatusBadge"
 import { ORDER_STATUS_INFO } from "@/features/orders/status"
+import { PaymentStatusBadge } from "@/features/payments/components/PaymentStatusBadge"
 import type { OrderStatus } from "@/generated/prisma/enums"
 import {
   DEFAULT_ORDER_SORT,

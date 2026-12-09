@@ -7,20 +7,20 @@ import {
 } from "vitest"
 
 import { env } from "@/env"
-import { logger } from "@/lib/logger"
-import { stripe } from "@/lib/payments/stripe"
+import { stripe } from "@/features/payments/stripe"
 import {
   handleStripeEvent,
   PaymentMismatchError,
-} from "@/lib/payments/webhook"
+} from "@/features/payments/webhook"
+import { logger } from "@/lib/logger"
 
 import { POST } from "./route"
 
 vi.mock(
-  "@/lib/payments/webhook",
+  "@/features/payments/webhook",
   async (importOriginal) => ({
     ...(await importOriginal<
-      typeof import("@/lib/payments/webhook")
+      typeof import("@/features/payments/webhook")
     >()),
     handleStripeEvent: vi.fn(),
   })

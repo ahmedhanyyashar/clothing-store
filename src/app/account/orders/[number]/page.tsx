@@ -3,8 +3,6 @@ import Image from "next/image"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 
-import { ConfirmingPayment } from "@/components/orders/ConfirmingPayment"
-import { PayNow } from "@/components/orders/PayNow"
 import { CancelOrder } from "@/features/account/components/CancelOrder"
 import { addressLines } from "@/features/address/validations"
 import { requireUser } from "@/features/auth/session"
@@ -15,12 +13,14 @@ import {
   canCustomerCancel,
   ORDER_STATUS_INFO,
 } from "@/features/orders/status"
-import { formatPrice } from "@/lib/format"
+import { ConfirmingPayment } from "@/features/payments/components/ConfirmingPayment"
+import { PayNow } from "@/features/payments/components/PayNow"
 import {
   isAwaitingCardPayment,
   PAYMENT_METHOD_LABEL,
   paymentStatusLabel,
-} from "@/lib/payments/status"
+} from "@/features/payments/status"
+import { formatPrice } from "@/lib/format"
 
 export const metadata: Metadata = { title: "Order" }
 

@@ -7,10 +7,10 @@ import {
   vi,
 } from "vitest"
 
+import { stripe } from "@/features/payments/stripe"
 import { prisma } from "@/lib/db/client"
 import { sendEmail } from "@/lib/email/mailer"
 import { logger } from "@/lib/logger"
-import { stripe } from "@/lib/payments/stripe"
 import {
   createCardOrder,
   createUser,
