@@ -11,7 +11,6 @@ services:
       POSTGRES_PASSWORD: password
     volumes:
       - postgres_data:/var/lib/postgresql/data
-    restart: unless-stopped
     healthcheck:
       test:
         [
@@ -23,9 +22,10 @@ services:
       retries: 5
 
   # A separate container and volume, so wiping the test data can never touch
-  # development data.
+  # development data. Starts only with the `test` profile (`pnpm compose:test`).
   database-test:
     image: postgres:16-alpine
+    profiles: [test]
     ports:
       - "5433:5432"
     environment:
@@ -34,7 +34,6 @@ services:
       POSTGRES_PASSWORD: password
     volumes:
       - postgres_test_data:/var/lib/postgresql/data
-    restart: unless-stopped
     healthcheck:
       test:
         [
@@ -51,7 +50,6 @@ services:
     ports:
       - "1025:1025"
       - "8025:8025"
-    restart: unless-stopped
     healthcheck:
       test: ["CMD", "/mailpit", "readyz"]
       interval: 10s
@@ -64,7 +62,6 @@ services:
     image: stripe/stripe-mock:v0.206.0
     ports:
       - "12111:12111"
-    restart: unless-stopped
 
   # An S3-compatible stand-in for the product photo bucket. Create the bucket
   # with `pnpm storage:setup`.
@@ -72,7 +69,6 @@ services:
     image: floci/floci:2.0.1
     ports:
       - "4566:4566"
-    restart: unless-stopped
 
 volumes:
   postgres_data:
