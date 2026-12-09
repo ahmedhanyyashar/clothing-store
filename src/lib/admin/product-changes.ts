@@ -1,9 +1,9 @@
-import { formatPrice } from "@/lib/catalog/format"
 import {
   CATEGORY_INFO,
   TYPE_INFO,
 } from "@/lib/catalog/taxonomy"
 import { prisma } from "@/lib/db/client"
+import { formatPrice } from "@/lib/format"
 import { publicUrl } from "@/lib/storage/client"
 
 import { actorOf, recordAudit } from "./audit"

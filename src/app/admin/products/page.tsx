@@ -15,11 +15,11 @@ import {
 } from "@/lib/admin/product-queries"
 import { parseSort } from "@/lib/admin/sorting"
 import { requireRole } from "@/lib/auth/session"
-import { formatPrice } from "@/lib/catalog/format"
 import {
   CATEGORY_INFO,
   TYPE_INFO,
 } from "@/lib/catalog/taxonomy"
+import { formatPrice } from "@/lib/format"
 
 export const metadata: Metadata = { title: "Products" }
 

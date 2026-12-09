@@ -1,9 +1,9 @@
 import { env } from "@/env"
 import { addressLines } from "@/lib/address/validations"
-import { formatPrice } from "@/lib/catalog/format"
 import { prisma } from "@/lib/db/client"
 import { sendEmail } from "@/lib/email/mailer"
 import { orderConfirmationEmail } from "@/lib/email/templates"
+import { formatPrice } from "@/lib/format"
 
 /** Emails the customer what they ordered. The order is read again, so the email says what was stored. */
 export async function sendOrderConfirmation(

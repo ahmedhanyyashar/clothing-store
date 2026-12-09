@@ -9,7 +9,7 @@ import { OrderStatusBadge } from "@/components/orders/OrderStatusBadge"
 import { PayNow } from "@/components/orders/PayNow"
 import { addressLines } from "@/lib/address/validations"
 import { requireUser } from "@/lib/auth/session"
-import { formatPrice } from "@/lib/catalog/format"
+import { formatPrice } from "@/lib/format"
 import { ORDER_NUMBER_PATTERN } from "@/lib/orders/number"
 import { getOrder } from "@/lib/orders/queries"
 import {

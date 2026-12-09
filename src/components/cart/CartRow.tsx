@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button"
 import { MAX_QUANTITY } from "@/lib/cart/model"
 import { useCartStore } from "@/lib/cart/store"
 import type { CartRow as Row } from "@/lib/cart/summary"
-import { formatPrice } from "@/lib/catalog/format"
+import { formatPrice } from "@/lib/format"
 
 export function CartRow({ row }: { row: Row }) {
   const setQuantity = useCartStore((s) => s.setQuantity)
