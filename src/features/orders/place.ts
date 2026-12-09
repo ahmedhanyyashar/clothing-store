@@ -214,6 +214,64 @@ async function findByKey(
     : null
 }
 
+/** Takes the stock of every line, or throws when any line has less than it asked for. */
+async function takeStock(tx: Tx, items: OrderLine[]) {
+  for (const line of items) {
+    const { count } = await tx.productSize.updateMany({
+      where: {
+        productId: line.productId,
+        label: line.size,
+        stock: { gte: line.quantity },
+      },
+      data: { stock: { decrement: line.quantity } },
+    })
+    if (count === 0) throw new StockConflict()
+  }
+}
+
+/** The delivery address as the order keeps it: a copy, not a reference. */
+function addressCopy(address: {
+  fullName: string
+  phone: string
+  line1: string
+  line2: string | null
+  city: string
+  region: string | null
+  postalCode: string | null
+  country: string
+  notes: string | null
+}) {
+  return {
+    shipName: address.fullName,
+    shipPhone: address.phone,
+    shipLine1: address.line1,
+    shipLine2: address.line2,
+    shipCity: address.city,
+    shipRegion: address.region,
+    shipPostalCode: address.postalCode,
+    shipCountry: address.country,
+    shipNotes: address.notes,
+  }
+}
+
+/** The lines as the order keeps them: the name, image and price of the moment. */
+function itemCopies(
+  items: OrderLine[],
+  stock: Awaited<ReturnType<typeof readStock>>
+) {
+  return items.map((line) => {
+    const row = stock.get(lineKey(line))!
+    return {
+      productId: row.productId,
+      name: row.name,
+      size: line.size,
+      imageUrl: row.imageUrl,
+      unitPriceCents: row.priceCents,
+      quantity: line.quantity,
+    }
+  })
+}
+
 async function create(
   tx: Tx,
   input: {
@@ -244,17 +302,7 @@ async function create(
     return { ok: false, reason: "problems", problems }
   }
 
-  for (const line of items) {
-    const { count } = await tx.productSize.updateMany({
-      where: {
-        productId: line.productId,
-        label: line.size,
-        stock: { gte: line.quantity },
-      },
-      data: { stock: { decrement: line.quantity } },
-    })
-    if (count === 0) throw new StockConflict()
-  }
+  await takeStock(tx, items)
 
   const subtotalCents = items.reduce(
     (sum, line) =>
@@ -270,28 +318,8 @@ async function create(
       paymentMethod,
       ...computeTotals(subtotalCents),
       idempotencyKey,
-      shipName: address.fullName,
-      shipPhone: address.phone,
-      shipLine1: address.line1,
-      shipLine2: address.line2,
-      shipCity: address.city,
-      shipRegion: address.region,
-      shipPostalCode: address.postalCode,
-      shipCountry: address.country,
-      shipNotes: address.notes,
-      items: {
-        create: items.map((line) => {
-          const row = stock.get(lineKey(line))!
-          return {
-            productId: row.productId,
-            name: row.name,
-            size: line.size,
-            imageUrl: row.imageUrl,
-            unitPriceCents: row.priceCents,
-            quantity: line.quantity,
-          }
-        }),
-      },
+      ...addressCopy(address),
+      items: { create: itemCopies(items, stock) },
     },
     select: { id: true, number: true },
   })

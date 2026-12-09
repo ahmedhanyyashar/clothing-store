@@ -23,7 +23,7 @@ beforeEach(async () => {
 })
 
 describe("sendOrderConfirmation", () => {
-  it("says a card order is paid, and lists what was ordered", async () => {
+  it("REQ-ORD-11: says a card order is paid, and lists what was ordered", async () => {
     const { order, user } = await createCardOrder(2)
 
     await sendOrderConfirmation(order.id)
@@ -53,8 +53,11 @@ describe("sendOrderConfirmation", () => {
   })
 
   it("sends nothing when the account is gone", async () => {
-    const { order, user } = await createCardOrder()
-    await prisma.user.delete({ where: { id: user.id } })
+    const { order } = await createCardOrder()
+    await prisma.order.update({
+      where: { id: order.id },
+      data: { userId: null },
+    })
 
     await sendOrderConfirmation(order.id)
 

@@ -13,7 +13,7 @@ import {
 const ALL = Object.keys(ORDER_STATUS_INFO) as OrderStatus[]
 
 describe("order status", () => {
-  it("only moves forward, or to cancelled", () => {
+  it("REQ-ORD-09: only moves forward, or to cancelled", () => {
     expect(canTransition("PENDING", "CONFIRMED")).toBe(true)
     expect(canTransition("CONFIRMED", "SHIPPED")).toBe(true)
     expect(canTransition("SHIPPED", "DELIVERED")).toBe(true)
@@ -38,12 +38,12 @@ describe("order status", () => {
     )
   })
 
-  it("is final once delivered or cancelled", () => {
+  it("REQ-ORD-09: is final once delivered or cancelled", () => {
     expect(ORDER_TRANSITIONS.DELIVERED).toEqual([])
     expect(ORDER_TRANSITIONS.CANCELLED).toEqual([])
   })
 
-  it("lets a customer cancel only a pending order", () => {
+  it("REQ-ORD-10: lets a customer cancel only a pending order", () => {
     expect(ALL.filter(canCustomerCancel)).toEqual([
       "PENDING",
     ])

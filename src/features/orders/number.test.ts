@@ -29,7 +29,7 @@ describe("generateOrderNumber", () => {
     expect(numbers.size).toBe(2000)
   })
 
-  it("is not a sequence", () => {
+  it("REQ-ORD-07: is not a sequence", () => {
     const [a, b] = [
       generateOrderNumber(),
       generateOrderNumber(),
