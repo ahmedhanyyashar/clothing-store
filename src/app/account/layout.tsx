@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 
-import { AccountNav } from "@/components/account/AccountNav"
 import { Container } from "@/components/layout/Container"
+import { AccountNav } from "@/features/account/components/AccountNav"
 
 export const metadata: Metadata = {
   robots: { index: false, follow: false },
