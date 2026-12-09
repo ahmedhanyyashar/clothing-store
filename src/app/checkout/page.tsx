@@ -1,9 +1,9 @@
 import type { Metadata } from "next"
 
-import { CheckoutView } from "@/components/checkout/CheckoutView"
 import { Container } from "@/components/layout/Container"
 import { listAddresses } from "@/features/address/queries"
 import { requireUser } from "@/features/auth/session"
+import { CheckoutView } from "@/features/checkout/components/CheckoutView"
 
 export const metadata: Metadata = {
   title: "Checkout",
