@@ -95,9 +95,12 @@ describe("AddressForm", () => {
       })
     )
     expect(refresh).toHaveBeenCalled()
+    expect(
+      screen.queryByRole("alert")
+    ).not.toBeInTheDocument()
   })
 
-  it("shows what is wrong and sends nothing", async () => {
+  it("REQ-ADR-04: shows what is wrong and sends nothing", async () => {
     const user = userEvent.setup()
     render(<AddressForm />)
 
@@ -216,6 +219,9 @@ describe("AddressForm", () => {
       null,
       expect.objectContaining({ isDefault: true })
     )
+    expect(
+      screen.queryByRole("alert")
+    ).not.toBeInTheDocument()
   })
 
   it("edits an existing address, starting from what is saved", async () => {

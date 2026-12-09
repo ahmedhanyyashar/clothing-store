@@ -1,10 +1,9 @@
 "use client"
 
 import { zodResolver } from "@hookform/resolvers/zod"
-import type { Route } from "next"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { useForm, useWatch } from "react-hook-form"
+import { useForm } from "react-hook-form"
 import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
@@ -18,16 +17,16 @@ import {
 } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
 import { saveAddress } from "@/features/address/actions"
-import {
-  COUNTRIES,
-  COUNTRY_CODES,
-  isCountryCode,
-} from "@/features/address/countries"
+import { isCountryCode } from "@/features/address/countries"
 import type { SavedAddress } from "@/features/address/queries"
 import {
   addressSchema,
   type AddressInput,
 } from "@/features/address/validations"
+import { route } from "@/lib/route"
+
+import { AddressTextField } from "./AddressTextField"
+import { LocationFields } from "./LocationFields"
 
 const control =
   "w-full rounded-md border border-input bg-background px-3 text-sm"
@@ -73,10 +72,6 @@ export function AddressForm({
     resolver: zodResolver(addressSchema),
     defaultValues: initialValues(address, isFirst),
   })
-  const country =
-    COUNTRIES[
-      useWatch({ control: form.control, name: "country" })
-    ]
   // the current default stays the default until another address is chosen
   const defaultLocked =
     isFirst || address?.isDefault === true
@@ -104,7 +99,7 @@ export function AddressForm({
       return
     }
     toast.success("Address saved.")
-    router.push(next as Route)
+    router.push(route(next))
     router.refresh()
   }
 
@@ -135,173 +130,12 @@ export function AddressForm({
             </FormItem>
           )}
         />
-        <FormField
-          control={form.control}
+        <AddressTextField
           name="fullName"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Full name</FormLabel>
-              <FormControl>
-                <Input autoComplete="name" {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
+          label="Full name"
+          autoComplete="name"
         />
-        <FormField
-          control={form.control}
-          name="country"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Country</FormLabel>
-              <FormControl>
-                <select
-                  className={`${control} h-9`}
-                  autoComplete="country"
-                  {...field}
-                  onChange={(event) => {
-                    field.onChange(event)
-                    // the region list and the rules for the postal code and phone change
-                    form.setValue("region", "")
-                    if (form.formState.isSubmitted)
-                      void form.trigger()
-                  }}
-                >
-                  {COUNTRY_CODES.map((code) => (
-                    <option key={code} value={code}>
-                      {COUNTRIES[code].name}
-                    </option>
-                  ))}
-                </select>
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <FormField
-          control={form.control}
-          name="phone"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Phone</FormLabel>
-              <FormControl>
-                <Input
-                  type="tel"
-                  autoComplete="tel"
-                  {...field}
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <FormField
-          control={form.control}
-          name="line1"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Street address</FormLabel>
-              <FormControl>
-                <Input
-                  autoComplete="address-line1"
-                  {...field}
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <FormField
-          control={form.control}
-          name="line2"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>
-                Apartment, suite, floor (optional)
-              </FormLabel>
-              <FormControl>
-                <Input
-                  autoComplete="address-line2"
-                  {...field}
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <FormField
-          control={form.control}
-          name="city"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>City</FormLabel>
-              <FormControl>
-                <Input
-                  autoComplete="address-level2"
-                  {...field}
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <FormField
-          control={form.control}
-          name="region"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>
-                {country.regionLabel}
-                {country.regionRequired
-                  ? ""
-                  : " (optional)"}
-              </FormLabel>
-              <FormControl>
-                {country.regions ? (
-                  <select
-                    className={`${control} h-9`}
-                    autoComplete="address-level1"
-                    {...field}
-                  >
-                    <option value="">Choose…</option>
-                    {country.regions.map((region) => (
-                      <option key={region} value={region}>
-                        {region}
-                      </option>
-                    ))}
-                  </select>
-                ) : (
-                  <Input
-                    autoComplete="address-level1"
-                    {...field}
-                  />
-                )}
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        {country.postalCode && (
-          <FormField
-            control={form.control}
-            name="postalCode"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Postal code</FormLabel>
-                <FormControl>
-                  <Input
-                    autoComplete="postal-code"
-                    placeholder={
-                      country.postalCode?.example
-                    }
-                    {...field}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-        )}
+        <LocationFields />
         <FormField
           control={form.control}
           name="notes"
@@ -368,7 +202,7 @@ export function AddressForm({
               : "Save address"}
           </Button>
           <Button asChild variant="ghost">
-            <Link href={next as Route}>Cancel</Link>
+            <Link href={route(next)}>Cancel</Link>
           </Button>
         </div>
       </form>
