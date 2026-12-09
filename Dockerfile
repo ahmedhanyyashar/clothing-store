@@ -56,7 +56,8 @@ ENV DATABASE_URL=postgresql://build:build@localhost:5432/build \
 COPY . .
 RUN pnpm db:generate && pnpm build
 
-# The seed as one file, so the running image can load the sample data.
+# The seed and the scheduled upkeep as single files, so the running image can
+# load the sample data and do its housekeeping.
 RUN node scripts/bundle-seed.mjs
 
 # Pin the migration tooling to exactly the versions the app was built with.
@@ -99,6 +100,7 @@ COPY --from=build --chown=node:node /app/.next/standalone ./
 COPY --from=build --chown=node:node /app/.next/static ./.next/static
 COPY --from=build --chown=node:node /app/public ./public
 COPY --from=build --chown=node:node /app/seed.mjs ./seed.mjs
+COPY --from=build --chown=node:node /app/maintenance.mjs ./maintenance.mjs
 
 USER node
 EXPOSE 3000
