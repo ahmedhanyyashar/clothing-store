@@ -14,7 +14,10 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet"
-import { useCart, useCartCount } from "@/lib/cart/use-cart"
+import {
+  useCart,
+  useCartCount,
+} from "@/features/cart/use-cart"
 import { formatPrice } from "@/lib/format"
 
 import { CartLines } from "./CartLines"

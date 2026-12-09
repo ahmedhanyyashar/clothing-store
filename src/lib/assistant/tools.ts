@@ -4,7 +4,7 @@ import { z } from "zod"
 import {
   cartItemSchema,
   MAX_QUANTITY,
-} from "@/lib/cart/model"
+} from "@/features/cart/model"
 import {
   getBestSellers,
   getLatestProducts,

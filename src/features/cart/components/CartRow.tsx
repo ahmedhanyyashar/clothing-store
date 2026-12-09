@@ -5,9 +5,9 @@ import Image from "next/image"
 import Link from "next/link"
 
 import { Button } from "@/components/ui/button"
-import { MAX_QUANTITY } from "@/lib/cart/model"
-import { useCartStore } from "@/lib/cart/store"
-import type { CartRow as Row } from "@/lib/cart/summary"
+import { MAX_QUANTITY } from "@/features/cart/model"
+import { useCartStore } from "@/features/cart/store"
+import type { CartRow as Row } from "@/features/cart/summary"
 import { formatPrice } from "@/lib/format"
 
 export function CartRow({ row }: { row: Row }) {

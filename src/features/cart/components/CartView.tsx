@@ -4,12 +4,12 @@ import Link from "next/link"
 
 import { EmptyState } from "@/components/catalog/EmptyState"
 import { Button } from "@/components/ui/button"
-import { useCart } from "@/lib/cart/use-cart"
-import { formatPrice } from "@/lib/format"
 import {
   computeTotals,
   FREE_SHIPPING_FROM_CENTS,
-} from "@/lib/orders/pricing"
+} from "@/features/cart/pricing"
+import { useCart } from "@/features/cart/use-cart"
+import { formatPrice } from "@/lib/format"
 
 import { CartLines } from "./CartLines"
 

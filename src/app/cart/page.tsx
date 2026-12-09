@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 
-import { CartView } from "@/components/cart/CartView"
 import { Container } from "@/components/layout/Container"
+import { CartView } from "@/features/cart/components/CartView"
 
 export const metadata: Metadata = {
   title: "Cart",

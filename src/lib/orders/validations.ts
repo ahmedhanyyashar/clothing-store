@@ -4,7 +4,7 @@ import {
   cartLineSchema,
   lineKey,
   MAX_LINES,
-} from "@/lib/cart/model"
+} from "@/features/cart/model"
 
 /** What the browser sends to place an order. Prices are not in it on purpose: the server reads them. */
 export const placeOrderSchema = z.object({

@@ -1,7 +1,7 @@
 "use client"
 
 import { Button } from "@/components/ui/button"
-import { useCart } from "@/lib/cart/use-cart"
+import { useCart } from "@/features/cart/use-cart"
 
 import { CartRow } from "./CartRow"
 

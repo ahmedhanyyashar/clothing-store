@@ -1,10 +1,13 @@
+import {
+  lineKey,
+  type CartItem,
+} from "@/features/cart/model"
+import { computeTotals } from "@/features/cart/pricing"
 import type { Prisma } from "@/generated/prisma/client"
 import type { PaymentMethod } from "@/generated/prisma/enums"
-import { lineKey, type CartItem } from "@/lib/cart/model"
 import { prisma } from "@/lib/db/client"
 
 import { generateOrderNumber } from "./number"
-import { computeTotals } from "./pricing"
 
 type Tx = Prisma.TransactionClient
 

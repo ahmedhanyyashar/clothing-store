@@ -1,4 +1,4 @@
-import { AddToCart } from "@/components/cart/AddToCart"
+import { AddToCart } from "@/features/cart/components/AddToCart"
 import type { ProductDetails } from "@/lib/catalog/queries"
 import {
   CATEGORY_INFO,

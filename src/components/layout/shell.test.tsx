@@ -9,7 +9,7 @@ import { Header } from "./Header"
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
 }))
-vi.mock("@/lib/cart/actions", () => ({
+vi.mock("@/features/cart/actions", () => ({
   loadCartProducts: vi.fn(),
 }))
 vi.mock("@/features/auth/client", () => ({

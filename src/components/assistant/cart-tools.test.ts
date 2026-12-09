@@ -7,14 +7,16 @@ import {
   vi,
 } from "vitest"
 
-import { useCartStore } from "@/lib/cart/store"
+import { useCartStore } from "@/features/cart/store"
 
 import { CartToolError, runCartTool } from "./cart-tools"
 
 const { loadCartProducts } = vi.hoisted(() => ({
   loadCartProducts: vi.fn(),
 }))
-vi.mock("@/lib/cart/actions", () => ({ loadCartProducts }))
+vi.mock("@/features/cart/actions", () => ({
+  loadCartProducts,
+}))
 
 const tee = { productId: "tee", size: "M" }
 const product = (stock: number) => [

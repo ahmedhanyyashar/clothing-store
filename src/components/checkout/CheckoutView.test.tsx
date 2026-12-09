@@ -10,9 +10,9 @@ import {
 } from "vitest"
 
 import type { SavedAddress } from "@/features/address/queries"
-import { loadCartProducts } from "@/lib/cart/actions"
-import type { CartProduct } from "@/lib/cart/model"
-import { useCartStore } from "@/lib/cart/store"
+import { loadCartProducts } from "@/features/cart/actions"
+import type { CartProduct } from "@/features/cart/model"
+import { useCartStore } from "@/features/cart/store"
 import { placeOrderAction } from "@/lib/orders/actions"
 
 import { CheckoutView } from "./CheckoutView"
@@ -22,7 +22,7 @@ const push = vi.fn()
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push }),
 }))
-vi.mock("@/lib/cart/actions", () => ({
+vi.mock("@/features/cart/actions", () => ({
   loadCartProducts: vi.fn(),
 }))
 vi.mock("@/lib/orders/actions", () => ({

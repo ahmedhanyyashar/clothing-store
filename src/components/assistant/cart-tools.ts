@@ -1,11 +1,11 @@
-import { loadCartProducts } from "@/lib/cart/actions"
+import { loadCartProducts } from "@/features/cart/actions"
 import {
   cartItemSchema,
   cartLineSchema,
   lineKey,
-} from "@/lib/cart/model"
-import { useCartStore } from "@/lib/cart/store"
-import { buildCart } from "@/lib/cart/summary"
+} from "@/features/cart/model"
+import { useCartStore } from "@/features/cart/store"
+import { buildCart } from "@/features/cart/summary"
 import { formatPrice } from "@/lib/format"
 
 /** The cart tools the model may call; they run here, in the browser. */

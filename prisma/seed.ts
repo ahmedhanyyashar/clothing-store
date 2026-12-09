@@ -1,5 +1,6 @@
 import { hashPassword } from "better-auth/crypto"
 
+import { computeTotals } from "@/features/cart/pricing"
 import type {
   Category,
   OrderStatus,
@@ -9,7 +10,6 @@ import type {
 } from "@/generated/prisma/enums"
 import { prisma } from "@/lib/db/client"
 import { generateOrderNumber } from "@/lib/orders/number"
-import { computeTotals } from "@/lib/orders/pricing"
 
 // The seed: `pnpm db:seed` loads the sample catalog and a demo shop on top of
 // it. Running it again replaces both.

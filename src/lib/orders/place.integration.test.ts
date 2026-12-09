@@ -1,5 +1,9 @@
 import { beforeEach, describe, expect, it } from "vitest"
 
+import {
+  FREE_SHIPPING_FROM_CENTS,
+  SHIPPING_FLAT_CENTS,
+} from "@/features/cart/pricing"
 import { prisma } from "@/lib/db/client"
 import {
   createProduct,
@@ -10,10 +14,6 @@ import { resetDb } from "@/test/reset-db"
 
 import { ORDER_NUMBER_PATTERN } from "./number"
 import { placeOrder, type OrderLine } from "./place"
-import {
-  FREE_SHIPPING_FROM_CENTS,
-  SHIPPING_FLAT_CENTS,
-} from "./pricing"
 
 let userId: string
 let addressId: string
