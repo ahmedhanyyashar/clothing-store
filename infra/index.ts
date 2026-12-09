@@ -3,6 +3,8 @@ import * as pulumi from "@pulumi/pulumi"
 import { deploy } from "./access/github-deploy"
 
 import "./budget"
+import "./operations/alerts"
+import "./operations/maintenance"
 
 import { migrationTaskDefinition } from "./compute/migrate"
 import { cluster, ecrRepo } from "./compute/registry"
