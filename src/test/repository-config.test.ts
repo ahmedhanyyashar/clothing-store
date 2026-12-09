@@ -105,26 +105,18 @@ describe("delivery and infrastructure configuration", () => {
     )
   })
 
-  // FINDING: nothing in the pipelines audits dependencies for known
-  // vulnerabilities (no `pnpm audit`, no dependency-review step; CodeQL scans
-  // the application's own code and trufflehog scans for secrets). This test
-  // is expected to fail until such a check exists; when it is added,
-  // `it.fails` reports it so the marker is removed.
-  it.fails(
-    "NFR-OPS-05: dependencies are audited for known vulnerabilities",
-    () => {
-      const pipelines = [
-        ".github/workflows/ci.yml",
-        ".github/workflows/security.yml",
-      ]
-        .map(read)
-        .join("\n")
+  it("NFR-OPS-05: dependencies are audited for known vulnerabilities", () => {
+    const pipelines = [
+      ".github/workflows/ci.yml",
+      ".github/workflows/security.yml",
+    ]
+      .map(read)
+      .join("\n")
 
-      expect(pipelines).toMatch(
-        /pnpm audit|dependency-review-action/
-      )
-    }
-  )
+    expect(pipelines).toMatch(
+      /pnpm audit|dependency-review-action/
+    )
+  })
 })
 
 describe("browser coverage of the automated runs", () => {

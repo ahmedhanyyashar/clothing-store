@@ -32,6 +32,18 @@ jobs:
           queries: security-extended
       - uses: github/codeql-action/analyze@v4
 
+  dependencies:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+      # production dependencies only, checked against the lockfile
+      - run: pnpm audit --audit-level high --prod
+
   secrets:
     # a scheduled run has no commit range to compare, so it is left to pushes
     if: github.event_name != 'schedule'
