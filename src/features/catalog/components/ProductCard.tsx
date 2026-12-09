@@ -1,6 +1,7 @@
 import Image from "next/image"
 import Link from "next/link"
 
+import { Badge } from "@/components/ui/badge"
 import type { ProductSummary } from "@/features/catalog/queries"
 import { formatPrice } from "@/lib/format"
 
@@ -26,9 +27,12 @@ export function ProductCard({
           />
         )}
         {!product.inStock && (
-          <span className="absolute top-3 left-3 rounded-md bg-background/90 px-2 py-1 text-xs font-medium">
+          <Badge
+            variant="secondary"
+            className="absolute top-3 left-3"
+          >
             Sold out
-          </span>
+          </Badge>
         )}
       </div>
 

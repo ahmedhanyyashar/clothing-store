@@ -23,7 +23,7 @@ describe("the shop URL", () => {
     })
   })
 
-  it("reads several filters of each kind by their slugs", () => {
+  it("REQ-CAT-05: reads several filters of each kind by their slugs", () => {
     expect(
       parse(
         "category=men,women&type=t-shirts,jeans&sort=price-asc&page=3&q=tee"

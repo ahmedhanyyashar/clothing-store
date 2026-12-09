@@ -1,4 +1,5 @@
-import { AddToCart } from "@/features/cart/components/AddToCart"
+import type { ReactNode } from "react"
+
 import type { ProductDetails } from "@/features/catalog/queries"
 import {
   CATEGORY_INFO,
@@ -7,10 +8,13 @@ import {
 import { formatPrice } from "@/lib/format"
 import { cn } from "@/lib/utils"
 
+/** The product's details. `children` is where the page puts the way to buy it. */
 export function ProductInfo({
   product,
+  children,
 }: {
   product: ProductDetails
+  children?: ReactNode
 }) {
   const inStock = product.sizes.some(
     (size) => size.stock > 0
@@ -42,10 +46,7 @@ export function ProductInfo({
         {product.description}
       </p>
 
-      <AddToCart
-        productId={product.id}
-        sizes={product.sizes}
-      />
+      {children}
 
       {product.colors.length > 0 && (
         <section

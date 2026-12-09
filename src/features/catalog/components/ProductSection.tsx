@@ -4,7 +4,6 @@ import type { ProductSummary } from "@/features/catalog/queries"
 
 import { ProductGrid } from "./ProductGrid"
 
-/** A titled row of products, as on the home page. */
 export function ProductSection({
   title,
   description,
