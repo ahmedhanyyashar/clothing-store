@@ -47,9 +47,11 @@ type Effect = {
  * succeeded, so a failure is retried instead of leaving a customer charged for
  * an order they do not have.
  */
-export async function handleStripeEvent(
-  event: Stripe.Event
-): Promise<WebhookResult> {
+export async function handleStripeEvent(event: {
+  id: string
+  type: string
+  data: { object: unknown }
+}): Promise<WebhookResult> {
   if (
     !PAID_EVENTS.has(event.type) &&
     !UNPAID_EVENTS.has(event.type)

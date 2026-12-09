@@ -5,6 +5,7 @@ import { ORDER_NUMBER_PATTERN } from "@/features/orders/number"
 import { prisma } from "@/lib/db/client"
 
 import { paymentUrlFor } from "./checkout"
+import { reconcileCardOrder } from "./reconcile"
 
 export type ResumePaymentResult =
   { ok: true; url: string } | { ok: false; message: string }
@@ -34,6 +35,8 @@ export async function resumePaymentAction(
       message: "We could not find that order.",
     }
 
+  // an order paid or expired at Stripe is settled before it is offered again
+  await reconcileCardOrder(order.id)
   const result = await paymentUrlFor(order.id)
   if (result.ok) return result
   return {

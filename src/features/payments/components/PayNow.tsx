@@ -5,7 +5,6 @@ import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { resumePaymentAction } from "@/features/payments/actions"
 
-/** Takes the shopper to the Stripe page of a card order that is still waiting for its payment. */
 export function PayNow({ number }: { number: string }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string>()
