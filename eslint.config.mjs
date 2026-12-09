@@ -1,6 +1,8 @@
 import nextConfig from "eslint-config-next"
 import prettierConfig from "eslint-config-prettier"
 
+import architecture from "./eslint.architecture.mjs"
+
 const eslintConfig = [
   {
     ignores: [
@@ -91,6 +93,8 @@ const eslintConfig = [
       "next.config.ts",
       "prisma.config.ts",
       "playwright.config.ts",
+      "playwright.provider.config.ts",
+      "e2e/provider/**",
       "e2e/support/**",
       "scripts/**",
     ],
@@ -105,6 +109,69 @@ const eslintConfig = [
       "src/lib/logger.ts",
     ],
     rules: { "no-console": "off" },
+  },
+
+  ...architecture,
+
+  {
+    // K2: a function is at most 60 lines, a component 200, a file 300.
+    files: ["src/**/*.ts", "src/**/*.tsx"],
+    ignores: [
+      "src/**/*.test.ts",
+      "src/**/*.test.tsx",
+      "src/test/**",
+      "src/generated/**",
+    ],
+    rules: {
+      "max-lines": [
+        "error",
+        {
+          max: 300,
+          skipBlankLines: true,
+          skipComments: true,
+        },
+      ],
+      "max-lines-per-function": [
+        "error",
+        {
+          max: 60,
+          skipBlankLines: true,
+          skipComments: true,
+        },
+      ],
+    },
+  },
+  {
+    files: ["src/**/*.tsx"],
+    ignores: ["src/**/*.test.tsx"],
+    rules: {
+      "max-lines-per-function": [
+        "error",
+        {
+          max: 200,
+          skipBlankLines: true,
+          skipComments: true,
+        },
+      ],
+    },
+  },
+  {
+    // pages that hold only text are exempt
+    files: [
+      "src/app/{privacy,terms,cookies,about,contact}/**",
+    ],
+    rules: {
+      "max-lines": "off",
+      "max-lines-per-function": "off",
+    },
+  },
+
+  {
+    // a file that imports itself through others cannot be understood alone
+    files: ["src/**/*.ts", "src/**/*.tsx"],
+    rules: {
+      "import/no-cycle": ["error", { maxDepth: 10 }],
+    },
   },
 
   {
