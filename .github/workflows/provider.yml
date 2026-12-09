@@ -1,0 +1,74 @@
+name: Provider checks
+
+# Runs the payment journeys against Stripe's test mode (pnpm test:provider),
+# which the stand-in server used by every other run cannot prove. It runs
+# every Monday and by hand; a failure fails the run, which notifies the
+# repository's watchers.
+#
+# Needs one repository secret: STRIPE_TEST_SECRET_KEY, a test-mode secret key
+# (sk_test_...) of an account used for nothing else.
+on:
+  schedule:
+    - cron: "43 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: provider
+  cancel-in-progress: false
+
+jobs:
+  stripe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      STRIPE_TEST_SECRET_KEY: ${{ secrets.STRIPE_TEST_SECRET_KEY }}
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: clothing_store_test
+          POSTGRES_USER: root
+          POSTGRES_PASSWORD: password
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U root -d clothing_store_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+      storage:
+        image: floci/floci:2.0.1
+        ports:
+          - 4566:4566
+      mail:
+        image: axllent/mailpit:v1.33.0
+        ports:
+          - 1025:1025
+          - 8025:8025
+    steps:
+      - name: Stop when the Stripe key is missing
+        run: |
+          if [ -z "$STRIPE_TEST_SECRET_KEY" ]; then
+            echo "::error::The STRIPE_TEST_SECRET_KEY repository secret is not set"
+            exit 1
+          fi
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - name: Install the Stripe CLI
+        run: |
+          curl -fsS https://packages.stripe.dev/api/security/keypair/stripe-cli-gpg/public | gpg --dearmor | sudo tee /usr/share/keyrings/stripe.gpg > /dev/null
+          echo "deb [signed-by=/usr/share/keyrings/stripe.gpg] https://packages.stripe.dev/stripe-cli-debian-local stable main" | sudo tee /etc/apt/sources.list.d/stripe.list
+          sudo apt-get update
+          sudo apt-get install -y stripe
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm db:deploy
+      - run: pnpm test:provider
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: provider-report
+          path: .reports/playwright/provider
+          retention-days: 7
