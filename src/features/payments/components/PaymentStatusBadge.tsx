@@ -1,9 +1,9 @@
 import { Badge } from "@/components/ui/badge"
+import { paymentStatusLabel } from "@/features/payments/status"
 import type {
   PaymentMethod,
   PaymentStatus,
 } from "@/generated/prisma/enums"
-import { paymentStatusLabel } from "@/lib/payments/status"
 
 const VARIANT = {
   PENDING: "outline",
