@@ -32,7 +32,8 @@
     "seed:bundle": "node scripts/bundle-seed.mjs",
     "db:studio": "prisma studio",
     "compose": "docker compose -f docker/compose.yaml up -d --wait",
-    "compose:down": "docker compose -f docker/compose.yaml down",
+    "compose:test": "docker compose -f docker/compose.yaml --profile test up -d --wait database-test mail stripe-mock storage",
+    "compose:down": "docker compose -f docker/compose.yaml --profile test down",
     "prepare": "husky"
   },
   "dependencies": {
