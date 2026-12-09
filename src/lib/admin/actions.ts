@@ -1,7 +1,7 @@
 "use server"
 
 import { requireRole } from "@/features/auth/session"
-import { ORDER_NUMBER_PATTERN } from "@/lib/orders/number"
+import { ORDER_NUMBER_PATTERN } from "@/features/orders/number"
 
 import {
   advanceOrder,

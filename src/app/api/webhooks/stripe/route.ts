@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server"
 
 import { env } from "@/env"
+import { sendOrderConfirmation } from "@/features/orders/email"
 import { logger } from "@/lib/logger"
-import { sendOrderConfirmation } from "@/lib/orders/email"
 import { stripe } from "@/lib/payments/stripe"
 import {
   handleStripeEvent,

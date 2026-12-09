@@ -1,6 +1,6 @@
+import { restoreStock } from "@/features/orders/stock"
 import type { Prisma } from "@/generated/prisma/client"
 import { prisma } from "@/lib/db/client"
-import { restoreStock } from "@/lib/orders/stock"
 
 type Tx = Prisma.TransactionClient
 

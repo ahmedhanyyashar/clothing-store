@@ -4,11 +4,12 @@ import { notFound } from "next/navigation"
 
 import { DataTable } from "@/components/admin/DataTable"
 import { Pagination } from "@/components/admin/Pagination"
-import { OrderStatusBadge } from "@/components/orders/OrderStatusBadge"
 import { PaymentStatusBadge } from "@/components/orders/PaymentStatusBadge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { requireRole } from "@/features/auth/session"
+import { OrderStatusBadge } from "@/features/orders/components/OrderStatusBadge"
+import { ORDER_STATUS_INFO } from "@/features/orders/status"
 import type { OrderStatus } from "@/generated/prisma/enums"
 import {
   DEFAULT_ORDER_SORT,
@@ -17,7 +18,6 @@ import {
 } from "@/lib/admin/orders"
 import { parseSort } from "@/lib/admin/sorting"
 import { formatPrice } from "@/lib/format"
-import { ORDER_STATUS_INFO } from "@/lib/orders/status"
 
 export const metadata: Metadata = { title: "Orders" }
 

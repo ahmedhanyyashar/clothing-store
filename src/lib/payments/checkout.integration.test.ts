@@ -8,10 +8,10 @@ import {
   vi,
 } from "vitest"
 
+import { cancelOrder } from "@/features/orders/cancel"
+import { placeOrder } from "@/features/orders/place"
 import { prisma } from "@/lib/db/client"
 import { logger } from "@/lib/logger"
-import { cancelOrder } from "@/lib/orders/cancel"
-import { placeOrder } from "@/lib/orders/place"
 import {
   createCardOrder,
   createProduct,

@@ -17,8 +17,8 @@ import { useCartStore } from "@/features/cart/store"
 import { useCart } from "@/features/cart/use-cart"
 import { EmptyState } from "@/features/catalog/components/EmptyState"
 import { placeOrderAction } from "@/features/checkout/actions"
+import type { LineProblem } from "@/features/orders/place"
 import { formatPrice } from "@/lib/format"
-import type { LineProblem } from "@/lib/orders/place"
 
 type PaymentMethod = "CARD" | "CASH_ON_DELIVERY"
 

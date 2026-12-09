@@ -1,8 +1,8 @@
 "use server"
 
 import { requireUser } from "@/features/auth/session"
+import { ORDER_NUMBER_PATTERN } from "@/features/orders/number"
 import { prisma } from "@/lib/db/client"
-import { ORDER_NUMBER_PATTERN } from "@/lib/orders/number"
 
 import { paymentUrlFor } from "./checkout"
 

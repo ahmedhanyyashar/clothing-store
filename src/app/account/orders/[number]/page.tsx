@@ -4,18 +4,18 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 
 import { ConfirmingPayment } from "@/components/orders/ConfirmingPayment"
-import { OrderStatusBadge } from "@/components/orders/OrderStatusBadge"
 import { PayNow } from "@/components/orders/PayNow"
 import { CancelOrder } from "@/features/account/components/CancelOrder"
 import { addressLines } from "@/features/address/validations"
 import { requireUser } from "@/features/auth/session"
-import { formatPrice } from "@/lib/format"
-import { ORDER_NUMBER_PATTERN } from "@/lib/orders/number"
-import { getOrder } from "@/lib/orders/queries"
+import { OrderStatusBadge } from "@/features/orders/components/OrderStatusBadge"
+import { ORDER_NUMBER_PATTERN } from "@/features/orders/number"
+import { getOrder } from "@/features/orders/queries"
 import {
   canCustomerCancel,
   ORDER_STATUS_INFO,
-} from "@/lib/orders/status"
+} from "@/features/orders/status"
+import { formatPrice } from "@/lib/format"
 import {
   isAwaitingCardPayment,
   PAYMENT_METHOD_LABEL,

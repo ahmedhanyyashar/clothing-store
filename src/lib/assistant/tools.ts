@@ -17,8 +17,11 @@ import {
   CATEGORIES,
   PRODUCT_TYPES,
 } from "@/features/catalog/taxonomy"
+import {
+  getOrder,
+  listOrders,
+} from "@/features/orders/queries"
 import { formatPrice } from "@/lib/format"
-import { getOrder, listOrders } from "@/lib/orders/queries"
 
 const card = (product: ProductSummary) => ({
   id: product.id,

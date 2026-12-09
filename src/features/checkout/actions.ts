@@ -1,18 +1,18 @@
 "use server"
 
 import { requireUser } from "@/features/auth/session"
-import { prisma } from "@/lib/db/client"
-import { logger } from "@/lib/logger"
 import {
   cancelOrder,
   type CancelResult,
-} from "@/lib/orders/cancel"
-import { sendOrderConfirmation } from "@/lib/orders/email"
+} from "@/features/orders/cancel"
+import { sendOrderConfirmation } from "@/features/orders/email"
 import {
   placeOrder,
   type LineProblem,
-} from "@/lib/orders/place"
-import { placeOrderSchema } from "@/lib/orders/validations"
+} from "@/features/orders/place"
+import { placeOrderSchema } from "@/features/orders/validations"
+import { prisma } from "@/lib/db/client"
+import { logger } from "@/lib/logger"
 import {
   expireSession,
   paymentUrlFor,

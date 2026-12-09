@@ -8,9 +8,9 @@ import {
 
 import { auth } from "@/features/auth/auth"
 import { hasPassword } from "@/features/auth/session"
+import { placeOrder } from "@/features/orders/place"
 import { prisma } from "@/lib/db/client"
 import { sendEmail } from "@/lib/email/mailer"
-import { placeOrder } from "@/lib/orders/place"
 import {
   createProduct,
   createSavedAddress,

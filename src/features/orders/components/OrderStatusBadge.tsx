@@ -1,6 +1,6 @@
 import { Badge } from "@/components/ui/badge"
+import { ORDER_STATUS_INFO } from "@/features/orders/status"
 import type { OrderStatus } from "@/generated/prisma/enums"
-import { ORDER_STATUS_INFO } from "@/lib/orders/status"
 
 // The compiler rejects a status without a look.
 const VARIANT = {

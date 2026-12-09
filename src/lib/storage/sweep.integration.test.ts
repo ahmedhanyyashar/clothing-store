@@ -9,8 +9,8 @@ import {
   vi,
 } from "vitest"
 
+import { placeOrder } from "@/features/orders/place"
 import { prisma } from "@/lib/db/client"
-import { placeOrder } from "@/lib/orders/place"
 import {
   createProduct,
   createSavedAddress,
