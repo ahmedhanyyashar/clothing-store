@@ -45,6 +45,9 @@ describe("PayNow", () => {
       "CS-7K2M9QXD"
     )
     vi.unstubAllGlobals()
+    expect(
+      screen.queryByRole("alert")
+    ).not.toBeInTheDocument()
   })
 
   it("shows why it could not, and can be tried again", async () => {

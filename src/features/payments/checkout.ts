@@ -91,14 +91,8 @@ function sessionParams(
   }
 }
 
-/**
- * The Stripe page where this card order can be paid: the open session if there
- * is one, a new one if the order has none yet. Asking again returns the same
- * page, so a retry or a "Pay now" never makes a second session.
- */
-export async function paymentUrlFor(
-  orderId: string
-): Promise<PaymentUrlResult> {
+/** The order, if it is a card order still waiting for its payment. */
+async function loadPayableOrder(orderId: string) {
   const order = await prisma.order.findUnique({
     where: { id: orderId },
     select: {
@@ -127,9 +121,21 @@ export async function paymentUrlFor(
     order.paymentMethod !== "CARD" ||
     order.status !== "PENDING" ||
     order.paymentStatus !== "PENDING"
-  ) {
-    return { ok: false, reason: "not-payable" }
-  }
+  )
+    return null
+  return order
+}
+
+/**
+ * The Stripe page where this card order can be paid: the open session if there
+ * is one, a new one if the order has none yet. Asking again returns the same
+ * page, so a retry or a "Pay now" never makes a second session.
+ */
+export async function paymentUrlFor(
+  orderId: string
+): Promise<PaymentUrlResult> {
+  const order = await loadPayableOrder(orderId)
+  if (!order) return { ok: false, reason: "not-payable" }
 
   try {
     if (order.stripeSessionId) {

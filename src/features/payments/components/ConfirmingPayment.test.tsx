@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react"
+import { act, render, screen } from "@testing-library/react"
 import { axe } from "jest-axe"
 import {
   afterEach,
@@ -42,6 +42,28 @@ describe("ConfirmingPayment", () => {
 
     vi.advanceTimersByTime(10 * 60 * 1000)
     expect(refresh).toHaveBeenCalledTimes(15)
+  })
+
+  it("REQ-PAY-02: says what to do when the confirmation is still missing, and can be asked again", () => {
+    render(<ConfirmingPayment />)
+    expect(
+      screen.queryByRole("button", { name: "Check again" })
+    ).not.toBeInTheDocument()
+
+    act(() => {
+      vi.advanceTimersByTime(15 * 2000)
+    })
+
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "taking longer than usual"
+    )
+    refresh.mockClear()
+    act(() => {
+      screen
+        .getByRole("button", { name: "Check again" })
+        .click()
+    })
+    expect(refresh).toHaveBeenCalledTimes(1)
   })
 
   it("stops when it is removed", () => {

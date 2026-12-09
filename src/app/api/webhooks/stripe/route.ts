@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server"
 
 import { env } from "@/env"
-import { sendOrderConfirmation } from "@/features/orders/email"
+import { announcePayment } from "@/features/payments/notify"
 import { stripe } from "@/features/payments/stripe"
 import {
   handleStripeEvent,
@@ -36,18 +36,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    const result = await handleStripeEvent(event)
-    // Paying is what confirms a card order, so this is when the customer is
-    // told. Not awaited: Stripe should get its answer without waiting for mail.
-    if (result.outcome === "paid") {
-      void sendOrderConfirmation(result.orderId).catch(
-        (error) =>
-          logger.error(
-            "order confirmation email failed",
-            error
-          )
-      )
-    }
+    announcePayment(await handleStripeEvent(event))
   } catch (error) {
     // Answering with an error makes Stripe send the event again for days. That
     // helps when something was briefly unavailable, never for a wrong amount.
