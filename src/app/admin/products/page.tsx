@@ -3,22 +3,22 @@ import Image from "next/image"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 
-import { DataTable } from "@/components/admin/DataTable"
-import { Pagination } from "@/components/admin/Pagination"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { DataTable } from "@/features/admin/components/DataTable"
+import { Pagination } from "@/features/admin/components/Pagination"
+import {
+  DEFAULT_PRODUCT_SORT,
+  listAdminProducts,
+  PRODUCT_SORTS,
+} from "@/features/admin/product-queries"
+import { parseSort } from "@/features/admin/sorting"
 import { requireRole } from "@/features/auth/session"
 import {
   CATEGORY_INFO,
   TYPE_INFO,
 } from "@/features/catalog/taxonomy"
-import {
-  DEFAULT_PRODUCT_SORT,
-  listAdminProducts,
-  PRODUCT_SORTS,
-} from "@/lib/admin/product-queries"
-import { parseSort } from "@/lib/admin/sorting"
 import { formatPrice } from "@/lib/format"
 
 export const metadata: Metadata = { title: "Products" }

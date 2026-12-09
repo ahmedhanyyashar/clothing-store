@@ -3,7 +3,10 @@
 //
 // Run by an operator, against the database in DATABASE_URL. This is the only
 // way to create an admin: nothing in the web app can.
-import { grantAdmin, revokeAdmin } from "@/lib/admin/roles"
+import {
+  grantAdmin,
+  revokeAdmin,
+} from "@/features/admin/roles"
 import { prisma } from "@/lib/db/client"
 
 const [command, email, ...flags] = process.argv.slice(2)

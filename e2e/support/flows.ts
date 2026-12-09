@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto"
 import { test, type Page } from "@playwright/test"
 import { hashPassword } from "better-auth/crypto"
 
-import { grantAdmin } from "@/lib/admin/roles"
+import { grantAdmin } from "@/features/admin/roles"
 import { prisma } from "@/lib/db/client"
 
 import { waitForLink } from "./mailpit"

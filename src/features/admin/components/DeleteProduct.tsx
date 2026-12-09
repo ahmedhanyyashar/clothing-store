@@ -16,7 +16,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
 import { Button } from "@/components/ui/button"
-import { deleteProductAction } from "@/lib/admin/product-actions"
+import { deleteProductAction } from "@/features/admin/product-actions"
 
 /** Deletes a product for good, after a confirmation. */
 export function DeleteProduct({

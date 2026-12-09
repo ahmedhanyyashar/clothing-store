@@ -1,4 +1,4 @@
-import type { RevenueDay } from "@/lib/admin/dashboard"
+import type { RevenueDay } from "@/features/admin/dashboard"
 import { formatPrice } from "@/lib/format"
 
 const label = new Intl.DateTimeFormat("en-US", {

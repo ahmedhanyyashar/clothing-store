@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 
-import { AdminNav } from "@/components/admin/AdminNav"
 import { Container } from "@/components/layout/Container"
+import { AdminNav } from "@/features/admin/components/AdminNav"
 
 export const metadata: Metadata = {
   robots: { index: false, follow: false },

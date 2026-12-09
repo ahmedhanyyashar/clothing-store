@@ -4,7 +4,7 @@ import { useId, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import type { ProductInput } from "@/lib/admin/product-validations"
+import type { ProductInput } from "@/features/admin/product-validations"
 import { uploadPhotos } from "@/lib/storage/browser"
 import {
   MAX_PHOTO_BYTES,

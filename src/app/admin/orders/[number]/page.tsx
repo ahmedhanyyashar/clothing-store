@@ -3,7 +3,6 @@ import Image from "next/image"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 
-import { OrderActions } from "@/components/admin/OrderActions"
 import {
   Card,
   CardContent,
@@ -11,14 +10,15 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { addressLines } from "@/features/address/validations"
+import { OrderActions } from "@/features/admin/components/OrderActions"
+import { availableActions } from "@/features/admin/order-rules"
+import { getAdminOrder } from "@/features/admin/orders"
 import { requireRole } from "@/features/auth/session"
 import { OrderStatusBadge } from "@/features/orders/components/OrderStatusBadge"
 import { ORDER_NUMBER_PATTERN } from "@/features/orders/number"
 import { ORDER_STATUS_INFO } from "@/features/orders/status"
 import { PaymentStatusBadge } from "@/features/payments/components/PaymentStatusBadge"
 import { PAYMENT_METHOD_LABEL } from "@/features/payments/status"
-import { availableActions } from "@/lib/admin/order-rules"
-import { getAdminOrder } from "@/lib/admin/orders"
 import { formatPrice } from "@/lib/format"
 
 export const metadata: Metadata = { title: "Order" }

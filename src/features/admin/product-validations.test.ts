@@ -218,7 +218,7 @@ describe("productSchema", () => {
     for (const photo of [
       { id: "img1", key: KEY, url: "x" },
       { id: null, key: null, url: "x" },
-      { id: null, key: "../secret", url: "x" },
+      { id: null, key: "@/lib/secret", url: "x" },
       { id: null, key: "products/x.svg", url: "x" },
     ])
       expect(

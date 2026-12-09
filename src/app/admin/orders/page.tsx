@@ -2,21 +2,21 @@ import type { Metadata, Route } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 
-import { DataTable } from "@/components/admin/DataTable"
-import { Pagination } from "@/components/admin/Pagination"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { DataTable } from "@/features/admin/components/DataTable"
+import { Pagination } from "@/features/admin/components/Pagination"
+import {
+  DEFAULT_ORDER_SORT,
+  listAdminOrders,
+  ORDER_SORTS,
+} from "@/features/admin/orders"
+import { parseSort } from "@/features/admin/sorting"
 import { requireRole } from "@/features/auth/session"
 import { OrderStatusBadge } from "@/features/orders/components/OrderStatusBadge"
 import { ORDER_STATUS_INFO } from "@/features/orders/status"
 import { PaymentStatusBadge } from "@/features/payments/components/PaymentStatusBadge"
 import type { OrderStatus } from "@/generated/prisma/enums"
-import {
-  DEFAULT_ORDER_SORT,
-  listAdminOrders,
-  ORDER_SORTS,
-} from "@/lib/admin/orders"
-import { parseSort } from "@/lib/admin/sorting"
 import { formatPrice } from "@/lib/format"
 
 export const metadata: Metadata = { title: "Orders" }
