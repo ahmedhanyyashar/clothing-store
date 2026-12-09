@@ -9,7 +9,7 @@ import {
 import { countEmails } from "./support/mailpit"
 import { expect, test } from "./support/test"
 
-test("a visitor signs up, confirms their email and lands signed in", async ({
+test("REQ-ACC-01, REQ-ACC-02: a visitor signs up, confirms their email and lands signed in", async ({
   page,
   account,
 }) => {
@@ -23,7 +23,7 @@ test("a visitor signs up, confirms their email and lands signed in", async ({
   await expect(page.getByText(account.email)).toBeVisible()
 })
 
-test("signing in is refused until the email is confirmed, and a new link can be requested", async ({
+test("REQ-ACC-02: signing in is refused until the email is confirmed, and a new link can be requested", async ({
   page,
   account,
 }) => {
@@ -62,7 +62,7 @@ test("a wrong password is rejected without saying which part was wrong", async (
   ).toBeVisible()
 })
 
-test("a signed-out visitor is sent to sign in and then back to the page they wanted", async ({
+test("REQ-ACC-03, REQ-ACC-09: a signed-out visitor is sent to sign in and then back to the page they wanted", async ({
   page,
   account,
 }) => {
@@ -79,7 +79,7 @@ test("a signed-out visitor is sent to sign in and then back to the page they wan
   await expect(page.getByText(account.email)).toBeVisible()
 })
 
-test("signing out ends the session", async ({
+test("REQ-ACC-03: signing out ends the session", async ({
   page,
   account,
 }) => {

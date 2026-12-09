@@ -2,6 +2,9 @@ import { randomUUID } from "node:crypto"
 
 import type { Page } from "@playwright/test"
 
+import { prisma } from "@/lib/db/client"
+import { photoBytes } from "@/test/photos"
+
 import { createSignedInUser, open } from "./support/flows"
 import { expect, test, type Account } from "./support/test"
 
@@ -88,7 +91,7 @@ test("an admin adds a product and shoppers can find and open it", async ({
   ).toBeVisible()
 })
 
-test("an admin edits a product, the changes are in the shop and the log, and then deletes it", async ({
+test("REQ-CAT-08, REQ-APR-02: an admin edits a product, the changes are in the shop and the log, and then deletes it", async ({
   page,
   account,
 }) => {
@@ -219,7 +222,7 @@ test("an admin adds a photo, shoppers see it, and deleting the product deletes t
   expect((await page.goto(productUrl))?.status()).toBe(404)
 })
 
-test("the form says what is wrong and saves nothing", async ({
+test("REQ-APR-02: the form says what is wrong and saves nothing", async ({
   page,
   account,
 }) => {
@@ -240,7 +243,7 @@ test("the form says what is wrong and saves nothing", async ({
   await expect(page).toHaveURL("/admin/products/new")
 })
 
-test("the product pages are for admins only", async ({
+test("REQ-ADM-01: the product pages are for admins only", async ({
   page,
   account,
 }) => {
@@ -253,4 +256,80 @@ test("the product pages are for admins only", async ({
   ]) {
     expect((await page.goto(path))?.status()).toBe(404)
   }
+})
+
+test("REQ-APR-06: a photo's location data does not reach the stored file", async ({
+  page,
+  account,
+}) => {
+  await becomeAdmin(page, account)
+  const name = uniqueName()
+  await open(page, "/admin/products/new")
+
+  // a real JPEG made by the browser, with an EXIF segment about where it was taken added
+  const bytes = await page.evaluate(async () => {
+    const canvas = document.createElement("canvas")
+    canvas.width = 40
+    canvas.height = 30
+    canvas.getContext("2d")!.fillRect(0, 0, 40, 30)
+    const blob = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob(resolve, "image/jpeg")
+    )
+    return Array.from(
+      new Uint8Array(await blob!.arrayBuffer())
+    )
+  })
+  const original = Buffer.from(bytes)
+  const exif = Buffer.concat([
+    Buffer.from("Exif\0\0", "latin1"),
+    Buffer.from(
+      "GPSLatitude 30.2672 GPSLongitude -97.7431"
+    ),
+  ])
+  const segment = Buffer.concat([
+    Buffer.from([0xff, 0xe1]),
+    Buffer.from([
+      (exif.length + 2) >> 8,
+      (exif.length + 2) & 255,
+    ]),
+    exif,
+  ])
+  const withLocation = Buffer.concat([
+    original.subarray(0, 2),
+    segment,
+    original.subarray(2),
+  ])
+  expect(withLocation.toString("latin1")).toContain(
+    "GPSLatitude"
+  )
+
+  await page.getByLabel("Name", { exact: true }).fill(name)
+  await page.getByLabel("Description").fill("Has a photo.")
+  await page.getByLabel("Price (USD)").fill("12.00")
+  await page.getByLabel("Size 1", { exact: true }).fill("M")
+  await page.getByLabel("Stock of size 1").fill("3")
+  await page.getByLabel("Add photos").setInputFiles({
+    name: "front.jpg",
+    mimeType: "image/jpeg",
+    buffer: withLocation,
+  })
+  await expect(
+    page.getByRole("button", { name: "Remove photo 1" })
+  ).toBeVisible()
+  await page
+    .getByRole("button", { name: "Add product" })
+    .click()
+  await expect(page).toHaveURL("/admin/products")
+
+  const image = await prisma.productImage.findFirstOrThrow({
+    where: { product: { name } },
+  })
+  const stored = await photoBytes(image.key!)
+  expect(stored.subarray(0, 2)).toEqual(
+    Buffer.from([0xff, 0xd8])
+  )
+  expect(stored.toString("latin1")).not.toContain(
+    "GPSLatitude"
+  )
+  expect(stored.toString("latin1")).not.toContain("Exif")
 })

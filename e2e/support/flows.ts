@@ -18,7 +18,7 @@ import { expect, type Account } from "./test"
 export async function hydrated(page: Page) {
   await page.waitForFunction(
     () =>
-      document.documentElement.dataset.hydrated === "true"
+      document.documentElement?.dataset.hydrated === "true"
   )
 }
 

@@ -15,7 +15,7 @@ async function prices(page: Page) {
   return cells.map((text) => Number(text.replace("$", "")))
 }
 
-test("an admin sorts the product list by clicking a heading", async ({
+test("REQ-APR-01, REQ-ADM-05: an admin sorts the product list by clicking a heading", async ({
   page,
   account,
 }) => {
@@ -62,7 +62,7 @@ test("a search keeps the sort", async ({
   ).toHaveAttribute("aria-sort", "descending")
 })
 
-test("a sort the list does not offer is ignored", async ({
+test("REQ-ADM-05: a sort the list does not offer is ignored", async ({
   page,
   account,
 }) => {

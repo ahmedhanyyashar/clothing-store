@@ -56,7 +56,7 @@ test("a shopper checks out with cash on delivery", async ({
   ).toBeVisible()
 })
 
-test("checkout asks a visitor to sign in first, and the cart waits", async ({
+test("REQ-ORD-01: checkout asks a visitor to sign in first, and the cart waits", async ({
   page,
 }) => {
   await openTee(page)
@@ -72,7 +72,7 @@ test("checkout asks a visitor to sign in first, and the cart waits", async ({
   ).toBeVisible()
 })
 
-test("a shopper with no address adds one and comes straight back to the checkout", async ({
+test("REQ-ADR-06: a shopper with no address adds one and comes straight back to the checkout", async ({
   page,
   account,
 }) => {

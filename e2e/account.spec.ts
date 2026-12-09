@@ -9,7 +9,7 @@ import { expect, test } from "./support/test"
 
 const NEW_PASSWORD = "a-brand-new-password-1"
 
-test("the account pages are for signed-in visitors only", async ({
+test("REQ-ACC-09: the account pages are for signed-in visitors only", async ({
   page,
 }) => {
   await open(page, "/account/settings")
@@ -19,7 +19,7 @@ test("the account pages are for signed-in visitors only", async ({
   )
 })
 
-test("a user changes their name and sees it everywhere", async ({
+test("REQ-ACC-07: a user changes their name and sees it everywhere", async ({
   page,
   account,
 }) => {
@@ -41,7 +41,7 @@ test("a user changes their name and sees it everywhere", async ({
   ).toBeVisible()
 })
 
-test("a user changes their password, is told by email, and signs in with the new one", async ({
+test("REQ-ACC-06: a user changes their password, is told by email, and signs in with the new one", async ({
   page,
   account,
 }) => {
@@ -105,7 +105,7 @@ test("a wrong current password changes nothing", async ({
   ).toHaveCount(0)
 })
 
-test("a user deletes their account and can no longer sign in", async ({
+test("REQ-PRV-04: REQ-ACC-08: a user deletes their account and can no longer sign in", async ({
   page,
   account,
 }) => {
@@ -133,4 +133,42 @@ test("a user deletes their account and can no longer sign in", async ({
   await expect(
     page.getByText("Invalid email or password")
   ).toBeVisible()
+})
+
+test("REQ-PRV-05: a user downloads their data", async ({
+  page,
+  account,
+}) => {
+  await createSignedInUser(page, account)
+  await open(page, "/account/settings")
+
+  const download = page.waitForEvent("download")
+  await page
+    .getByRole("link", { name: "Download my data" })
+    .click()
+  const file = await download
+
+  expect(file.suggestedFilename()).toBe(
+    "clothing-store-data.json"
+  )
+  const data = JSON.parse(
+    await (
+      await import("node:fs/promises")
+    ).readFile((await file.path())!, "utf8")
+  )
+  expect(data.profile.email).toBe(account.email)
+})
+
+test("REQ-PRV-05: the data download is for signed-in users only", async ({
+  request,
+}) => {
+  const response = await request.get(
+    "/api/account/export",
+    {
+      maxRedirects: 0,
+    }
+  )
+
+  expect(response.status()).toBe(307)
+  expect(response.headers().location).toContain("/sign-in")
 })
