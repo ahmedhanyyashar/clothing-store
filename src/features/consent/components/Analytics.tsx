@@ -4,7 +4,6 @@ import Script from "next/script"
 
 import { useConsent } from "@/features/consent/consent"
 
-/** Google Analytics, loaded only after the visitor allowed it. */
 export function Analytics({
   id,
   nonce,
