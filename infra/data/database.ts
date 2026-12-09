@@ -44,7 +44,9 @@ export const dbInstance = new aws.rds.Instance("main", {
   vpcSecurityGroupIds: [dbSecurityGroup.id],
   publiclyAccessible: false,
   multiAz: highAvailability,
-  backupRetentionPeriod: highAvailability ? 7 : 1,
+  // daily snapshots plus the log, so the database can be restored to any
+  // moment in the last week (docs/runbooks.md)
+  backupRetentionPeriod: 7,
   skipFinalSnapshot: !protectData,
   finalSnapshotIdentifier: protectData
     ? `${nameOf("db")}-final`

@@ -18,6 +18,14 @@ export const highAvailability =
 export const protectData =
   config.getBoolean("protectData") ?? false
 
+/**
+ * Puts the sample shop back every night. It replaces every product, so it is
+ * for a stack that is only a demonstration: leave it off once real products
+ * exist.
+ */
+export const restoreSampleData =
+  config.getBoolean("restoreSampleData") ?? false
+
 /** GitHub repository allowed to deploy, as owner/name. */
 export const githubRepo = config.require("githubRepo")
 

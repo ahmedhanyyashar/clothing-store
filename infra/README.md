@@ -28,14 +28,15 @@ takes web traffic from CloudFront's addresses and nowhere else; the shop's
 tasks take it from the load balancer; the database takes it from the tasks.
 The database has no route to the internet.
 
-| Folder      | What it holds                                                                   |
-| ----------- | ------------------------------------------------------------------------------- |
-| `network/`  | The VPC with its three tiers over two zones, and the security groups.           |
-| `data/`     | The Postgres database, the private photo bucket, and the secrets.               |
-| `access/`   | The roles tasks run as, and the role GitHub Actions deploys with.               |
-| `compute/`  | The image registry, the cluster, the load balancer, the service, the migration. |
-| `edge/`     | CloudFront for the site (and a domain, if you have one) and for the photos.     |
-| `budget.ts` | A monthly spending alert by email.                                              |
+| Folder        | What it holds                                                                                                                                                                                        |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `network/`    | The VPC with its three tiers over two zones, and the security groups.                                                                                                                                |
+| `data/`       | The Postgres database, the private photo bucket, and the secrets.                                                                                                                                    |
+| `access/`     | The roles tasks run as, and the role GitHub Actions deploys with.                                                                                                                                    |
+| `compute/`    | The image registry, the cluster, the load balancer, the service, the migration.                                                                                                                      |
+| `edge/`       | CloudFront for the site (and a domain, if you have one) and for the photos.                                                                                                                          |
+| `operations/` | The upkeep schedule (every 30 minutes, and the nightly demo-data reload when `restoreSampleData` is on) and the alarms: payment mismatch, failed webhook, unsent email, refused refund, failed task. |
+| `budget.ts`   | A monthly spending alert by email.                                                                                                                                                                   |
 
 Tasks get their S3 access from a role, so no AWS key is stored in the app. GitHub
 signs in to deploy in one of two ways (the `githubAuth` setting): a short-lived
