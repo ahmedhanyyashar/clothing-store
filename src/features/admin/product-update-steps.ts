@@ -28,13 +28,16 @@ export class StockChanged extends Error {
 export const count = (n: number, noun: string) =>
   `${n} ${noun}${n === 1 ? "" : "s"}`
 
-/** Reads a product with its row locked, so admins editing it take turns. */
+/**
+ * Reads a product with its row locked, so admins editing it take turns.
+ * NO KEY UPDATE, so an order inserting a row that points at the product is not blocked.
+ */
 export async function lockProduct(
   tx: Tx,
   id: string
 ): Promise<StoredProduct | null> {
   const rows = await tx.$queryRaw<{ id: string }[]>`
-    SELECT id FROM "product" WHERE id = ${id} FOR UPDATE
+    SELECT id FROM "product" WHERE id = ${id} FOR NO KEY UPDATE
   `
   if (rows.length === 0) return null
   return tx.product.findUniqueOrThrow({
