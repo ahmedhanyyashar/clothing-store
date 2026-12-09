@@ -67,6 +67,9 @@ describe("SignInForm", () => {
       password: "correct horse battery",
       callbackURL: "/orders",
     })
+    expect(
+      screen.queryByRole("alert")
+    ).not.toBeInTheDocument()
   })
 
   it("shows the server's message when the credentials are wrong", async () => {
@@ -128,6 +131,9 @@ describe("SignInForm", () => {
       provider: "google",
       callbackURL: "/orders",
     })
+    expect(
+      screen.queryByRole("alert")
+    ).not.toBeInTheDocument()
   })
 
   it("has no accessibility violations", async () => {

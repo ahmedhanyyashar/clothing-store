@@ -7,12 +7,16 @@ import {
 } from "vitest"
 
 import { getSession } from "@/features/auth/session"
+import { takeRequest } from "@/lib/rate-limit"
 import { createUpload } from "@/lib/storage/uploads"
 
 import { POST } from "./route"
 
 vi.mock("@/features/auth/session", () => ({
   getSession: vi.fn(),
+}))
+vi.mock("@/lib/rate-limit", () => ({
+  takeRequest: vi.fn(),
 }))
 vi.mock("@/lib/storage/uploads", () => ({
   createUpload: vi.fn(),
@@ -35,6 +39,7 @@ const post = (body: unknown) =>
 
 beforeEach(() => {
   vi.resetAllMocks()
+  vi.mocked(takeRequest).mockResolvedValue(true)
   vi.mocked(createUpload).mockResolvedValue({
     key: "products/k.png",
     url: "http://s3/bucket",
@@ -44,7 +49,7 @@ beforeEach(() => {
 })
 
 describe("POST /api/uploads/presign", () => {
-  it("is a 404 for visitors and customers", async () => {
+  it("REQ-APR-07: is a 404 for visitors and customers", async () => {
     for (const role of [null, "USER"] as const) {
       asRole(role)
       const response = await post({
@@ -55,7 +60,19 @@ describe("POST /api/uploads/presign", () => {
     expect(createUpload).not.toHaveBeenCalled()
   })
 
-  it("gives an admin one upload per file", async () => {
+  it("NFR-SEC-07: refuses an admin who asks for too many upload forms", async () => {
+    asRole("ADMIN")
+    vi.mocked(takeRequest).mockResolvedValue(false)
+
+    const response = await post({
+      files: [{ type: "image/png", size: 10 }],
+    })
+
+    expect(response.status).toBe(429)
+    expect(createUpload).not.toHaveBeenCalled()
+  })
+
+  it("REQ-APR-07: gives an admin one upload per file", async () => {
     asRole("ADMIN")
     const response = await post({
       files: [
