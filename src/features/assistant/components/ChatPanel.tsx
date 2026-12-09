@@ -11,15 +11,15 @@ import Link from "next/link"
 import { useEffect, useRef, useState } from "react"
 import { toast } from "sonner"
 
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
 import {
   CART_TOOLS,
   CartToolError,
   runCartTool,
   type CartToolName,
-} from "@/components/assistant/cart-tools"
-import { ChatMessage } from "@/components/assistant/ChatMessage"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
+} from "@/features/assistant/components/cart-tools"
+import { ChatMessage } from "@/features/assistant/components/ChatMessage"
 import { authClient } from "@/features/auth/client"
 
 type Saved = { id: string; title: string | null }

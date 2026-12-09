@@ -6,16 +6,16 @@ import { NuqsAdapter } from "nuqs/adapters/next/app"
 
 import "./globals.css"
 
-import { ChatWidget } from "@/components/assistant/ChatWidget"
 import { Footer } from "@/components/layout/Footer"
 import { Header } from "@/components/layout/Header"
 import { HydrationMarker } from "@/components/layout/HydrationMarker"
 import { Toaster } from "@/components/ui/sonner"
 import { env } from "@/env"
+import { ChatWidget } from "@/features/assistant/components/ChatWidget"
+import { assistantEnabled } from "@/features/assistant/model"
 import { CartSession } from "@/features/cart/components/CartSession"
 import { Analytics } from "@/features/consent/components/Analytics"
 import { ConsentBanner } from "@/features/consent/components/ConsentBanner"
-import { assistantEnabled } from "@/lib/assistant/model"
 
 const poppins = Poppins({
   variable: "--font-poppins",

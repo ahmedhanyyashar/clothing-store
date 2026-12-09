@@ -8,16 +8,15 @@ import {
 } from "ai"
 import { NextResponse } from "next/server"
 
-import { getSession } from "@/features/auth/session"
 import {
   conversationExists,
   createConversation,
   saveConversation,
-} from "@/lib/assistant/conversations"
+} from "@/features/assistant/conversations"
 import {
   assistantEnabled,
   getChatModel,
-} from "@/lib/assistant/model"
+} from "@/features/assistant/model"
 import {
   hasOversizedText,
   MAX_OUTPUT_TOKENS,
@@ -26,8 +25,9 @@ import {
   USER_LIMIT,
   VISITOR_LIMIT,
   WINDOW_MS,
-} from "@/lib/assistant/request"
-import { assistantTools } from "@/lib/assistant/tools"
+} from "@/features/assistant/request"
+import { assistantTools } from "@/features/assistant/tools"
+import { getSession } from "@/features/auth/session"
 import { logger } from "@/lib/logger"
 import { takeRequest } from "@/lib/rate-limit"
 
