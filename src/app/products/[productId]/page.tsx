@@ -4,6 +4,7 @@ import { notFound } from "next/navigation"
 import { cache } from "react"
 
 import { Container } from "@/components/layout/Container"
+import { AddToCart } from "@/features/cart/components/AddToCart"
 import { ProductGallery } from "@/features/catalog/components/ProductGallery"
 import { ProductInfo } from "@/features/catalog/components/ProductInfo"
 import { getProduct } from "@/features/catalog/queries"
@@ -73,7 +74,12 @@ export default async function ProductPage({
           images={product.images}
           name={product.name}
         />
-        <ProductInfo product={product} />
+        <ProductInfo product={product}>
+          <AddToCart
+            productId={product.id}
+            sizes={product.sizes}
+          />
+        </ProductInfo>
       </div>
     </Container>
   )

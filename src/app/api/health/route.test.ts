@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 
 import { GET } from "./route"
 
-describe("GET /api/health", () => {
+describe("NFR-OPS-02: GET /api/health", () => {
   it("reports ok", async () => {
     const response = GET()
 

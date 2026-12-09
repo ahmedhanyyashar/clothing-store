@@ -157,10 +157,10 @@ export default function PrivacyPage() {
         your account, and delete your account and personal
         data under Settings. An account with an order that
         has not yet been delivered or cancelled can be
-        deleted once that order is done. You can also ask us
-        for a copy of your data, object to how it is used,
-        or complain to your data protection authority. Write
-        to{" "}
+        deleted once that order is done. You can download a
+        copy of your data under Settings. You can also
+        object to how it is used, or complain to your data
+        protection authority. Write to{" "}
         <a
           href="mailto:privacy@clothing-store.example"
           className="underline"

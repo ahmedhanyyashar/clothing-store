@@ -10,7 +10,7 @@ vi.mock("@/lib/db/client", () => ({
   },
 }))
 
-describe("GET /api/ready", () => {
+describe("NFR-OPS-02: GET /api/ready", () => {
   it("reports unavailable, without error details, when the database fails", async () => {
     vi.spyOn(logger, "error").mockImplementation(() => {})
 

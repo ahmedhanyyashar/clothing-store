@@ -2,6 +2,7 @@ import { NextResponse } from "next/server"
 import { z } from "zod"
 
 import { getSession } from "@/features/auth/session"
+import { takeRequest } from "@/lib/rate-limit"
 import {
   MAX_PHOTO_BYTES,
   MAX_PHOTOS,
@@ -13,6 +14,9 @@ const photoTypes = Object.keys(PHOTO_TYPES) as [
   keyof typeof PHOTO_TYPES,
   ...(keyof typeof PHOTO_TYPES)[],
 ]
+
+/** Upload forms one admin may ask for in a minute. */
+const SIGNINGS_PER_MINUTE = 30
 
 const requestSchema = z.object({
   files: z
@@ -46,6 +50,19 @@ export async function POST(request: Request) {
   const session = await getSession()
   if (session?.user.role !== "ADMIN")
     return new NextResponse(null, { status: 404 })
+  if (
+    !(await takeRequest(
+      "presign",
+      session.user.id,
+      SIGNINGS_PER_MINUTE,
+      60_000
+    ))
+  ) {
+    return NextResponse.json(
+      { error: "Too many uploads. Please wait a moment." },
+      { status: 429 }
+    )
+  }
 
   const parsed = requestSchema.safeParse(
     await request.json().catch(() => null)
