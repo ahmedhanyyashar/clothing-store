@@ -1,7 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 
-import { AddressActions } from "@/components/address/AddressActions"
 import { Button } from "@/components/ui/button"
 import {
   Card,
@@ -10,11 +9,12 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import { listAddresses } from "@/lib/address/queries"
+import { AddressActions } from "@/features/address/components/AddressActions"
+import { listAddresses } from "@/features/address/queries"
 import {
   addressLines,
   MAX_ADDRESSES,
-} from "@/lib/address/validations"
+} from "@/features/address/validations"
 import { requireUser } from "@/lib/auth/session"
 
 export const metadata: Metadata = { title: "Addresses" }

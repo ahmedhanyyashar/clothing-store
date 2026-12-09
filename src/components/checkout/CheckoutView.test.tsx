@@ -9,7 +9,7 @@ import {
   vi,
 } from "vitest"
 
-import type { SavedAddress } from "@/lib/address/queries"
+import type { SavedAddress } from "@/features/address/queries"
 import { loadCartProducts } from "@/lib/cart/actions"
 import type { CartProduct } from "@/lib/cart/model"
 import { useCartStore } from "@/lib/cart/store"

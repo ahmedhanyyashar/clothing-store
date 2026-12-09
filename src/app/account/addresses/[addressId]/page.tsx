@@ -1,14 +1,14 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 
-import { AddressForm } from "@/components/address/AddressForm"
 import {
   Card,
   CardContent,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import { getAddress } from "@/lib/address/queries"
+import { AddressForm } from "@/features/address/components/AddressForm"
+import { getAddress } from "@/features/address/queries"
 import { requireUser } from "@/lib/auth/session"
 
 export const metadata: Metadata = { title: "Edit address" }

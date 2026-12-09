@@ -1,5 +1,5 @@
 import { env } from "@/env"
-import { addressLines } from "@/lib/address/validations"
+import { addressLines } from "@/features/address/validations"
 import { prisma } from "@/lib/db/client"
 import { sendEmail } from "@/lib/email/mailer"
 import { orderConfirmationEmail } from "@/lib/email/templates"

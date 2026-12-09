@@ -19,7 +19,7 @@ import { Button } from "@/components/ui/button"
 import {
   makeDefaultAddress,
   removeAddress,
-} from "@/lib/address/actions"
+} from "@/features/address/actions"
 
 /** Edit, make default and delete for one saved address. `name` is how the buttons are announced. */
 export function AddressActions({

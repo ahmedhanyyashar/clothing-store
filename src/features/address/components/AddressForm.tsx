@@ -17,17 +17,17 @@ import {
   FormMessage,
 } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
-import { saveAddress } from "@/lib/address/actions"
+import { saveAddress } from "@/features/address/actions"
 import {
   COUNTRIES,
   COUNTRY_CODES,
   isCountryCode,
-} from "@/lib/address/countries"
-import type { SavedAddress } from "@/lib/address/queries"
+} from "@/features/address/countries"
+import type { SavedAddress } from "@/features/address/queries"
 import {
   addressSchema,
   type AddressInput,
-} from "@/lib/address/validations"
+} from "@/features/address/validations"
 
 const control =
   "w-full rounded-md border border-input bg-background px-3 text-sm"
