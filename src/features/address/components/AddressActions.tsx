@@ -21,7 +21,6 @@ import {
   removeAddress,
 } from "@/features/address/actions"
 
-/** Edit, make default and delete for one saved address. `name` is how the buttons are announced. */
 export function AddressActions({
   id,
   name,

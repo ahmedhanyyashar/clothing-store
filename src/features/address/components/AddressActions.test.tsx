@@ -63,6 +63,9 @@ describe("AddressActions", () => {
 
     expect(makeDefaultAddress).toHaveBeenCalledWith("a1")
     expect(refresh).toHaveBeenCalled()
+    expect(
+      screen.queryByRole("alert")
+    ).not.toBeInTheDocument()
   })
 
   it("offers no such button for the default itself", () => {
@@ -102,6 +105,9 @@ describe("AddressActions", () => {
 
     expect(removeAddress).toHaveBeenCalledWith("a1")
     expect(refresh).toHaveBeenCalled()
+    expect(
+      screen.queryByRole("alertdialog")
+    ).not.toBeInTheDocument()
   })
 
   it("says so when the address is already gone", async () => {
