@@ -27,13 +27,13 @@ describe("add", () => {
     expect(state().lines).toHaveLength(2)
   })
 
-  it("never goes past the stock, and reports how many were added", () => {
+  it("REQ-CART-01: never goes past the stock, and reports how many were added", () => {
     expect(state().add(tee, 9, 3)).toBe(3)
     expect(state().add(tee, 1, 3)).toBe(0)
     expect(state().lines[0].quantity).toBe(3)
   })
 
-  it("never goes past the per-line maximum, whatever the stock", () => {
+  it("REQ-CART-06: never goes past the per-line maximum, whatever the stock", () => {
     expect(state().add(tee, 99, 500)).toBe(MAX_QUANTITY)
   })
 
@@ -42,7 +42,7 @@ describe("add", () => {
     expect(state().lines).toEqual([])
   })
 
-  it("stops growing at the maximum number of lines", () => {
+  it("REQ-CART-06: stops growing at the maximum number of lines", () => {
     for (let i = 0; i < MAX_LINES + 5; i++) {
       state().add({ productId: `p${i}`, size: "M" }, 1, 5)
     }
@@ -73,7 +73,7 @@ describe("setQuantity, remove and clear", () => {
 })
 
 describe("setUser", () => {
-  it("keeps the cart of a visitor who signs in", () => {
+  it("REQ-CART-05: keeps the cart of a visitor who signs in", () => {
     state().add(tee, 2, 5)
     state().setUser("alice")
 
@@ -89,7 +89,7 @@ describe("setUser", () => {
     expect(state().lines).toHaveLength(1)
   })
 
-  it("empties the cart when another user signs in, or the user signs out", () => {
+  it("REQ-CART-05: empties the cart when another user signs in, or the user signs out", () => {
     state().setUser("alice")
     state().add(tee, 2, 5)
     state().setUser("bob")
@@ -120,7 +120,7 @@ describe("persistence", () => {
     })
   })
 
-  it("restores a valid cart", async () => {
+  it("REQ-CART-04: restores a valid cart", async () => {
     await rehydrate({
       userId: "alice",
       lines: [{ ...tee, quantity: 2 }],
@@ -130,7 +130,7 @@ describe("persistence", () => {
     expect(state().lines).toEqual([{ ...tee, quantity: 2 }])
   })
 
-  it("drops a cart that was edited into something invalid", async () => {
+  it("REQ-CART-06: drops a cart that was edited into something invalid", async () => {
     await rehydrate({
       userId: null,
       lines: [{ ...tee, quantity: -4 }],

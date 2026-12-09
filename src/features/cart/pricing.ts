@@ -19,3 +19,5 @@ export function computeTotals(subtotalCents: number) {
     totalCents: subtotalCents + shippingCents,
   }
 }
+
+export type Totals = ReturnType<typeof computeTotals>

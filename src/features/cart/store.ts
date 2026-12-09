@@ -52,6 +52,34 @@ function quantityOf(lines: CartLine[], item: CartItem) {
   )
 }
 
+/** The lines after adding `quantity` of `item`, never beyond `max` of one line or the most lines a cart holds. */
+function withAdded(
+  lines: CartLine[],
+  item: CartItem,
+  quantity: number,
+  max: number
+): CartLine[] {
+  const existing = lines.find((line) => isSame(line, item))
+  if (existing)
+    return lines.map((line) =>
+      line === existing
+        ? {
+            ...line,
+            quantity: clamp(line.quantity + quantity, max),
+          }
+        : line
+    )
+  if (lines.length >= MAX_LINES) return lines
+  return [
+    ...lines,
+    {
+      productId: item.productId,
+      size: item.size,
+      quantity: clamp(quantity, max),
+    },
+  ]
+}
+
 function clamp(quantity: number, max: number) {
   return Math.min(Math.max(1, Math.trunc(quantity)), max)
 }
@@ -69,37 +97,9 @@ export const useCartStore = create<
         if (max < 1) return 0
         const before = quantityOf(get().lines, item)
 
-        set(({ lines }) => {
-          const existing = lines.find((line) =>
-            isSame(line, item)
-          )
-          if (existing) {
-            return {
-              lines: lines.map((line) =>
-                line === existing
-                  ? {
-                      ...line,
-                      quantity: clamp(
-                        line.quantity + quantity,
-                        max
-                      ),
-                    }
-                  : line
-              ),
-            }
-          }
-          if (lines.length >= MAX_LINES) return { lines }
-          return {
-            lines: [
-              ...lines,
-              {
-                productId: item.productId,
-                size: item.size,
-                quantity: clamp(quantity, max),
-              },
-            ],
-          }
-        })
+        set(({ lines }) => ({
+          lines: withAdded(lines, item, quantity, max),
+        }))
 
         return quantityOf(get().lines, item) - before
       },

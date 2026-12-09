@@ -22,7 +22,6 @@ import { formatPrice } from "@/lib/format"
 
 import { CartLines } from "./CartLines"
 
-/** The header's cart button, which opens the cart in a drawer. */
 export function CartButton() {
   const count = useCartCount()
   const [open, setOpen] = useState(false)
