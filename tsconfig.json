@@ -30,7 +30,9 @@
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts",
     ".reports/next/types/**/*.ts",
-    ".reports/next/dev/types/**/*.ts"
+    ".reports/next/dev/types/**/*.ts",
+    ".reports/next-provider/types/**/*.ts",
+    ".reports/next-provider/dev/types/**/*.ts"
   ],
   "exclude": ["node_modules", ".reports", "infra"]
 }
