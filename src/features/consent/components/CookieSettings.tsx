@@ -1,6 +1,6 @@
 "use client"
 
-import { resetConsent } from "@/lib/consent"
+import { resetConsent } from "@/features/consent/consent"
 
 /** Lets a visitor change their mind: the banner asks again. */
 export function CookieSettings() {

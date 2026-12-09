@@ -8,13 +8,13 @@ import "./globals.css"
 
 import { ChatWidget } from "@/components/assistant/ChatWidget"
 import { CartSession } from "@/components/cart/CartSession"
-import { Analytics } from "@/components/consent/Analytics"
-import { ConsentBanner } from "@/components/consent/ConsentBanner"
 import { Footer } from "@/components/layout/Footer"
 import { Header } from "@/components/layout/Header"
 import { HydrationMarker } from "@/components/layout/HydrationMarker"
 import { Toaster } from "@/components/ui/sonner"
 import { env } from "@/env"
+import { Analytics } from "@/features/consent/components/Analytics"
+import { ConsentBanner } from "@/features/consent/components/ConsentBanner"
 import { assistantEnabled } from "@/lib/assistant/model"
 
 const poppins = Poppins({
