@@ -7,7 +7,10 @@ import {
 } from "vitest"
 
 import { MOCK_REPLY } from "@/features/assistant/model"
-import { VISITOR_LIMIT } from "@/features/assistant/request"
+import {
+  DAILY_LIMIT,
+  VISITOR_LIMIT,
+} from "@/features/assistant/request"
 import { prisma } from "@/lib/db/client"
 import { createUser } from "@/test/factories"
 import { resetDb } from "@/test/reset-db"
@@ -93,7 +96,26 @@ describe("POST /api/chat", () => {
     expect(bad.status).toBe(400)
   })
 
-  it("limits a visitor by address", async () => {
+  it("REQ-AST-03: stops everyone for the day once the daily cap is used", async () => {
+    await prisma.rateLimit.create({
+      data: {
+        id: "assistant:day",
+        key: "assistant:day",
+        count: DAILY_LIMIT,
+        lastRequest: BigInt(Date.now()),
+      },
+    })
+
+    const response = await ask({ messages: [hello()] })
+
+    expect(response.status).toBe(503)
+    expect(await response.json()).toEqual({
+      error:
+        "The assistant is resting for today. Please try again tomorrow.",
+    })
+  })
+
+  it("REQ-AST-04: limits a visitor by address", async () => {
     for (let i = 0; i < VISITOR_LIMIT; i++) {
       const response = await ask({ messages: [hello()] })
       await response.text()

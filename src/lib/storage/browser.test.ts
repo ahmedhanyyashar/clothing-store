@@ -1,6 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
 
-import { photoProblem, uploadPhotos } from "./browser"
+import {
+  cleanPhoto,
+  photoProblem,
+  uploadPhotos,
+} from "./browser"
 import { MAX_PHOTO_BYTES } from "./rules"
 
 const file = (name: string, type: string, size = 10) =>
@@ -9,7 +13,7 @@ const file = (name: string, type: string, size = 10) =>
 afterEach(() => vi.unstubAllGlobals())
 
 describe("photoProblem", () => {
-  it("accepts a JPEG, PNG or WebP within the limit", () => {
+  it("REQ-APR-06: accepts a JPEG, PNG or WebP within the limit", () => {
     for (const type of [
       "image/jpeg",
       "image/png",
@@ -139,5 +143,19 @@ describe("uploadPhotos", () => {
     await expect(
       uploadPhotos([file("a.png", "image/png")])
     ).rejects.toThrow("a.png could not be uploaded.")
+  })
+})
+
+describe("cleanPhoto", () => {
+  it("sends the original when the browser cannot redraw it", async () => {
+    const file = new File(
+      [new Uint8Array([1, 2, 3])],
+      "a.png",
+      {
+        type: "image/png",
+      }
+    )
+
+    expect(await cleanPhoto(file)).toBe(file)
   })
 })

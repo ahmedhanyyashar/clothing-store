@@ -34,7 +34,7 @@ const later = () => new Date(Date.now() + 60_000)
 const upload = uploadTestPhoto
 
 describe("sweepUnusedPhotos", () => {
-  it("deletes an old file nothing refers to", async () => {
+  it("REQ-APR-08: deletes an old file nothing refers to", async () => {
     const orphan = await upload()
 
     const { removed } = await sweepUnusedPhotos({
@@ -105,7 +105,7 @@ describe("sweepUnusedPhotos", () => {
     expect(await photoExists(photo.key)).toBe(true)
   })
 
-  it("only reports with a dry run", async () => {
+  it("REQ-APR-08: only reports with a dry run", async () => {
     const orphan = await upload()
 
     const { removed } = await sweepUnusedPhotos({
@@ -142,7 +142,7 @@ describe("sweepUnusedPhotos", () => {
 })
 
 describe("a file too old to attach", () => {
-  it("is refused by inspection, which is what makes sweeping safe", async () => {
+  it("REQ-APR-08: is refused by inspection, which is what makes sweeping safe", async () => {
     const photo = await upload()
     expect(await inspectUpload(photo.key)).toMatchObject({
       ok: true,
