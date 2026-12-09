@@ -31,3 +31,11 @@ The git hooks are part of the workflow. Do not bypass them with `--no-verify`.
 - Import with the `@/` alias for anything under `src/`. Import order is enforced by Prettier.
 - No `console.log`. `console.warn` and `console.error` are allowed.
 - Tests sit next to the code as `*.test.ts(x)`.
+
+## Dependency updates
+
+Dependabot opens one pull request a week for all minor and patch updates and a separate pull request for each major update. A minor and patch pull request is merged once CI is green. A major update is read for breaking changes and merged on its own; when the new major needs a newer runtime, the runtime pins move with it. A Dependabot branch that a newer pull request has replaced is closed and its branch deleted. Code scanning and secret scanning run on every pull request (`.github/workflows/security.yml`).
+
+## Review
+
+A pull request that changes authentication, payments, orders, the admin area, security headers, migrations, infrastructure or the pipeline asks the owners in `.github/CODEOWNERS` for review. While one person maintains the project, GitHub cannot ask for an approval from someone else, so the author merges after CI passes and rereads the diff of those paths once more. When a second maintainer joins, turn on "Require review from Code Owners" for `main`.
