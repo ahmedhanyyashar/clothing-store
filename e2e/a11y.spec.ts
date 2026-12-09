@@ -121,6 +121,15 @@ test("NFR-A11Y-01: a message that appears (a toast) has no accessibility violati
 }) => {
   await openTee(page)
   await addToCart(page, "M")
+  // the toast fades in; a contrast check mid-fade reads washed-out colours
+  await expect
+    .poll(() =>
+      page
+        .locator("[data-sonner-toast]")
+        .first()
+        .evaluate((el) => getComputedStyle(el).opacity)
+    )
+    .toBe("1")
 
   await expectNoViolations(page)
 })
