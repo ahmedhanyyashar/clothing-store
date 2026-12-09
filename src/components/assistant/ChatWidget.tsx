@@ -5,7 +5,7 @@ import { useState } from "react"
 
 import { ChatPanel } from "@/components/assistant/ChatPanel"
 import { Button } from "@/components/ui/button"
-import { useConsent } from "@/lib/consent"
+import { useConsent } from "@/features/consent/consent"
 import { cn } from "@/lib/utils"
 
 /**

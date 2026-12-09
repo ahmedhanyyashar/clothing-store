@@ -3,7 +3,10 @@
 import Link from "next/link"
 
 import { Button } from "@/components/ui/button"
-import { setConsent, useConsent } from "@/lib/consent"
+import {
+  setConsent,
+  useConsent,
+} from "@/features/consent/consent"
 
 /** Asks once, with two equal choices, and stays out of the way afterwards. */
 export function ConsentBanner() {

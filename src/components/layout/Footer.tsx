@@ -1,7 +1,7 @@
 import Link from "next/link"
 
-import { CookieSettings } from "@/components/consent/CookieSettings"
 import { Container } from "@/components/layout/Container"
+import { CookieSettings } from "@/features/consent/components/CookieSettings"
 
 export function Footer() {
   return (
