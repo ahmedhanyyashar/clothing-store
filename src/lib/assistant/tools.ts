@@ -11,12 +11,12 @@ import {
   getProduct,
   listProducts,
   type ProductSummary,
-} from "@/lib/catalog/queries"
-import { SORTS } from "@/lib/catalog/search-params"
+} from "@/features/catalog/queries"
+import { SORTS } from "@/features/catalog/search-params"
 import {
   CATEGORIES,
   PRODUCT_TYPES,
-} from "@/lib/catalog/taxonomy"
+} from "@/features/catalog/taxonomy"
 import { formatPrice } from "@/lib/format"
 import { getOrder, listOrders } from "@/lib/orders/queries"
 

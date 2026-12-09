@@ -1,4 +1,4 @@
-import type { ProductSummary } from "@/lib/catalog/queries"
+import type { ProductSummary } from "@/features/catalog/queries"
 
 import { ProductCard } from "./ProductCard"
 

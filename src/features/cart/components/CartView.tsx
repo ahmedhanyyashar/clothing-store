@@ -2,13 +2,13 @@
 
 import Link from "next/link"
 
-import { EmptyState } from "@/components/catalog/EmptyState"
 import { Button } from "@/components/ui/button"
 import {
   computeTotals,
   FREE_SHIPPING_FROM_CENTS,
 } from "@/features/cart/pricing"
 import { useCart } from "@/features/cart/use-cart"
+import { EmptyState } from "@/features/catalog/components/EmptyState"
 import { formatPrice } from "@/lib/format"
 
 import { CartLines } from "./CartLines"

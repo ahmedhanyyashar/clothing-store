@@ -1,7 +1,7 @@
 import {
   CATEGORY_INFO,
   TYPE_INFO,
-} from "@/lib/catalog/taxonomy"
+} from "@/features/catalog/taxonomy"
 import { prisma } from "@/lib/db/client"
 import { formatPrice } from "@/lib/format"
 import { publicUrl } from "@/lib/storage/client"

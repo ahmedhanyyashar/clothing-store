@@ -1,9 +1,9 @@
 import { AddToCart } from "@/features/cart/components/AddToCart"
-import type { ProductDetails } from "@/lib/catalog/queries"
+import type { ProductDetails } from "@/features/catalog/queries"
 import {
   CATEGORY_INFO,
   TYPE_INFO,
-} from "@/lib/catalog/taxonomy"
+} from "@/features/catalog/taxonomy"
 import { formatPrice } from "@/lib/format"
 import { cn } from "@/lib/utils"
 

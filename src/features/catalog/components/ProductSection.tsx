@@ -1,6 +1,6 @@
 import Link from "next/link"
 
-import type { ProductSummary } from "@/lib/catalog/queries"
+import type { ProductSummary } from "@/features/catalog/queries"
 
 import { ProductGrid } from "./ProductGrid"
 

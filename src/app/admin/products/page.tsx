@@ -10,15 +10,15 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { requireRole } from "@/features/auth/session"
 import {
+  CATEGORY_INFO,
+  TYPE_INFO,
+} from "@/features/catalog/taxonomy"
+import {
   DEFAULT_PRODUCT_SORT,
   listAdminProducts,
   PRODUCT_SORTS,
 } from "@/lib/admin/product-queries"
 import { parseSort } from "@/lib/admin/sorting"
-import {
-  CATEGORY_INFO,
-  TYPE_INFO,
-} from "@/lib/catalog/taxonomy"
 import { formatPrice } from "@/lib/format"
 
 export const metadata: Metadata = { title: "Products" }

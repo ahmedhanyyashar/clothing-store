@@ -4,23 +4,23 @@ import { notFound } from "next/navigation"
 import type { SearchParams } from "nuqs/server"
 import { Suspense } from "react"
 
-import { EmptyState } from "@/components/catalog/EmptyState"
-import { Pagination } from "@/components/catalog/Pagination"
-import { ProductGrid } from "@/components/catalog/ProductGrid"
-import { ProductGridSkeleton } from "@/components/catalog/ProductGridSkeleton"
-import { SearchBox } from "@/components/catalog/SearchBox"
-import { ShopFilters } from "@/components/catalog/ShopFilters"
-import { SortSelect } from "@/components/catalog/SortSelect"
 import { Container } from "@/components/layout/Container"
+import { EmptyState } from "@/features/catalog/components/EmptyState"
+import { Pagination } from "@/features/catalog/components/Pagination"
+import { ProductGrid } from "@/features/catalog/components/ProductGrid"
+import { ProductGridSkeleton } from "@/features/catalog/components/ProductGridSkeleton"
+import { SearchBox } from "@/features/catalog/components/SearchBox"
+import { ShopFilters } from "@/features/catalog/components/ShopFilters"
+import { SortSelect } from "@/features/catalog/components/SortSelect"
 import {
   listProducts,
   PAGE_SIZE,
-} from "@/lib/catalog/queries"
+} from "@/features/catalog/queries"
 import {
   shopHref,
   shopSearchParams,
   toShopQuery,
-} from "@/lib/catalog/search-params"
+} from "@/features/catalog/search-params"
 
 // filters, search, sort and pages are all views of one list: they share its
 // canonical address

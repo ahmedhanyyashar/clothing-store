@@ -8,13 +8,13 @@ import { Button } from "@/components/ui/button"
 import {
   shopHref,
   shopParsers,
-} from "@/lib/catalog/search-params"
+} from "@/features/catalog/search-params"
 import {
   CATEGORIES,
   CATEGORY_INFO,
   PRODUCT_TYPES,
   TYPE_INFO,
-} from "@/lib/catalog/taxonomy"
+} from "@/features/catalog/taxonomy"
 
 const categoryOptions = CATEGORIES.map(
   (category) => CATEGORY_INFO[category]

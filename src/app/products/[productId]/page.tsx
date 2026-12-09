@@ -3,10 +3,10 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { cache } from "react"
 
-import { ProductGallery } from "@/components/catalog/ProductGallery"
-import { ProductInfo } from "@/components/catalog/ProductInfo"
 import { Container } from "@/components/layout/Container"
-import { getProduct } from "@/lib/catalog/queries"
+import { ProductGallery } from "@/features/catalog/components/ProductGallery"
+import { ProductInfo } from "@/features/catalog/components/ProductInfo"
+import { getProduct } from "@/features/catalog/queries"
 
 // the page and its metadata both need the product, so ask the database once
 const loadProduct = cache(getProduct)
