@@ -170,3 +170,59 @@ test("one journey sends its events in order, with no cookie, no stored value and
   ).toEqual([])
   expect(stored.cookies).not.toContain("ph_")
 })
+
+test("withdrawing analytics stops the events, and allowing it again resumes them in the same page", async ({
+  context,
+  baseURL,
+  page,
+}) => {
+  await context.addCookies([
+    { name: "consent", value: "granted", url: baseURL! },
+  ])
+  looksLikeBrowser(page)
+  const banner = page.getByRole("region", {
+    name: "Cookie consent",
+  })
+  const main = page.getByRole("navigation", {
+    name: "Main",
+  })
+
+  await open(page, "/")
+  await expect
+    .poll(() => events.map((e) => e.event))
+    .toContain("$pageview")
+
+  // withdrawn: moving around the page sends nothing
+  await page
+    .getByRole("button", { name: "Cookie settings" })
+    .click()
+  await banner
+    .getByRole("button", { name: "Essential only" })
+    .click()
+  await expect(banner).toBeHidden()
+  events.length = 0
+  await main.getByRole("link", { name: "Shop" }).click()
+  await expect(
+    page.getByRole("heading", { level: 1 })
+  ).toBeVisible()
+  await page.waitForTimeout(4000)
+  expect(events).toEqual([])
+
+  // allowed again with no reload: the next step is sent
+  await page
+    .getByRole("button", { name: "Cookie settings" })
+    .click()
+  await banner
+    .getByRole("button", { name: "Allow analytics" })
+    .click()
+  await expect(banner).toBeHidden()
+  await page
+    .getByRole("link", { name: "Clothing Store" })
+    .first()
+    .click()
+  await expect
+    .poll(() => events.map((e) => e.event))
+    .toContain("$pageview")
+  for (const e of events)
+    expect(e.properties.product).toBe("clothing-store")
+})
