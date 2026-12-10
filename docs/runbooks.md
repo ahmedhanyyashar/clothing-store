@@ -59,6 +59,19 @@ aws rds wait db-instance-available --db-instance-identifier clothing-store-db-pr
 
 Payments made after the restore moment are in Stripe but not in the database. Settle them by replaying the events from Stripe's dashboard (see [A webhook failed](#a-webhook-failed)); the handler ignores an event it has already stored.
 
+### Restore drill
+
+Carried out on 2026-12-10 with PostgreSQL 16 containers (the engine the database runs). It shows that a dump of a migrated and seeded database restores into an empty instance with the same data and that the migrations see nothing left to apply. The point-in-time restore above runs against the real instance and is rehearsed with the release checklist.
+
+1. Start two empty instances: `docker run -d --name drill-src -e POSTGRES_PASSWORD=pw -e POSTGRES_DB=shop -p 55441:5432 postgres:16-alpine`, and the same as `drill-new` on port 55442 with `POSTGRES_DB=postgres`.
+2. Against the first, run `pnpm db:deploy` and `pnpm db:seed` with `DATABASE_URL=postgresql://postgres:pw@localhost:55441/shop`.
+3. Dump it: `docker exec drill-src pg_dump -U postgres -Fc -d shop -f /tmp/shop.dump`.
+4. Copy the file across with `docker cp` and create the empty target: `docker exec drill-new psql -U postgres -c "create database restored"`.
+5. Restore: `docker exec drill-new pg_restore -U postgres --no-owner --exit-on-error -d restored /tmp/shop.dump`.
+6. Compare row counts of `product`, `order`, `order_item`, `user`, `audit_log` and `_prisma_migrations`. Both instances gave 14, 72, 136, 13, 144 and 12.
+7. Run `pnpm db:deploy` against the restored database; it reports no pending migrations.
+8. Remove both containers with `docker rm -f drill-src drill-new`.
+
 ## A payment did not match
 
 The shop kept the order as it was and logged `stripe payment did not match its order`. No retry follows, because the same event would fail the same way.
