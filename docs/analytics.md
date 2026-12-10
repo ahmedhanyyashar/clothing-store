@@ -2,6 +2,8 @@
 
 The shop can send anonymous visitor events to PostHog. It is off unless a project key is set, and even then it starts only after the visitor chooses "Allow analytics" in the cookie banner. It sits beside Google Analytics and shares the same choice: "Essential only" keeps both off, and "Cookie settings" withdraws both.
 
+The analytics wrapper (`src/lib/analytics.ts`) reads the same consent cookie as the Google Analytics gate. It starts PostHog when analytics is allowed and stops it when the choice is withdrawn; allowing again in the same page session resumes capturing. No component has to be mounted first.
+
 ## What is collected
 
 - A page view for each route change, with the path only. The query string is never sent, so search words and filters stay out.
@@ -52,4 +54,4 @@ Page views (`$pageview`) are sent besides these.
 - Build without the key and open the shop: the browser makes no request to PostHog, and the `Content-Security-Policy` header lists no PostHog address.
 - Build with a key and a host you control. Before the choice, no request is made. After "Allow analytics", one journey (list, product, add to cart, checkout, assistant message, order) arrives in the funnel order above, each event with `product`.
 - In the browser's storage panel, no cookie other than `consent` and no localStorage entry is added by analytics.
-- Run `pnpm test`; `src/lib/analytics.test.ts` and `src/features/consent/components/Visitors.test.tsx` cover the key and consent gates.
+- Run `pnpm test`; `src/lib/analytics.test.ts` and `src/features/consent/components/Visitors.test.tsx` cover the key and consent gates, including withdrawing and allowing again.

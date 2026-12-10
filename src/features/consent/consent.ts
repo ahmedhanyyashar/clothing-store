@@ -2,26 +2,20 @@
 
 import { useSyncExternalStore } from "react"
 
-export type Consent = "granted" | "denied"
+import {
+  announceConsent,
+  CONSENT_COOKIE as COOKIE,
+  readConsent,
+  subscribeConsent,
+  type Consent,
+} from "@/lib/consent-state"
 
-const COOKIE = "consent"
-const EVENT = "consent-change"
-
-export function readConsent(): Consent | null {
-  const match = document.cookie.match(
-    new RegExp(`(?:^|; )${COOKIE}=(granted|denied)`)
-  )
-  return (match?.[1] as Consent | undefined) ?? null
-}
-
-function announce() {
-  window.dispatchEvent(new Event(EVENT))
-}
+export { readConsent, type Consent }
 
 /** Remembers the visitor's choice for a year, in a cookie of our own. */
 export function setConsent(choice: Consent) {
   document.cookie = `${COOKIE}=${choice}; Max-Age=31536000; Path=/; SameSite=Lax`
-  announce()
+  announceConsent()
 }
 
 /**
@@ -40,18 +34,13 @@ export function resetConsent() {
     window.location.reload()
     return
   }
-  announce()
-}
-
-function subscribe(onChange: () => void) {
-  window.addEventListener(EVENT, onChange)
-  return () => window.removeEventListener(EVENT, onChange)
+  announceConsent()
 }
 
 /** The visitor's choice: undefined until the page has loaded, then granted, denied or null (not asked). */
 export function useConsent(): Consent | null | undefined {
   return useSyncExternalStore(
-    subscribe,
+    subscribeConsent,
     readConsent,
     () => undefined
   )

@@ -7,8 +7,6 @@ import { Visitors } from "./Visitors"
 
 const analytics = vi.hoisted(() => ({
   analyticsEnabled: true,
-  startAnalytics: vi.fn(),
-  stopAnalytics: vi.fn(),
   trackPageView: vi.fn(),
 }))
 vi.mock("@/lib/analytics", () => analytics)
@@ -22,21 +20,17 @@ afterEach(() => {
 })
 
 describe("Visitors", () => {
-  it("loads nothing before the visitor allows analytics", () => {
+  it("sends no page view before the visitor allows analytics", () => {
     render(<Visitors />)
     setConsent("denied")
 
-    expect(analytics.startAnalytics).not.toHaveBeenCalled()
     expect(analytics.trackPageView).not.toHaveBeenCalled()
   })
 
-  it("loads and sends the page view once analytics is allowed", () => {
+  it("sends the page view once analytics is allowed", () => {
     document.cookie = "consent=granted; Path=/"
     render(<Visitors />)
 
-    expect(analytics.startAnalytics).toHaveBeenCalledTimes(
-      1
-    )
     expect(analytics.trackPageView).toHaveBeenCalledWith(
       "/shop"
     )
