@@ -66,17 +66,21 @@ RUN pnpm db:generate && pnpm build
 RUN node scripts/bundle-seed.mjs
 
 # Pin the migration tooling to exactly the versions the app was built with.
+# `effect`, which the Prisma CLI pulls in, is raised past a high advisory in
+# the version the CLI asks for (found by the image scan in CI); drop the
+# override once the CLI asks for a fixed version itself.
 RUN mkdir /migrate && node -e '\
 const v = (p) => require(`${p}/package.json`).version; \
 require("fs").writeFileSync("/migrate/package.json", JSON.stringify({ \
   private: true, \
-  dependencies: { prisma: v("prisma"), dotenv: v("dotenv") } \
+  dependencies: { prisma: v("prisma"), dotenv: v("dotenv") }, \
+  overrides: { effect: "3.22.1" } \
 }))'
 
 # ---- migrate: one-off `prisma migrate deploy` job --------------------------
 FROM node:24-alpine@sha256:0b019592717d952c939500c73f855a8441f7b6d0b9ad4b4cdcaf086c7de477c4 AS migrate
 # openssl: Prisma's schema engine links against it.
-RUN apk add --no-cache openssl
+RUN apk add --no-cache openssl && apk upgrade --no-cache
 ENV NODE_ENV=production
 WORKDIR /opt/migrate
 COPY --from=build /migrate/package.json ./package.json
@@ -89,6 +93,9 @@ RUN npm install --omit=dev --no-audit --no-fund \
     && rm -rf /root/.npm /tmp/* \
     && cd node_modules \
     && rm -rf @electric-sql react react-dom elkjs
+# npm has done its work; its own dependencies are not shipped.
+RUN rm -rf /usr/local/lib/node_modules /usr/local/bin/npm /usr/local/bin/npx \
+       /usr/local/bin/corepack /opt/yarn-* /usr/local/bin/yarn /usr/local/bin/yarnpkg
 COPY prisma ./prisma
 COPY prisma.config.ts ./prisma.config.ts
 USER node
@@ -108,6 +115,14 @@ ENV NODE_ENV=production \
 # against the AWS documentation, and replace the hash.
 ADD --chmod=644 --checksum=sha256:90a6f1a7978a1b1b096dca6c57511ca48d3b8cf052f8e704baf358f34ea2f21b https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem /etc/ssl/rds-global-bundle.pem
 ENV NODE_EXTRA_CA_CERTS=/etc/ssl/rds-global-bundle.pem
+
+# The server runs on node alone. The package managers the base image bundles
+# (npm, corepack, yarn) are removed so their dependencies are not shipped, and
+# the system packages are brought to the latest fixed versions, which is what
+# the image scan in CI asks for.
+RUN apk upgrade --no-cache \
+    && rm -rf /usr/local/lib/node_modules /usr/local/bin/npm /usr/local/bin/npx \
+       /usr/local/bin/corepack /opt/yarn-*  /usr/local/bin/yarn /usr/local/bin/yarnpkg
 
 WORKDIR /app
 COPY --from=build --chown=node:node /app/.next/standalone ./

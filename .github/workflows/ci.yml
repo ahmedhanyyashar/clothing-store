@@ -105,6 +105,37 @@ jobs:
       - uses: ./.github/actions/setup
       - run: pnpm build
 
+  # Builds the app and migration images as the deploy does and scans each for
+  # known advisories in its system packages and node packages. A high or
+  # critical advisory with a fix fails the job; one with no fix yet does not,
+  # since nothing can be done about it. The scanner is Trivy, pinned by version
+  # and digest like every other image; it reads the saved image, so it needs no
+  # access to the Docker socket.
+  image:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      TRIVY: aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          docker build -t app:scan .
+          docker build --target migrate -t migrate:scan .
+          docker save app:scan -o "$RUNNER_TEMP/app.tar"
+          docker save migrate:scan -o "$RUNNER_TEMP/migrate.tar"
+      - name: Scan the app image
+        run: >-
+          docker run --rm -v "$RUNNER_TEMP:/images" "$TRIVY" image
+          --input /images/app.tar --scanners vuln --severity HIGH,CRITICAL
+          --ignore-unfixed --exit-code 1 --no-progress
+      - name: Scan the migration image
+        run: >-
+          docker run --rm -v "$RUNNER_TEMP:/images" "$TRIVY" image
+          --input /images/migrate.tar --scanners vuln --severity HIGH,CRITICAL
+          --ignore-unfixed --exit-code 1 --no-progress
+
   e2e:
     needs: changes
     if: needs.changes.outputs.code == 'true'
