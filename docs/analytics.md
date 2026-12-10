@@ -54,4 +54,5 @@ Page views (`$pageview`) are sent besides these.
 - Build without the key and open the shop: the browser makes no request to PostHog, and the `Content-Security-Policy` header lists no PostHog address.
 - Build with a key and a host you control. Before the choice, no request is made. After "Allow analytics", one journey (list, product, add to cart, checkout, assistant message, order) arrives in the funnel order above, each event with `product`.
 - In the browser's storage panel, no cookie other than `consent` and no localStorage entry is added by analytics.
+- When driving the app with an automated browser against a real PostHog project, the library drops events from a headless browser: hide `navigator.webdriver` and `navigator.userAgentData`, and set a user agent without `HeadlessChrome`.
 - Run `pnpm test`; `src/lib/analytics.test.ts` and `src/features/consent/components/Visitors.test.tsx` cover the key and consent gates, including withdrawing and allowing again.
