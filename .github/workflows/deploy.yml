@@ -106,6 +106,28 @@ jobs:
             -t "$ECR_REPOSITORY_URL:migrate-latest" .
           docker push "$ECR_REPOSITORY_URL" --all-tags
 
+      # The software bill of materials of what was just released: the packages
+      # of each image, in CycloneDX, kept with the run. Trivy is pinned like
+      # the scan in CI.
+      - name: Write the software bill of materials
+        env:
+          TRIVY: aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+        run: |
+          sha="$(git rev-parse HEAD)"
+          mkdir -p "$RUNNER_TEMP/sbom"
+          for name in app migrate; do
+            if [ "$name" = app ]; then tag="$sha"; else tag="migrate-$sha"; fi
+            docker save "$ECR_REPOSITORY_URL:$tag" -o "$RUNNER_TEMP/$name.tar"
+            docker run --rm -v "$RUNNER_TEMP:/work" "$TRIVY" image \
+              --input "/work/$name.tar" --format cyclonedx \
+              --output "/work/sbom/$name.cdx.json" --no-progress
+          done
+      - uses: actions/upload-artifact@v7
+        with:
+          name: sbom-${{ github.event.workflow_run.head_sha || github.sha }}
+          path: ${{ runner.temp }}/sbom/*.cdx.json
+          retention-days: 90
+
       # Before the new code starts. If the migration fails, nothing is rolled
       # out and the running version carries on with the old schema. This means
       # a migration must work with the version that is still running: add a
