@@ -10,10 +10,15 @@
 # pushes both with the same tag, so a migration and the code that needs it
 # always ship together.
 
-ARG NODE_VERSION=24
+# The base image is pinned to the runtime major and its digest, so a build
+# today and a build next month start from the same bytes. To move it: pull the
+# new digest with `docker buildx imagetools inspect node:24-alpine`, change
+# the digest on all three FROM lines, build both targets, and commit the change
+# on its own. `pnpm check:images` fails a FROM line that carries no digest.
+# Digest of node:24-alpine (the multi-platform index), read 2026-12-10.
 
 # ---- dependencies ----------------------------------------------------------
-FROM node:${NODE_VERSION}-alpine AS deps
+FROM node:24-alpine@sha256:0b019592717d952c939500c73f855a8441f7b6d0b9ad4b4cdcaf086c7de477c4 AS deps
 RUN npm install -g pnpm@12.18.0
 WORKDIR /app
 ENV HUSKY=0
@@ -69,22 +74,28 @@ require("fs").writeFileSync("/migrate/package.json", JSON.stringify({ \
 }))'
 
 # ---- migrate: one-off `prisma migrate deploy` job --------------------------
-FROM node:${NODE_VERSION}-alpine AS migrate
+FROM node:24-alpine@sha256:0b019592717d952c939500c73f855a8441f7b6d0b9ad4b4cdcaf086c7de477c4 AS migrate
 # openssl: Prisma's schema engine links against it.
 RUN apk add --no-cache openssl
 ENV NODE_ENV=production
 WORKDIR /opt/migrate
 COPY --from=build /migrate/package.json ./package.json
+# `prisma migrate deploy` needs the CLI and the schema engine. The dependencies
+# the CLI pulls in for the studio UI (an embedded database and the React
+# renderer and layout library) are deleted in the same layer; the CLI loads
+# neither when it migrates.
 RUN npm install --omit=dev --no-audit --no-fund \
     && npm cache clean --force \
-    && rm -rf /root/.npm /tmp/*
+    && rm -rf /root/.npm /tmp/* \
+    && cd node_modules \
+    && rm -rf @electric-sql react react-dom elkjs
 COPY prisma ./prisma
 COPY prisma.config.ts ./prisma.config.ts
 USER node
 CMD ["./node_modules/.bin/prisma", "migrate", "deploy"]
 
 # ---- app (default target) --------------------------------------------------
-FROM node:${NODE_VERSION}-alpine AS runner
+FROM node:24-alpine@sha256:0b019592717d952c939500c73f855a8441f7b6d0b9ad4b4cdcaf086c7de477c4 AS runner
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
     PORT=3000 \
@@ -92,7 +103,10 @@ ENV NODE_ENV=production \
 
 # The certificate authority that signed the database's certificate. Node does not
 # trust it by default, and the connection asks for a verified TLS connection.
-ADD --chmod=644 https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem /etc/ssl/rds-global-bundle.pem
+# The checksum is of the bundle downloaded from this URL on 2026-12-10. When AWS
+# rotates the bundle the build fails here; download the new file, check it
+# against the AWS documentation, and replace the hash.
+ADD --chmod=644 --checksum=sha256:90a6f1a7978a1b1b096dca6c57511ca48d3b8cf052f8e704baf358f34ea2f21b https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem /etc/ssl/rds-global-bundle.pem
 ENV NODE_EXTRA_CA_CERTS=/etc/ssl/rds-global-bundle.pem
 
 WORKDIR /app
