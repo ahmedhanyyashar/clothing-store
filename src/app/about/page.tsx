@@ -5,7 +5,7 @@ import { LegalPage } from "@/components/layout/LegalPage"
 export const metadata: Metadata = {
   title: "About",
   description:
-    "What Clothing Store is: a demonstration shop, not a business.",
+    "What Clothing Store is: a demonstration project, not a business.",
 }
 
 export default function AboutPage() {
@@ -23,6 +23,20 @@ export default function AboutPage() {
         No goods are shipped and no card is charged for
         real. The products, people and orders you see are
         sample data.
+      </p>
+
+      <h2>Who is behind it</h2>
+      <p>
+        Clothing Store is written and run by Ahmed Hany. It
+        is not a registered business, and its code is open
+        source under the MIT licence at{" "}
+        <a
+          href="https://github.com/ahmedhanyyashar/clothing-store"
+          className="underline"
+        >
+          github.com/ahmedhanyyashar/clothing-store
+        </a>
+        .
       </p>
     </LegalPage>
   )

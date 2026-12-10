@@ -18,6 +18,17 @@ export default function TermsPage() {
         for real.
       </p>
 
+      <h2>Who sells</h2>
+      <p>
+        The seller is Clothing Store, a demonstration
+        project run by Ahmed Hany. It is not a registered
+        business and has no trading address; the{" "}
+        <a href="/contact" className="underline">
+          contact page
+        </a>{" "}
+        gives a placeholder email address that nobody reads.
+      </p>
+
       <h2>Prices and shipping</h2>
       <p>
         Prices are in US dollars and include any tax.

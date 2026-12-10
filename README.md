@@ -227,5 +227,6 @@ public/products/  sample product photos, with their credits
 - [docs/backlog.md](docs/backlog.md): open work and accepted boundaries.
 - [docs/runbooks.md](docs/runbooks.md): what to do for each alert, and the release checklist.
 - [docs/security-review.md](docs/security-review.md): the requirements and the OWASP chapters mapped to the code, with the findings.
+- [docs/licences.md](docs/licences.md): the licences of the dependencies. The project itself is under the [MIT licence](LICENSE).
 - [infra/README.md](infra/README.md): the AWS topology, cost, and how to apply and remove it.
 - [CONTRIBUTING.md](CONTRIBUTING.md): the workflow and the conventions.
