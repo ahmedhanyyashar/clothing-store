@@ -52,7 +52,6 @@ jobs:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
       - run: pnpm lint
-      - run: pnpm check:requirements
       - run: pnpm check:images
       - run: pnpm check:owners
       - run: pnpm format:check

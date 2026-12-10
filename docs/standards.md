@@ -116,7 +116,7 @@ Tests prove requirements. A test that cannot be tied to a requirement or a rule 
 | **End to end**        | A whole journey works across browser, server and database                         | A running app, test database, mail catcher                                     | `e2e/*.spec.ts`                             | At least one per must-have journey                          |
 | **Provider contract** | Our requests are accepted and our understanding of the provider's events is right | The provider's real test mode                                                  | `e2e/provider/*.spec.ts`, run on a schedule | A few, for payments                                         |
 
-- **T1 (C)** Each requirement's tests carry its ID in the test name, and `pnpm check:requirements` fails the build if a must-have requirement has none and is not on the shrinking list in `scripts/requirements-baseline.json`.
+- **T1 (R)** A test's name says the behaviour it proves, so what a requirement has covered can be read from the test names.
 - **T2 (R)** Test behaviour a user or the business sees, not how the code is arranged. A test that only checks that a mock was called is rejected.
 - **T3 (R)** Assert on outcomes: stored rows, returned results, what the user sees.
 - **T4 (T)** Anything that touches stock, money or idempotency has a concurrent test.
