@@ -146,4 +146,25 @@ Before the first release, and after any change to payments:
 3. One card payment goes through Stripe's hosted page, which asks a bot check and so cannot be driven by a test. Run a copy of the app with `STRIPE_API_URL` unset and the Stripe CLI forwarding events (`stripe listen --forward-to localhost:3000/api/webhooks/stripe`, whose printed secret becomes `STRIPE_WEBHOOK_SECRET`). Check out by card, pay with test card `4242 4242 4242 4242`, and confirm the order page shows paid and the confirmation email arrives.
 4. A restore into a new instance succeeds and the shop runs against it.
 5. The alerts reach the alert address: stop a copy of the upkeep with a bad `DATABASE_URL` and wait for the `task-failed` email.
-6. A load test of browsing gives a baseline: `k6 run -e BASE_URL=<the site> scripts/load/browse.js` against a copy of the stack, with the result and the stack's size written beside the release.
+6. A load test of browsing gives a baseline: `k6 run -e BASE_URL=<the site> scripts/load/browse.js` against a copy of the stack, with the result and the stack's size written beside the release. `pnpm tsx --env-file=.env scripts/load/checkout.ts 300 10` does the same for checkout (orders placed, how many at once).
+
+### Load baseline
+
+Taken on 2026-12-10 on the development stack, not on the production one: one Windows machine with 24 logical processors, the production build served by `pnpm start` (one Node process), PostgreSQL 16 in a Docker container on the same machine, the sample catalog (14 products, 13 accounts, 72 orders), and the payment, mail and photo services stubbed. There is no network between the load generator and the app and no CDN or load balancer in front, so these figures show the application's own cost and say nothing about the production stack's capacity. Repeat the run against a copy of the production stack before relying on them.
+
+| Run                                                                                       | Result                                                                                                                            |
+| ----------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Browse, `scripts/load/browse.js`: 20 visitors for 2 minutes (home, shop, filter, product) | 2,985 requests, 0 failed, 2,388 of 2,388 checks passed, median 15 ms, 95th percentile 51 ms, slowest 172 ms                       |
+| Checkout, `scripts/load/checkout.ts`: 50 cash orders one at a time                        | 111 orders a second, median 7 ms, 95th percentile 21 ms, slowest 47 ms                                                            |
+| Checkout, 300 cash orders 10 at a time                                                    | 530 orders a second, median 18 ms, 95th percentile 30 ms, slowest 76 ms; 71 refused because the sample stock ran out, none failed |
+| Shop search, 50,000 products, `/shop?q=shirt`                                             | page in 25 ms; the database's search takes 17 ms for 6,258 matches and 18 ms for none                                             |
+
+Checkout is a server action behind sign-in, so the checkout run calls the order placement (the stock-taking transaction) directly. It does not include the page, the sign-in or the payment provider.
+
+### Search at the expected size
+
+The shop's name search is a case-insensitive `LIKE` with no index. A shop of this kind holds a few hundred products. Measured with 50,000 products (3,500 times the sample) on the development stack above, the search scans the table in under 20 ms and the shop page renders in about 25 ms, against the one second NFR-PERF-02 allows, so no trigram or full-text index is added. Add a trigram index on `product.name` when a measurement at the catalogue's real size takes the shop page past 500 ms.
+
+### Supported browsers
+
+The shop supports the current and previous release of Chrome, Edge, Firefox and Safari, on desktop and phone. The production build targets Chrome and Edge 111, Firefox 111 and Safari 16.4 and later (the Next.js default). CI drives the shopper journeys in Chromium (desktop and phone viewport) and Firefox; Safari is not run in CI, so a Safari fault is found by hand. Older browsers, including Internet Explorer, are not supported.
