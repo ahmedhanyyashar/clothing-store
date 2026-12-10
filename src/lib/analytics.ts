@@ -38,8 +38,8 @@ export function startAnalytics() {
   void import("posthog-js").then(({ default: posthog }) => {
     posthog.init(key, {
       api_host: HOST,
-      // no cookie and no localStorage: nothing is kept between page loads
-      persistence: "memory",
+      // no cookie and no localStorage: the visitor id is derived on the server
+      cookieless_mode: "always",
       autocapture: false,
       capture_pageview: false,
       capture_pageleave: false,

@@ -11,7 +11,7 @@ The shop can send anonymous visitor events to PostHog. It is off unless a projec
 
 ## What is not collected
 
-- No cookie and no localStorage entry. The visitor's identity lives in memory and is gone when the page reloads, so each page load is a new visitor.
+- No cookie and no localStorage entry. PostHog runs in cookieless mode: it derives a daily visitor id on its server from the request, so a visit can be followed across page loads with nothing stored in the browser.
 - No names, emails, addresses, order numbers, ids of people, or free text. The assistant event carries no message text.
 - No autocapture of clicks or input values.
 - No session replay, unless it is switched on (below). When on, every input and all text is masked.
@@ -25,7 +25,7 @@ The shop can send anonymous visitor events to PostHog. It is off unless a projec
 | `NEXT_PUBLIC_POSTHOG_HOST`   | Where events go; defaults to `https://eu.i.posthog.com`      |
 | `NEXT_PUBLIC_POSTHOG_REPLAY` | `1` records sessions with all text and inputs masked         |
 
-All three are optional and are read when the app is built. With a key set, the Content-Security-Policy allows the host (and, for the PostHog cloud regions, its assets host) in `connect-src`; without a key the policy is unchanged.
+The PostHog project must have its cookieless server hash mode setting turned on, or events from a cookieless browser are rejected. All three are optional and are read when the app is built. With a key set, the Content-Security-Policy allows the host (and, for the PostHog cloud regions, its assets host) in `connect-src`; without a key the policy is unchanged.
 
 ## Events
 

@@ -74,7 +74,7 @@ describe("analytics", () => {
     expect(key).toBe("phc_test")
     expect(options).toMatchObject({
       api_host: "http://localhost:4010",
-      persistence: "memory",
+      cookieless_mode: "always",
       autocapture: false,
       disable_session_recording: true,
     })
