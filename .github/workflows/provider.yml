@@ -27,7 +27,7 @@ jobs:
       STRIPE_TEST_SECRET_KEY: ${{ secrets.STRIPE_TEST_SECRET_KEY }}
     services:
       postgres:
-        image: postgres:16-alpine
+        image: postgres:16-alpine@sha256:16bc17c64a573ef34162af9298258d1aec548232985b33ed7b1eac33ba35c229
         env:
           POSTGRES_DB: clothing_store_test
           POSTGRES_USER: root
@@ -40,11 +40,11 @@ jobs:
           --health-timeout 5s
           --health-retries 5
       storage:
-        image: floci/floci:2.0.1
+        image: floci/floci:2.0.1@sha256:4e451c39c7bb88e3cd4f87e8fc0c25d5b47695a51185d521e2241fa00486e8eb
         ports:
           - 4566:4566
       mail:
-        image: axllent/mailpit:v1.33.0
+        image: axllent/mailpit:v1.33.0@sha256:9b3a463be15354c0f0eba91697d80e3e0d8a5623ef0e627cacc836bc17fd5231
         ports:
           - 1025:1025
           - 8025:8025
