@@ -1,3 +1,20 @@
+/** Where visitor analytics goes when no host is set (the EU region). */
+export const DEFAULT_POSTHOG_HOST =
+  "https://eu.i.posthog.com"
+
+/** The addresses visitor analytics talks to: its host and, for the cloud regions, its assets host. */
+export function posthogOrigins(
+  host = DEFAULT_POSTHOG_HOST
+) {
+  const origin = new URL(host).origin
+  const cloud = origin.match(
+    /^https:\/\/(us|eu)(\.i\.posthog\.com)$/
+  )
+  return cloud
+    ? [origin, `https://${cloud[1]}-assets${cloud[2]}`]
+    : [origin]
+}
+
 /**
  * The Content-Security-Policy for one response. Scripts run only if they carry
  * this response's nonce (or were added by one that does), so an injected
@@ -10,6 +27,7 @@ export function buildCsp({
   photoOrigin,
   uploadOrigin,
   analytics = false,
+  visitorOrigins = [],
 }: {
   nonce: string
   dev?: boolean
@@ -19,6 +37,8 @@ export function buildCsp({
   uploadOrigin?: string
   /** Whether the Google Analytics addresses are allowed. */
   analytics?: boolean
+  /** The visitor analytics addresses, when it has a key. */
+  visitorOrigins?: string[]
 }) {
   const ga = analytics
     ? [
@@ -50,6 +70,7 @@ export function buildCsp({
       "'self'",
       ...(uploadOrigin ? [uploadOrigin] : []),
       ...ga,
+      ...visitorOrigins,
       ...(dev ? ["ws:", "http://localhost:*"] : []),
     ],
     "form-action": [

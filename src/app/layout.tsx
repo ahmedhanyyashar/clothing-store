@@ -16,6 +16,7 @@ import { assistantEnabled } from "@/features/assistant/model"
 import { CartSession } from "@/features/cart/components/CartSession"
 import { Analytics } from "@/features/consent/components/Analytics"
 import { ConsentBanner } from "@/features/consent/components/ConsentBanner"
+import { Visitors } from "@/features/consent/components/Visitors"
 
 const poppins = Poppins({
   variable: "--font-poppins",
@@ -65,6 +66,7 @@ export default async function RootLayout({
         >
           <NuqsAdapter>
             <CartSession />
+            <Visitors />
             <HydrationMarker />
             <a
               href="#main"

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { buildCsp } from "./csp"
+import { buildCsp, posthogOrigins } from "./csp"
 
 describe("buildCsp", () => {
   it("lets only scripts with this response's nonce run, and forbids framing", () => {
@@ -36,6 +36,23 @@ describe("buildCsp", () => {
       "connect-src 'self' https://bucket.s3.us-east-1.amazonaws.com"
     )
     expect(on).toContain("https://*.google-analytics.com")
+  })
+
+  it("allows the visitor analytics hosts only when given", () => {
+    expect(buildCsp({ nonce: "n" })).not.toContain(
+      "posthog"
+    )
+    expect(
+      buildCsp({
+        nonce: "n",
+        visitorOrigins: posthogOrigins(),
+      })
+    ).toContain(
+      "https://eu.i.posthog.com https://eu-assets.i.posthog.com"
+    )
+    expect(
+      posthogOrigins("http://localhost:4010/x")
+    ).toEqual(["http://localhost:4010"])
   })
 
   it("allows eval only in development", () => {

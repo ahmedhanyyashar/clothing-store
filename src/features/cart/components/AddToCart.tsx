@@ -7,6 +7,7 @@ import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { MAX_QUANTITY } from "@/features/cart/model"
 import { useCartStore } from "@/features/cart/store"
+import { track } from "@/lib/analytics"
 
 type Size = { label: string; stock: number }
 
@@ -41,6 +42,7 @@ export function AddToCart({
     }
     const added = add({ productId, size }, quantity, limit)
     setProblem(undefined)
+    track("cart_item_added", { size, quantity: added })
     const viewCart = {
       label: "View cart",
       onClick: () => router.push("/cart"),

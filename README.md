@@ -101,6 +101,9 @@ The image is built once and the same image runs in production. Only the public v
 | ------------------------------ | -------- | ------ | ------------------------- | --------------------------------------------------------------- |
 | `NEXT_PUBLIC_APP_URL`          | yes      | no     | plain, and build argument | Public URL of the app                                           |
 | `NEXT_PUBLIC_GA_ID`            | no       | no     | build argument            | Google Analytics ID; no analytics code without it               |
+| `NEXT_PUBLIC_POSTHOG_KEY`      | no       | no     | build argument            | PostHog project key; no visitor analytics code without it       |
+| `NEXT_PUBLIC_POSTHOG_HOST`     | no       | no     | build argument            | Where PostHog events go; defaults to the EU region              |
+| `NEXT_PUBLIC_POSTHOG_REPLAY`   | no       | no     | build argument            | `1` records sessions with all text and inputs masked            |
 | `DATABASE_URL`                 | yes      | yes    | secret                    | PostgreSQL connection                                           |
 | `SMTP_URL`                     | yes      | yes    | secret                    | Outgoing email                                                  |
 | `EMAIL_FROM`                   | yes      | no     | plain                     | Sender address                                                  |
