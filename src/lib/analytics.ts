@@ -1,5 +1,9 @@
 import { env } from "@/env"
 
+import {
+  readConsent,
+  subscribeConsent,
+} from "./consent-state"
 import { DEFAULT_POSTHOG_HOST } from "./csp"
 
 /** The funnel, in order. Every name is `object_action`; props hold no personal data. */
@@ -19,6 +23,7 @@ const HOST =
   env.NEXT_PUBLIC_POSTHOG_HOST ?? DEFAULT_POSTHOG_HOST
 
 let client: Client | undefined
+let loaded: Client | undefined
 let starting = false
 let queue: Array<[string, Record<string, unknown>]> = []
 
@@ -27,15 +32,20 @@ export const analyticsEnabled = Boolean(
   env.NEXT_PUBLIC_POSTHOG_KEY
 )
 
-/**
- * Loads PostHog. Call it only once the visitor has allowed analytics. Events
- * sent while it loads are held and sent when it is ready.
- */
-export function startAnalytics() {
+/** Loads PostHog, or resumes it after a withdrawal. Events sent while it loads are held. */
+function start() {
   const key = env.NEXT_PUBLIC_POSTHOG_KEY
   if (!key || starting) return
   starting = true
+  if (loaded) {
+    loaded.opt_in_capturing()
+    client = loaded
+    flush(loaded)
+    return
+  }
   void import("posthog-js").then(({ default: posthog }) => {
+    // withdrawn while it was loading
+    if (!starting) return
     posthog.init(key, {
       api_host: HOST,
       // no cookie and no localStorage: the visitor id is derived on the server
@@ -55,19 +65,36 @@ export function startAnalytics() {
       },
     })
     posthog.register({ product: PRODUCT })
+    loaded = posthog
     client = posthog
-    for (const [name, props] of queue)
-      posthog.capture(name, props)
-    queue = []
+    flush(posthog)
   })
 }
 
+function flush(posthog: Client) {
+  for (const [name, props] of queue)
+    posthog.capture(name, props)
+  queue = []
+}
+
 /** Stops sending and forgets what was held. */
-export function stopAnalytics() {
+function stop() {
   client?.opt_out_capturing()
   client = undefined
   starting = false
   queue = []
+}
+
+/** Follows the visitor's analytics choice: on when granted, off otherwise. */
+function sync() {
+  if (readConsent() === "granted") start()
+  else if (starting || client) stop()
+}
+
+// The wrapper owns the consent state, so no component has to start it.
+if (analyticsEnabled && typeof window !== "undefined") {
+  sync()
+  subscribeConsent(sync)
 }
 
 function send(

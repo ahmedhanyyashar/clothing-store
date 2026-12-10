@@ -7,11 +7,14 @@ import {
   vi,
 } from "vitest"
 
+import { setConsent } from "@/features/consent/consent"
+
 const posthog = vi.hoisted(() => ({
   init: vi.fn(),
   register: vi.fn(),
   capture: vi.fn(),
   opt_out_capturing: vi.fn(),
+  opt_in_capturing: vi.fn(),
 }))
 vi.mock("posthog-js", () => ({ default: posthog }))
 
@@ -20,7 +23,23 @@ const env = vi.hoisted(
 )
 vi.mock("@/env", () => ({ env }))
 
+// each load subscribes to consent; drop the earlier ones so they stay silent
+const listeners: Array<[string, EventListener]> = []
+const add = window.addEventListener.bind(window)
+vi.spyOn(window, "addEventListener").mockImplementation(
+  (
+    type: string,
+    fn: EventListenerOrEventListenerObject,
+    ...rest: unknown[]
+  ) => {
+    listeners.push([type, fn as EventListener])
+    add(type, fn, ...(rest as []))
+  }
+)
+
 async function load() {
+  for (const [type, fn] of listeners.splice(0))
+    window.removeEventListener(type, fn)
   vi.resetModules()
   return import("./analytics")
 }
@@ -30,13 +49,16 @@ const loaded = () =>
 
 beforeEach(() => {
   vi.clearAllMocks()
+  for (const [type, fn] of listeners.splice(0))
+    window.removeEventListener(type, fn)
+  document.cookie = "consent=; Max-Age=0; Path=/"
   for (const key of Object.keys(env)) delete env[key]
 })
 
 describe("analytics", () => {
   it("does nothing without a key", async () => {
     const analytics = await load()
-    analytics.startAnalytics()
+    setConsent("granted")
     analytics.track("checkout_started", { items: 2 })
     await Promise.resolve()
 
@@ -58,7 +80,7 @@ describe("analytics", () => {
     env.NEXT_PUBLIC_POSTHOG_KEY = "phc_test"
     env.NEXT_PUBLIC_POSTHOG_HOST = "http://localhost:4010"
     const analytics = await load()
-    analytics.startAnalytics()
+    setConsent("granted")
     // held while it loads, sent in order once ready
     analytics.track("product_viewed", {
       category: "MEN",
@@ -93,8 +115,8 @@ describe("analytics", () => {
   it("masks everything when replay is on", async () => {
     env.NEXT_PUBLIC_POSTHOG_KEY = "phc_test"
     env.NEXT_PUBLIC_POSTHOG_REPLAY = "1"
-    const analytics = await load()
-    analytics.startAnalytics()
+    await load()
+    setConsent("granted")
     await loaded()
 
     expect(posthog.init.mock.calls[0][1]).toMatchObject({
@@ -104,5 +126,38 @@ describe("analytics", () => {
         maskTextSelector: "*",
       },
     })
+  })
+
+  it("starts from the stored choice, with no component involved", async () => {
+    env.NEXT_PUBLIC_POSTHOG_KEY = "phc_test"
+    document.cookie = "consent=granted; Path=/"
+    await load()
+    await loaded()
+  })
+
+  it("stops on withdrawal and resumes when allowed again", async () => {
+    env.NEXT_PUBLIC_POSTHOG_KEY = "phc_test"
+    const analytics = await load()
+    setConsent("granted")
+    await loaded()
+    analytics.track("checkout_started", { items: 1 })
+
+    setConsent("denied")
+    expect(posthog.opt_out_capturing).toHaveBeenCalledTimes(
+      1
+    )
+    analytics.track("checkout_started", { items: 2 })
+
+    setConsent("granted")
+    expect(posthog.opt_in_capturing).toHaveBeenCalledTimes(
+      1
+    )
+    analytics.track("checkout_started", { items: 3 })
+
+    expect(posthog.init).toHaveBeenCalledTimes(1)
+    expect(posthog.capture.mock.calls).toEqual([
+      ["checkout_started", { items: 1 }],
+      ["checkout_started", { items: 3 }],
+    ])
   })
 })
