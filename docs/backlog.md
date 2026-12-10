@@ -4,7 +4,7 @@ Every open piece of work and every accepted boundary, in one place. Each ticket 
 
 - **Type:** `fix` (behaviour differs from a requirement), `tweak` (works, but breaks a standard), `build` (missing), `verify` (needs proof, may produce more tickets), `remove`.
 - **Priority:** P1 a journey is broken or money or data can be wrong; P2 a standard or must-have requirement is not met; P3 improvement or should-have.
-- **Progress:** 34 of 47 tickets done (struck through).
+- **Progress:** 35 of 47 tickets done (struck through).
 - **Done when** is what a reviewer checks. A ticket also leaves the affected documents correct.
 
 ## P1 Journeys and correctness
@@ -52,7 +52,7 @@ Every open piece of work and every accepted boundary, in one place. Each ticket 
 | ID        | Type   | Serves     | Ticket                                                                                                                                                                                                             | Done when                                                                                                              |
 | --------- | ------ | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
 | ~~T-050~~ | verify | NFR-SEC    | **Done.** The auth code, server actions, migrations, and every place input reaches the database, an email or the provider have had no second review. Map NFR-SEC-01 to 07 and the OWASP ASVS controls to the code. | A written review exists, every finding is a ticket, and each ASVS control is marked met, not applicable or ticketed    |
-| T-051     | build  | NFR-OPS-05 | Supply-chain scanning is dependency updates only.                                                                                                                                                                  | Code scanning and secret scanning run in CI; stale dependency-update branches are closed and major bumps have a policy |
+| ~~T-051~~ | build  | NFR-OPS-05 | **Done.** Supply-chain scanning is dependency updates only.                                                                                                                                                        | Code scanning and secret scanning run in CI; stale dependency-update branches are closed and major bumps have a policy |
 
 ## P2 Provider verification
 
