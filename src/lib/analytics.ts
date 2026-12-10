@@ -51,6 +51,8 @@ function start() {
       // no cookie and no localStorage: the visitor id is derived on the server
       cookieless_mode: "always",
       autocapture: false,
+      // each event goes out when captured: a held batch is lost when the page changes
+      request_batching: false,
       capture_pageview: false,
       capture_pageleave: false,
       disable_surveys: true,

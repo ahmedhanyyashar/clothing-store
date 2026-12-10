@@ -98,6 +98,7 @@ describe("analytics", () => {
       api_host: "http://localhost:4010",
       cookieless_mode: "always",
       autocapture: false,
+      request_batching: false,
       disable_session_recording: true,
     })
     expect(posthog.register).toHaveBeenCalledWith({
