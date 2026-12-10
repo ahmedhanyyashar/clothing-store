@@ -22,6 +22,24 @@ const { getSession } = vi.hoisted(() => ({
 }))
 vi.mock("@/features/auth/session", () => ({ getSession }))
 
+const { providerDown } = vi.hoisted(() => ({
+  providerDown: { value: false },
+}))
+vi.mock("@/features/assistant/model", async (original) => {
+  const actual =
+    await original<
+      typeof import("@/features/assistant/model")
+    >()
+  return {
+    ...actual,
+    getChatModel: () => {
+      if (providerDown.value)
+        throw new Error("provider down")
+      return actual.getChatModel()
+    },
+  }
+})
+
 const ask = (body: unknown, ip = "203.0.113.1") =>
   POST(
     new Request("http://localhost/api/chat", {
@@ -40,6 +58,7 @@ const hello = (text = "Any hoodies?") => ({
 beforeEach(async () => {
   await resetDb()
   getSession.mockResolvedValue(null)
+  providerDown.value = false
 })
 
 describe("POST /api/chat", () => {
@@ -112,6 +131,17 @@ describe("POST /api/chat", () => {
     expect(await response.json()).toEqual({
       error:
         "The assistant is resting for today. Please try again tomorrow.",
+    })
+  })
+
+  it("says the assistant is unavailable when the provider fails", async () => {
+    providerDown.value = true
+
+    const response = await ask({ messages: [hello()] })
+
+    expect(response.status).toBe(503)
+    expect(await response.json()).toEqual({
+      error: "The assistant is not available right now.",
     })
   })
 
