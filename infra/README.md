@@ -162,7 +162,7 @@ The first apply takes about 15 minutes, mostly the database and CloudFront.
 
 ## Trying it without AWS
 
-The whole program can be previewed against Floci, a local AWS emulator, with
+The whole program can be previewed with Floci, a local AWS emulator, with
 no account and no cost. This is how the program was checked before it was ever
 pointed at AWS: it proves the resources and their wiring are valid, not that AWS
 will accept every setting.
