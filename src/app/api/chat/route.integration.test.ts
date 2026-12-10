@@ -96,7 +96,7 @@ describe("POST /api/chat", () => {
     expect(bad.status).toBe(400)
   })
 
-  it("REQ-AST-03: stops everyone for the day once the daily cap is used", async () => {
+  it("stops everyone for the day once the daily cap is used", async () => {
     await prisma.rateLimit.create({
       data: {
         id: "assistant:day",
@@ -115,7 +115,7 @@ describe("POST /api/chat", () => {
     })
   })
 
-  it("REQ-AST-04: limits a visitor by address", async () => {
+  it("limits a visitor by address", async () => {
     for (let i = 0; i < VISITOR_LIMIT; i++) {
       const response = await ask({ messages: [hello()] })
       await response.text()

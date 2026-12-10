@@ -86,7 +86,7 @@ const paid = {
 } as const
 const expired = { status: "expired" } as const
 
-describe("REQ-PAY-09: an order whose events never arrived", () => {
+describe("an order whose events never arrived", () => {
   it("is confirmed when Stripe says the payment page was paid", async () => {
     const { order } = await createCardOrder()
     stripeSays(order, await withSession(order), paid)
@@ -255,7 +255,7 @@ describe("REQ-PAY-09: an order whose events never arrived", () => {
   })
 })
 
-describe("REQ-PAY-06: the scheduled settlement of waiting card orders", () => {
+describe("the scheduled settlement of waiting card orders", () => {
   it("settles an old order with a payment page and leaves a young one", async () => {
     const old = (await createCardOrder()).order
     const young = (await createCardOrder()).order

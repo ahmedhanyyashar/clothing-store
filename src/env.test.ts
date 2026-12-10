@@ -18,7 +18,7 @@ const schema = keysOf(
 const dotenv = (file: string) =>
   keysOf(read(file), /^#?\s*([A-Z][A-Z0-9_]*)=/gm)
 
-describe("NFR-SEC-06: environment files", () => {
+describe("environment files", () => {
   it("reads the schema keys", () => {
     expect(schema.size).toBeGreaterThan(0)
   })

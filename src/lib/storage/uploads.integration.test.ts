@@ -58,7 +58,7 @@ describe("uploading a photo", () => {
     expect(upload.publicUrl).toContain(upload.key)
   })
 
-  it("REQ-APR-06: is refused by S3 when the file is over the size limit", async () => {
+  it("is refused by S3 when the file is over the size limit", async () => {
     const upload = await createUpload("image/png")
     const response = await post(
       upload,
@@ -68,7 +68,7 @@ describe("uploading a photo", () => {
     expect(await exists(upload.key)).toBe(false)
   })
 
-  it("REQ-APR-06: is refused by S3 when it is empty", async () => {
+  it("is refused by S3 when it is empty", async () => {
     const upload = await createUpload("image/png")
     const response = await post(upload, new Uint8Array())
     expect(response.status).toBeGreaterThanOrEqual(400)
@@ -107,7 +107,7 @@ describe("inspectUpload", () => {
     })
   })
 
-  it("REQ-APR-06: catches a file that claims to be a photo and is not", async () => {
+  it("catches a file that claims to be a photo and is not", async () => {
     const upload = await createUpload("image/png")
     const text = new TextEncoder().encode(
       "<script>alert(1)</script>"

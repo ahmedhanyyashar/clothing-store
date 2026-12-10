@@ -43,7 +43,7 @@ async function openDialog() {
 }
 
 describe("DeleteProduct", () => {
-  it("REQ-APR-05: asks first and says what deleting means", async () => {
+  it("asks first and says what deleting means", async () => {
     render(<DeleteProduct id="p1" name="Classic Tee" />)
 
     const { user, dialog } = await openDialog()

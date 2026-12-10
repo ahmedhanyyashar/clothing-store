@@ -49,7 +49,7 @@ beforeEach(() => {
 })
 
 describe("POST /api/uploads/presign", () => {
-  it("REQ-APR-07: is a 404 for visitors and customers", async () => {
+  it("is a 404 for visitors and customers", async () => {
     for (const role of [null, "USER"] as const) {
       asRole(role)
       const response = await post({
@@ -60,7 +60,7 @@ describe("POST /api/uploads/presign", () => {
     expect(createUpload).not.toHaveBeenCalled()
   })
 
-  it("NFR-SEC-07: refuses an admin who asks for too many upload forms", async () => {
+  it("refuses an admin who asks for too many upload forms", async () => {
     asRole("ADMIN")
     vi.mocked(takeRequest).mockResolvedValue(false)
 
@@ -72,7 +72,7 @@ describe("POST /api/uploads/presign", () => {
     expect(createUpload).not.toHaveBeenCalled()
   })
 
-  it("REQ-APR-07: gives an admin one upload per file", async () => {
+  it("gives an admin one upload per file", async () => {
     asRole("ADMIN")
     const response = await post({
       files: [

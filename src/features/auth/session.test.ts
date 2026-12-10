@@ -52,7 +52,7 @@ describe("requireUser", () => {
     })
   })
 
-  it("NFR-SEC-01: sends a signed-out visitor to sign in, remembering where they were going", async () => {
+  it("sends a signed-out visitor to sign in, remembering where they were going", async () => {
     vi.mocked(auth.api.getSession).mockResolvedValue(null)
 
     await expect(
@@ -68,7 +68,7 @@ describe("requireRole", () => {
     vi.mocked(auth.api.getSession).mockReset()
   })
 
-  it("NFR-SEC-01: lets a user with the role through", async () => {
+  it("lets a user with the role through", async () => {
     signedInAs("ADMIN")
 
     await expect(
@@ -78,7 +78,7 @@ describe("requireRole", () => {
     })
   })
 
-  it("REQ-ADM-01: answers 404 to a signed-in user without the role", async () => {
+  it("answers 404 to a signed-in user without the role", async () => {
     signedInAs("USER")
 
     await expect(

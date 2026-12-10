@@ -2,7 +2,7 @@ import { adminCommand } from "./support/admin"
 import { createSignedInUser, open } from "./support/flows"
 import { expect, test } from "./support/test"
 
-test("REQ-ADM-01: the admin area is for admins only", async ({
+test("the admin area is for admins only", async ({
   page,
   account,
 }) => {
@@ -29,7 +29,7 @@ test("REQ-ADM-01: the admin area is for admins only", async ({
   ).toHaveCount(0)
 })
 
-test("REQ-ADM-02: an operator makes someone an admin with a command, and can take it away", async ({
+test("an operator makes someone an admin with a command, and can take it away", async ({
   page,
   account,
 }) => {

@@ -40,7 +40,7 @@ async function other() {
 }
 
 describe("reading orders", () => {
-  it("REQ-ORD-08: lists a user's orders, newest first, and only theirs", async () => {
+  it("lists a user's orders, newest first, and only theirs", async () => {
     const tee = await createProduct()
     const first = await buy(tee.id)
     const second = await buy(tee.id)
@@ -54,7 +54,7 @@ describe("reading orders", () => {
     ])
   })
 
-  it("REQ-ORD-08, NFR-SEC-05: finds an order by its number, but not for someone else", async () => {
+  it("finds an order by its number, but not for someone else", async () => {
     const tee = await createProduct({ name: "Tee" })
     const placed = await buy(tee.id, 2)
     const stranger = await createUser()

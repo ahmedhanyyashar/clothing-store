@@ -44,7 +44,7 @@ describe("ConfirmingPayment", () => {
     expect(refresh).toHaveBeenCalledTimes(15)
   })
 
-  it("REQ-PAY-02: says what to do when the confirmation is still missing, and can be asked again", () => {
+  it("says what to do when the confirmation is still missing, and can be asked again", () => {
     render(<ConfirmingPayment />)
     expect(
       screen.queryByRole("button", { name: "Check again" })

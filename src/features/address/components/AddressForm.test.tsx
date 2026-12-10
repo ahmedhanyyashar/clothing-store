@@ -100,7 +100,7 @@ describe("AddressForm", () => {
     ).not.toBeInTheDocument()
   })
 
-  it("REQ-ADR-04: shows what is wrong and sends nothing", async () => {
+  it("shows what is wrong and sends nothing", async () => {
     const user = userEvent.setup()
     render(<AddressForm />)
 

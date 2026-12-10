@@ -28,7 +28,7 @@ describe("RevenueChart", () => {
     )
   })
 
-  it("REQ-ADM-04: gives a screen reader every value in a table", () => {
+  it("gives a screen reader every value in a table", () => {
     render(<RevenueChart days={days} />)
 
     const table = screen.getByRole("table", {

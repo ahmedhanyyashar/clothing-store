@@ -15,7 +15,7 @@ test.beforeEach(async ({ context, page }) => {
   )
 })
 
-test("REQ-PRV-01: nothing from Google loads until analytics is allowed, and the choice can be changed", async ({
+test("nothing from Google loads until analytics is allowed, and the choice can be changed", async ({
   page,
 }) => {
   await open(page, "/")
@@ -52,7 +52,7 @@ test("REQ-PRV-01: nothing from Google loads until analytics is allowed, and the 
   await expect(page.locator(GA)).toHaveCount(0)
 })
 
-test("REQ-PRV-02, NFR-SEC-03: every page has its own policy, with no violation, and the legal pages are linked", async ({
+test("every page has its own policy, with no violation, and the legal pages are linked", async ({
   context,
   page,
 }) => {
@@ -97,7 +97,7 @@ test("REQ-PRV-02, NFR-SEC-03: every page has its own policy, with no violation, 
   expect(violations).toEqual([])
 })
 
-test("REQ-PRV-03: the footer links to the about and contact pages", async ({
+test("the footer links to the about and contact pages", async ({
   context,
   page,
 }) => {

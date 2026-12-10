@@ -66,7 +66,7 @@ beforeEach(async () => {
 })
 
 describe("defaults", () => {
-  it("REQ-ADR-03: makes the first address the default, whatever was asked", async () => {
+  it("makes the first address the default, whatever was asked", async () => {
     const first = await add("ada", { isDefault: false })
 
     expect(first.isDefault).toBe(true)
@@ -93,7 +93,7 @@ describe("defaults", () => {
     ).toEqual([first.id])
   })
 
-  it("REQ-ADR-03: moves the default on request, and an unchecked box cannot remove it", async () => {
+  it("moves the default on request, and an unchecked box cannot remove it", async () => {
     const first = await add("ada")
     const second = await add("ada")
 
@@ -113,7 +113,7 @@ describe("defaults", () => {
     expect(first.id).not.toBe(second.id)
   })
 
-  it("REQ-ADR-03: promotes the newest address when the default is deleted", async () => {
+  it("promotes the newest address when the default is deleted", async () => {
     const first = await add("ada")
     const second = await add("ada")
     const third = await add("ada")
@@ -126,7 +126,7 @@ describe("defaults", () => {
     expect(second.id).not.toBe(third.id)
   })
 
-  it("REQ-ADR-07: never leaves two defaults, even when requests race", async () => {
+  it("never leaves two defaults, even when requests race", async () => {
     await add("ada")
 
     // more are asked for than fit: the extra ones are refused, and every
@@ -159,7 +159,7 @@ describe("defaults", () => {
 })
 
 describe("limit", () => {
-  it("REQ-ADR-02: refuses an address beyond the limit", async () => {
+  it("refuses an address beyond the limit", async () => {
     for (let i = 0; i < MAX_ADDRESSES; i++) await add("ada")
 
     const result = await createAddress("ada", data())
@@ -167,7 +167,7 @@ describe("limit", () => {
     expect(result).toEqual({ ok: false, reason: "limit" })
   })
 
-  it("REQ-ADR-07: holds when requests race", async () => {
+  it("holds when requests race", async () => {
     await Promise.all(
       Array.from({ length: MAX_ADDRESSES + 5 }, () =>
         createAddress("ada", data())
@@ -190,7 +190,7 @@ describe("ownership", () => {
     expect(await listAddresses("ada")).toHaveLength(1)
   })
 
-  it("REQ-ADR-05, NFR-SEC-05: does not find, change, delete or default someone else's address", async () => {
+  it("does not find, change, delete or default someone else's address", async () => {
     const adas = await add("ada")
 
     expect(await getAddress("bob", adas.id)).toBeNull()

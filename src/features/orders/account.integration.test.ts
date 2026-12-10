@@ -77,7 +77,7 @@ describe("deleting an account", () => {
     expect(await hasActiveOrders(userId)).toBe(false)
   })
 
-  it("REQ-PRV-04: replaces the personal details on a deleted user's orders and nothing else", async () => {
+  it("replaces the personal details on a deleted user's orders and nothing else", async () => {
     const tee = await createProduct({ name: "Tee" })
     await buy(tee.id)
     const strangers = await other()

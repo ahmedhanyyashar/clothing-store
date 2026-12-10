@@ -79,7 +79,7 @@ describe("addressSchema", () => {
   })
 })
 
-describe("REQ-ADR-04: postal codes follow the country", () => {
+describe("postal codes follow the country", () => {
   it.each([
     ["US", "90210", true],
     ["US", "90210-1234", true],
@@ -147,7 +147,7 @@ describe("REQ-ADR-04: postal codes follow the country", () => {
   })
 })
 
-describe("REQ-ADR-04: regions follow the country", () => {
+describe("regions follow the country", () => {
   it("requires one where the country needs it, and only from its list", () => {
     expect(problems({ region: "" }).region).toBe(
       "Choose a state"
@@ -179,7 +179,7 @@ describe("REQ-ADR-04: regions follow the country", () => {
   })
 })
 
-describe("REQ-ADR-04: phone numbers follow the country", () => {
+describe("phone numbers follow the country", () => {
   it("accepts a local number for the chosen country and an international one", () => {
     expect(problems({ phone: "202-555-0123" })).toEqual({})
     expect(problems({ phone: "+44 20 7946 0958" })).toEqual(

@@ -106,7 +106,7 @@ const audit = (action?: string) =>
   })
 
 describe("moving an order forward", () => {
-  it("REQ-AOR-07: confirms a pending cash order and records who did it", async () => {
+  it("confirms a pending cash order and records who did it", async () => {
     const { order } = await orderIn()
 
     expect(
@@ -130,7 +130,7 @@ describe("moving an order forward", () => {
     expect(sendEmail).not.toHaveBeenCalled()
   })
 
-  it("REQ-AOR-04: ships a confirmed order and emails the customer", async () => {
+  it("ships a confirmed order and emails the customer", async () => {
     const { order } = await orderIn({ status: "CONFIRMED" })
 
     await advanceOrder(admin, order.number, "ship")
@@ -144,7 +144,7 @@ describe("moving an order forward", () => {
     ).toContain("has shipped")
   })
 
-  it("REQ-ORD-11: keeps the change when the email cannot be sent", async () => {
+  it("keeps the change when the email cannot be sent", async () => {
     const { order } = await orderIn({ status: "CONFIRMED" })
     vi.mocked(sendEmail).mockRejectedValueOnce(
       new Error("mail server down")
@@ -160,7 +160,7 @@ describe("moving an order forward", () => {
     )
   })
 
-  it("REQ-AOR-06: records the cash as paid when a cash order is delivered", async () => {
+  it("records the cash as paid when a cash order is delivered", async () => {
     const { order } = await orderIn({ status: "SHIPPED" })
 
     await advanceOrder(admin, order.number, "deliver")
@@ -239,7 +239,7 @@ describe("moving an order forward", () => {
     })
   })
 
-  it("REQ-AOR-03: ships once when two admins press the button together", async () => {
+  it("ships once when two admins press the button together", async () => {
     const { order } = await orderIn({ status: "CONFIRMED" })
 
     const results = await Promise.all([
@@ -317,7 +317,7 @@ describe("cancelling", () => {
     )
   })
 
-  it("REQ-AOR-05, REQ-AOR-07: cancels a paid card order, gives the money back, and records both steps", async () => {
+  it("cancels a paid card order, gives the money back, and records both steps", async () => {
     const refund = vi.spyOn(stripe.refunds, "create")
     const { order, product } = await paidCard({
       quantity: 3,
@@ -353,7 +353,7 @@ describe("cancelling", () => {
     ).toContain("is being refunded")
   })
 
-  it("REQ-AOR-05: leaves a refund that failed as owed, and a retry settles it once", async () => {
+  it("leaves a refund that failed as owed, and a retry settles it once", async () => {
     vi.spyOn(logger, "error").mockImplementation(() => {})
     const create = vi.spyOn(stripe.refunds, "create")
     create.mockRejectedValueOnce(
@@ -407,7 +407,7 @@ describe("cancelling", () => {
     )
   })
 
-  it("REQ-AOR-03: cannot cancel an order that has shipped, or one already cancelled", async () => {
+  it("cannot cancel an order that has shipped, or one already cancelled", async () => {
     const shipped = await orderIn({
       status: "SHIPPED",
       quantity: 2,

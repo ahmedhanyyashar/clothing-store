@@ -97,7 +97,7 @@ describe("CheckoutView", () => {
     ).toBeInTheDocument()
   })
 
-  it("REQ-PRV-02: links to the terms and the privacy policy", async () => {
+  it("links to the terms and the privacy policy", async () => {
     lookup.mockResolvedValue([tee])
     fill({ size: "M", quantity: 1 })
 
@@ -111,7 +111,7 @@ describe("CheckoutView", () => {
     ).toHaveAttribute("href", "/privacy")
   })
 
-  it("REQ-ORD-02, REQ-ORD-03: shows the items, the default address and the totals with shipping", async () => {
+  it("shows the items, the default address and the totals with shipping", async () => {
     lookup.mockResolvedValue([tee])
     fill({ size: "M", quantity: 2 })
 
@@ -138,7 +138,7 @@ describe("CheckoutView", () => {
     ).toHaveTextContent("$45.00")
   })
 
-  it("REQ-ORD-03: does not charge shipping once the order is large enough", async () => {
+  it("does not charge shipping once the order is large enough", async () => {
     lookup.mockResolvedValue([{ ...tee, priceCents: 4000 }])
     fill({ size: "M", quantity: 2 })
 
@@ -291,7 +291,7 @@ describe("CheckoutView", () => {
     )
   })
 
-  it("REQ-ORD-06: sends a double click once", async () => {
+  it("sends a double click once", async () => {
     lookup.mockResolvedValue([tee])
     place.mockReturnValue(new Promise(() => {}))
     fill({ size: "M", quantity: 1 })
@@ -386,7 +386,7 @@ describe("CheckoutView", () => {
     expect(placeButton()).toBeDisabled()
   })
 
-  it("REQ-ORD-02: asks for an address first, and links to adding one that brings the shopper back", async () => {
+  it("asks for an address first, and links to adding one that brings the shopper back", async () => {
     lookup.mockResolvedValue([tee])
     fill({ size: "M", quantity: 1 })
 

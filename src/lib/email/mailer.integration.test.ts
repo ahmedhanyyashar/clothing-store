@@ -35,14 +35,14 @@ beforeEach(async () => {
 })
 
 describe("sendEmail", () => {
-  it("NFR-REL-03: sends a message and keeps nothing", async () => {
+  it("sends a message and keeps nothing", async () => {
     await sendEmail(message)
 
     expect(sendMail).toHaveBeenCalledOnce()
     expect(await prisma.emailOutbox.count()).toBe(0)
   })
 
-  it("NFR-REL-03: keeps a message the mail server refused, without throwing", async () => {
+  it("keeps a message the mail server refused, without throwing", async () => {
     sendMail.mockRejectedValue(new Error("smtp down"))
 
     await expect(
@@ -77,7 +77,7 @@ describe("retryFailedEmails", () => {
     sendMail.mockClear()
   }
 
-  it("NFR-REL-03: delivers a kept message once the mail server is back, and removes it", async () => {
+  it("delivers a kept message once the mail server is back, and removes it", async () => {
     await keepOne()
 
     expect(await retryFailedEmails()).toEqual({
