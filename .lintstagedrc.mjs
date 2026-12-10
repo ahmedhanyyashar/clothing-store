@@ -14,7 +14,10 @@ function chunk(files) {
   let length = 0
   for (const file of files) {
     const quoted = `"${file}"`
-    if (current.length > 0 && length + quoted.length + 1 > MAX_LENGTH) {
+    if (
+      current.length > 0 &&
+      length + quoted.length + 1 > MAX_LENGTH
+    ) {
       groups.push(current)
       current = []
       length = 0
@@ -33,7 +36,10 @@ function each(command, files) {
 const config = {
   "*.{js,jsx,ts,tsx,json,md,yml,yaml}": (files) => {
     const code = files.filter((file) => CODE.test(file))
-    return [...each("eslint --fix", code), ...each("prettier --write", files)]
+    return [
+      ...each("eslint --fix", code),
+      ...each("prettier --write", files),
+    ]
   },
 }
 
