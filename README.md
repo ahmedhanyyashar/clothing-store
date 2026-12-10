@@ -11,7 +11,7 @@ An online clothing store built end to end with Next.js and TypeScript: a shop, a
   <img src="docs/screenshots/admin-orders.png" alt="The admin order list, sorted by total" width="49%">
 </p>
 
-**Demo:** not hosted right now (the AWS stack is applied only when needed). See the [screenshots](docs/screenshots), or run it locally: `pnpm db:seed` loads the demo data, then use "Use the demo shopper" or "Use the demo admin" on the sign-in page.
+**Demo:** not hosted right now (the AWS stack is applied only when needed). Watch the [70-second demo](docs/demo/demo.mp4) (a shopper buys a tee, an admin confirms the order), see the [screenshots](docs/screenshots), or run it locally: `pnpm db:seed` loads the demo data, then use "Use the demo shopper" or "Use the demo admin" on the sign-in page.
 
 ## What it demonstrates
 
@@ -125,7 +125,7 @@ The image is built once and the same image runs in production. Only the public v
 Only a few places read `process.env` directly, each for a reason:
 
 - `next.config.ts` and `prisma.config.ts` run before or outside the app.
-- `playwright.config.ts`, `e2e/support` and `scripts/screenshots.ts` read test tooling settings: `CI`, `MAILPIT_URL`, `BASE_URL` and `NEXT_DIST_DIR`.
+- `playwright.config.ts`, `e2e/support` and `scripts/screenshots.ts` read test tooling settings: `CI`, `MAILPIT_URL`, `BASE_URL` and `NEXT_DIST_DIR`; `scripts/demo-video.ts` also reads `OUT_DIR`.
 - `NODE_ENV` is set by Node and Next.
 
 ## What the shop does
@@ -144,7 +144,12 @@ A short list; [docs/features.md](docs/features.md) has the detail of each.
 - **`Dockerfile`** builds two images from one commit: the app (a Next.js standalone server) and a one-off migration job (`--target migrate`).
 - **`infra/`** is the AWS setup as a Pulumi program: a VPC with public, app and data tiers over two zones, ECS Fargate behind a load balancer and CloudFront, RDS Postgres in the data tier, a private S3 bucket for photos served through its own CloudFront address, Secrets Manager, and a monthly budget alert. [infra/README.md](infra/README.md) shows the topology, the cost, and how to apply and remove it.
 - **Deploy** is continuous delivery to production (`.github/workflows/deploy.yml`): when CI passes on `main`, the commit that passed is built, its migration runs first (and stops everything if it fails), the service rolls onto the new image, and the workflow checks the rollout really completed and the site answers. There are two environments, local and production. A repository variable, `DEPLOY_ENABLED`, switches it on and off so merges do not deploy to a stack that is not running. GitHub signs in to AWS either with a short-lived token for this repository and environment, or (where an organisation forbids that, as for this account) with the key of a deploy-only user kept as a secret.
+- **Images and scans:** CI builds both images and scans them with Trivy, failing on a fixable high or critical advisory; the deploy attaches a CycloneDX list of each image's contents to its run; `.github/workflows/security.yml` runs CodeQL, a production dependency audit and a secret scan on pushes and weekly; every image reference carries a digest (`pnpm check:images`).
 - **The demo data** reaches the production database, which can only be reached from inside the network, through a second manual workflow (`.github/workflows/seed.yml`): it runs the app's own task once with the seed, which the image carries as a single bundled file.
+
+## Limits
+
+The shop is version 1 of a brief, and some limits are deliberate: one currency (USD) and one language, no tax, invoices or returns, a cart per browser, no second factor for admins, no preview deployments, one small AWS environment served on its CloudFront address, and the email of an account cannot change. [docs/backlog.md](docs/backlog.md) lists each with its reason, and the open work.
 
 ## Quality
 
@@ -191,6 +196,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the workflow, and [docs/decisions.md]
 | `pnpm test:provider`                        | Run the payment tests against Stripe test mode (needs the Stripe CLI and `STRIPE_TEST_SECRET_KEY`) |
 | `pnpm db:seed`                              | Seed the database                                                                                  |
 | `pnpm screenshots`                          | Take the pictures in `docs/screenshots` from a running, seeded copy                                |
+| `pnpm demo:video`                           | Record the shopper and admin journey to `docs/demo/demo.webm` from a running, seeded copy          |
 | `pnpm db:studio`                            | Browse the database                                                                                |
 
 ## Project structure
@@ -209,7 +215,7 @@ src/test/         test helpers and global setup
 prisma/           schema and migrations
 docker/           local PostgreSQL (development and test databases) the mail catcher and a stand-in for the Stripe API
 e2e/              end-to-end tests (Playwright)
-docs/             requirements, decisions, features, backlog, runbooks, security review, screenshots
+docs/             requirements, decisions, features, backlog, runbooks, security review, screenshots, demo video
 infra/            the AWS infrastructure (Pulumi), by tier
 Dockerfile        the app image and the migration image
 public/products/  sample product photos, with their credits
