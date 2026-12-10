@@ -25,7 +25,7 @@ The shop can send anonymous visitor events to PostHog. It is off unless a projec
 | `NEXT_PUBLIC_POSTHOG_HOST`   | Where events go; defaults to `https://eu.i.posthog.com`      |
 | `NEXT_PUBLIC_POSTHOG_REPLAY` | `1` records sessions with all text and inputs masked         |
 
-The PostHog project must have its cookieless server hash mode setting turned on, or events from a cookieless browser are rejected. All three are optional and are read when the app is built. With a key set, the Content-Security-Policy allows the host (and, for the PostHog cloud regions, its assets host) in `connect-src`; without a key the policy is unchanged.
+The PostHog project must have its cookieless server hash mode setting set to Stateless (project settings, Web analytics), or events from a cookieless browser are rejected. All three are optional and are read when the app is built. With a key set, the Content-Security-Policy allows the host (and, for the PostHog cloud regions, its assets host) in `connect-src`; without a key the policy is unchanged.
 
 ## Events
 
