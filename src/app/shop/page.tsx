@@ -4,6 +4,7 @@ import { notFound } from "next/navigation"
 import type { SearchParams } from "nuqs/server"
 import { Suspense } from "react"
 
+import { TrackView } from "@/components/analytics/TrackView"
 import { Container } from "@/components/layout/Container"
 import { EmptyState } from "@/features/catalog/components/EmptyState"
 import { Pagination } from "@/features/catalog/components/Pagination"
@@ -105,6 +106,10 @@ async function Results({
         Showing {first}–{last} of {total}{" "}
         {total === 1 ? "product" : "products"}
       </p>
+      <TrackView
+        name="product_list_viewed"
+        props={{ results: total }}
+      />
       <ProductGrid products={items} />
       <Pagination
         page={page}

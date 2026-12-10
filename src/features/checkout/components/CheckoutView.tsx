@@ -4,6 +4,7 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useState } from "react"
 
+import { TrackView } from "@/components/analytics/TrackView"
 import { Button } from "@/components/ui/button"
 import type { SavedAddress } from "@/features/address/queries"
 import { computeTotals } from "@/features/cart/pricing"
@@ -13,6 +14,7 @@ import { EmptyState } from "@/features/catalog/components/EmptyState"
 import { placeOrderAction } from "@/features/checkout/actions"
 import type { LineProblem } from "@/features/orders/place"
 import type { PaymentMethod } from "@/generated/prisma/client"
+import { track } from "@/lib/analytics"
 import { route } from "@/lib/route"
 
 import { AddressChoice } from "./AddressChoice"
@@ -111,6 +113,10 @@ export function CheckoutView({
     })
 
     if (result.ok) {
+      track("order_placed", {
+        payment_method: method,
+        items: buying.length,
+      })
       setPlaced(result.number)
       // the cart is emptied only once the order exists
       useCartStore.getState().clear()
@@ -148,6 +154,10 @@ export function CheckoutView({
 
   return (
     <div className="mt-8 grid gap-8 lg:grid-cols-3">
+      <TrackView
+        name="checkout_started"
+        props={{ items: buying.length }}
+      />
       <div className="space-y-8 lg:col-span-2">
         <AddressChoice
           addresses={addresses}

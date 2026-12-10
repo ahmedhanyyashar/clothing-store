@@ -3,7 +3,7 @@ import { NextResponse } from "next/server"
 import type { NextRequest } from "next/server"
 
 import { env } from "@/env"
-import { buildCsp } from "@/lib/csp"
+import { buildCsp, posthogOrigins } from "@/lib/csp"
 import { publicBase } from "@/lib/storage/public-base"
 
 const protectedRoutes = ["/account", "/checkout", "/admin"]
@@ -51,6 +51,9 @@ export function proxy(request: NextRequest) {
     photoOrigin,
     uploadOrigin,
     analytics: Boolean(env.NEXT_PUBLIC_GA_ID),
+    visitorOrigins: env.NEXT_PUBLIC_POSTHOG_KEY
+      ? posthogOrigins(env.NEXT_PUBLIC_POSTHOG_HOST)
+      : [],
   })
   const headers = new Headers(request.headers)
   headers.set("x-nonce", nonce)

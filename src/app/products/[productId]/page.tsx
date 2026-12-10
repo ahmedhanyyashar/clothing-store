@@ -3,6 +3,7 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { cache } from "react"
 
+import { TrackView } from "@/components/analytics/TrackView"
 import { Container } from "@/components/layout/Container"
 import { AddToCart } from "@/features/cart/components/AddToCart"
 import { ProductGallery } from "@/features/catalog/components/ProductGallery"
@@ -46,6 +47,13 @@ export default async function ProductPage({
 
   return (
     <Container className="py-12">
+      <TrackView
+        name="product_viewed"
+        props={{
+          category: String(product.category),
+          type: String(product.type),
+        }}
+      />
       <nav aria-label="Breadcrumb">
         <ol className="flex items-center gap-2 text-sm text-muted-foreground">
           <li>

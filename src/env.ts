@@ -51,6 +51,12 @@ export const env = createEnv({
       .string()
       .regex(/^G-[A-Z0-9]+$/)
       .optional(),
+    // Visitor analytics (PostHog). Without the key, no analytics code exists.
+    NEXT_PUBLIC_POSTHOG_KEY: z.string().min(1).optional(),
+    // Where events are sent. Defaults to the EU cloud region.
+    NEXT_PUBLIC_POSTHOG_HOST: z.url().optional(),
+    // Set to 1 to record sessions, with all text and inputs masked.
+    NEXT_PUBLIC_POSTHOG_REPLAY: z.enum(["1"]).optional(),
   },
   runtimeEnv: {
     DATABASE_URL: process.env.DATABASE_URL,
@@ -75,6 +81,12 @@ export const env = createEnv({
       process.env.GOOGLE_GENERATIVE_AI_API_KEY,
     NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
     NEXT_PUBLIC_GA_ID: process.env.NEXT_PUBLIC_GA_ID,
+    NEXT_PUBLIC_POSTHOG_KEY:
+      process.env.NEXT_PUBLIC_POSTHOG_KEY,
+    NEXT_PUBLIC_POSTHOG_HOST:
+      process.env.NEXT_PUBLIC_POSTHOG_HOST,
+    NEXT_PUBLIC_POSTHOG_REPLAY:
+      process.env.NEXT_PUBLIC_POSTHOG_REPLAY,
   },
   emptyStringAsUndefined: true,
 })

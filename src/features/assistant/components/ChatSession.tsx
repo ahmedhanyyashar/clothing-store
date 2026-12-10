@@ -12,6 +12,7 @@ import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { track } from "@/lib/analytics"
 
 import {
   CART_TOOLS,
@@ -133,6 +134,7 @@ export function ChatSession({
         onSubmit={(event) => {
           event.preventDefault()
           if (!text.trim() || busy) return
+          track("assistant_message_sent", {})
           void sendMessage({ text })
           setText("")
         }}
