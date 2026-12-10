@@ -12,7 +12,7 @@ function lastLine(stream: "stdout" | "stderr") {
     JSON.parse(String(write.mock.calls.at(-1)?.[0]))
 }
 
-describe("NFR-OPS-01: logger", () => {
+describe("logger", () => {
   it("writes one JSON line, with an error's name, message and stack", () => {
     const read = lastLine("stderr")
 
@@ -33,7 +33,7 @@ describe("NFR-OPS-01: logger", () => {
     expect(line.details[0].stack).toContain("card declined")
   })
 
-  it("NFR-SEC-06: keeps an email address out of the line", () => {
+  it("keeps an email address out of the line", () => {
     const read = lastLine("stderr")
 
     logger.error(

@@ -31,7 +31,7 @@ async function buyer() {
 }
 
 describe("exportAccountData", () => {
-  it("REQ-PRV-05: gives the user's profile, addresses and orders", async () => {
+  it("gives the user's profile, addresses and orders", async () => {
     const { user, result } = await buyer()
 
     const data = await exportAccountData(user)
@@ -51,7 +51,7 @@ describe("exportAccountData", () => {
     })
   })
 
-  it("NFR-SEC-05: contains nothing that belongs to someone else", async () => {
+  it("contains nothing that belongs to someone else", async () => {
     const mine = await buyer()
     const theirs = await buyer()
 

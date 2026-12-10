@@ -84,7 +84,7 @@ async function payAtStripe(number: string) {
 const stateOf = async (id: string) =>
   prisma.order.findUniqueOrThrow({ where: { id } })
 
-test("REQ-PAY-01: Stripe accepts the payment page the shop asks for", async ({
+test("Stripe accepts the payment page the shop asks for", async ({
   page,
   account,
 }) => {
@@ -110,7 +110,7 @@ test("REQ-PAY-01: Stripe accepts the payment page the shop asks for", async ({
   expect(minutes).toBeLessThanOrEqual(31)
 })
 
-test("REQ-PAY-02, REQ-PAY-03: a real payment event from Stripe confirms the order", async ({
+test("a real payment event from Stripe confirms the order", async ({
   page,
   account,
 }) => {
@@ -149,7 +149,7 @@ test("REQ-PAY-02, REQ-PAY-03: a real payment event from Stripe confirms the orde
   )
 })
 
-test("REQ-PAY-11: cancelling a paid order refunds the real payment", async ({
+test("cancelling a paid order refunds the real payment", async ({
   page,
   account,
 }) => {
@@ -200,7 +200,7 @@ test("REQ-PAY-11: cancelling a paid order refunds the real payment", async ({
   })
 })
 
-test("REQ-PAY-09: an order whose event was lost is settled by asking Stripe", async ({
+test("an order whose event was lost is settled by asking Stripe", async ({
   page,
   account,
 }) => {
@@ -249,7 +249,7 @@ test("REQ-PAY-09: an order whose event was lost is settled by asking Stripe", as
   })
 })
 
-test("REQ-PAY-06: cancelling an unpaid order closes its payment page at Stripe", async ({
+test("cancelling an unpaid order closes its payment page at Stripe", async ({
   page,
   account,
 }) => {

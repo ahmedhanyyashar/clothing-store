@@ -7,7 +7,7 @@ import {
 } from "./pricing"
 
 describe("computeTotals", () => {
-  it("REQ-ORD-03: adds the flat fee below the free-shipping threshold", () => {
+  it("adds the flat fee below the free-shipping threshold", () => {
     expect(computeTotals(2000)).toEqual({
       subtotalCents: 2000,
       shippingCents: SHIPPING_FLAT_CENTS,
@@ -15,7 +15,7 @@ describe("computeTotals", () => {
     })
   })
 
-  it("REQ-ORD-03: is free at the threshold and above it, and not one cent before", () => {
+  it("is free at the threshold and above it, and not one cent before", () => {
     expect(
       computeTotals(FREE_SHIPPING_FROM_CENTS).shippingCents
     ).toBe(0)
@@ -37,7 +37,7 @@ describe("computeTotals", () => {
     })
   })
 
-  it("NFR-REL-01: only ever returns whole cents", () => {
+  it("only ever returns whole cents", () => {
     for (const subtotal of [
       1, 99, 1999, 7499, 7500, 123456,
     ]) {

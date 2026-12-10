@@ -7,7 +7,7 @@ import { clientAddress, takeRequest } from "./rate-limit"
 beforeEach(resetDb)
 
 describe("takeRequest", () => {
-  it("NFR-SEC-07: allows up to the limit and refuses the next request", async () => {
+  it("allows up to the limit and refuses the next request", async () => {
     const results = []
     for (let i = 0; i < 4; i += 1)
       results.push(

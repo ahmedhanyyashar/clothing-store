@@ -12,7 +12,7 @@ import {
 } from "./support/shop"
 import { expect, test } from "./support/test"
 
-test("REQ-ORD-11: a placed order is emailed and listed in the history", async ({
+test("a placed order is emailed and listed in the history", async ({
   page,
   account,
 }) => {
@@ -31,7 +31,7 @@ test("REQ-ORD-11: a placed order is emailed and listed in the history", async ({
   ).toContainText("Pending")
 })
 
-test("REQ-ORD-10: a shopper cancels a pending order", async ({
+test("a shopper cancels a pending order", async ({
   page,
   account,
 }) => {
@@ -59,7 +59,7 @@ test("REQ-ORD-10: a shopper cancels a pending order", async ({
   ).toContainText("Cancelled")
 })
 
-test("REQ-ORD-08: one user cannot open another user's order", async ({
+test("one user cannot open another user's order", async ({
   page,
   account,
 }) => {

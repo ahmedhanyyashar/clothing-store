@@ -91,7 +91,7 @@ test("an admin adds a product and shoppers can find and open it", async ({
   ).toBeVisible()
 })
 
-test("REQ-CAT-08, REQ-APR-02: an admin edits a product, the changes are in the shop and the log, and then deletes it", async ({
+test("an admin edits a product, the changes are in the shop and the log, and then deletes it", async ({
   page,
   account,
 }) => {
@@ -222,7 +222,7 @@ test("an admin adds a photo, shoppers see it, and deleting the product deletes t
   expect((await page.goto(productUrl))?.status()).toBe(404)
 })
 
-test("REQ-APR-02: the form says what is wrong and saves nothing", async ({
+test("the form says what is wrong and saves nothing", async ({
   page,
   account,
 }) => {
@@ -243,7 +243,7 @@ test("REQ-APR-02: the form says what is wrong and saves nothing", async ({
   await expect(page).toHaveURL("/admin/products/new")
 })
 
-test("REQ-ADM-01: the product pages are for admins only", async ({
+test("the product pages are for admins only", async ({
   page,
   account,
 }) => {
@@ -258,7 +258,7 @@ test("REQ-ADM-01: the product pages are for admins only", async ({
   }
 })
 
-test("REQ-APR-06: a photo's location data does not reach the stored file", async ({
+test("a photo's location data does not reach the stored file", async ({
   page,
   account,
 }) => {

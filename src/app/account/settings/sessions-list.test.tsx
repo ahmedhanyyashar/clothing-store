@@ -39,7 +39,7 @@ const sessions = [
 ]
 
 describe("SessionsList", () => {
-  it("REQ-ACC-12: marks this device and offers sign out only for the others", () => {
+  it("marks this device and offers sign out only for the others", () => {
     render(<SessionsList sessions={sessions} />)
 
     expect(
@@ -50,7 +50,7 @@ describe("SessionsList", () => {
     ).toHaveLength(1)
   })
 
-  it("REQ-ACC-12: signs a device out and shows the list again", async () => {
+  it("signs a device out and shows the list again", async () => {
     revokeSessionAction.mockResolvedValue({ ok: true })
     render(<SessionsList sessions={sessions} />)
 

@@ -36,7 +36,7 @@ async function bulkOrders(count: number) {
 }
 
 describe("listAdminOrders", () => {
-  it("REQ-AOR-01: lists the newest first and pages without losing or repeating an order", async () => {
+  it("lists the newest first and pages without losing or repeating an order", async () => {
     const total = ADMIN_ORDERS_PAGE_SIZE + 7
     await bulkOrders(total)
 
@@ -58,7 +58,7 @@ describe("listAdminOrders", () => {
     expect(times).toEqual([...times].sort((a, b) => b - a))
   })
 
-  it("REQ-AOR-01: filters by status", async () => {
+  it("filters by status", async () => {
     await bulkOrders(5)
     await prisma.order.updateMany({
       where: {
@@ -83,7 +83,7 @@ describe("listAdminOrders", () => {
     ).toBe(true)
   })
 
-  it("REQ-AOR-01: finds an order by part of its number, the recipient's name or the customer's email", async () => {
+  it("finds an order by part of its number, the recipient's name or the customer's email", async () => {
     const { order, user } = await createCardOrder()
     await bulkOrders(4)
     await prisma.order.update({
@@ -163,7 +163,7 @@ describe("listAdminOrders", () => {
 })
 
 describe("getAdminOrder", () => {
-  it("REQ-AOR-02: returns the order with its customer, items and the history of changes to it", async () => {
+  it("returns the order with its customer, items and the history of changes to it", async () => {
     const { order, user } = await createCardOrder(2)
     await prisma.$transaction(async (tx) => {
       await recordAudit(tx, {
@@ -237,7 +237,7 @@ describe("listAdminOrders sorting", () => {
       })
   }
 
-  it("REQ-AOR-01: sorts by total in either direction", async () => {
+  it("sorts by total in either direction", async () => {
     await ordersWithTotals()
 
     const asc = await listAdminOrders({

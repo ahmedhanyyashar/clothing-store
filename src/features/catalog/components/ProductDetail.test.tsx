@@ -161,7 +161,7 @@ describe("ProductGallery", () => {
     ).not.toBeInTheDocument()
   })
 
-  it("REQ-CAT-06: renders a labelled placeholder when there are no images", () => {
+  it("renders a labelled placeholder when there are no images", () => {
     render(<ProductGallery images={[]} name="Tee" />)
 
     expect(

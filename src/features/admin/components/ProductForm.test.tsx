@@ -93,7 +93,7 @@ describe("ProductForm for a new product", () => {
     ).not.toBeInTheDocument()
   })
 
-  it("REQ-APR-02: says what is missing and sends nothing", async () => {
+  it("says what is missing and sends nothing", async () => {
     const user = userEvent.setup()
     render(<ProductForm />)
 
@@ -190,7 +190,7 @@ describe("ProductForm for a new product", () => {
 })
 
 describe("ProductForm for an existing product", () => {
-  it("REQ-APR-04: shows what is saved, and does not let a size be renamed", () => {
+  it("shows what is saved, and does not let a size be renamed", () => {
     render(<ProductForm id="p1" product={existing} />)
 
     expect(screen.getByLabelText("Name")).toHaveValue(

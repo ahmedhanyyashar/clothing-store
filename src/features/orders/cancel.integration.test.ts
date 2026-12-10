@@ -42,7 +42,7 @@ const stockOf = async (productId: string) =>
   ).stock
 
 describe("cancelling", () => {
-  it("REQ-ORD-10: cancels a pending order and puts the stock back", async () => {
+  it("cancels a pending order and puts the stock back", async () => {
     const tee = await createProduct({
       sizes: [{ label: "M", stock: 5 }],
     })
@@ -59,7 +59,7 @@ describe("cancelling", () => {
     expect(order.cancelledAt).not.toBeNull()
   })
 
-  it("REQ-ORD-10: restores the stock once, however often or fast it is asked", async () => {
+  it("restores the stock once, however often or fast it is asked", async () => {
     const tee = await createProduct({
       sizes: [{ label: "M", stock: 5 }],
     })
@@ -95,7 +95,7 @@ describe("cancelling", () => {
     expect(await stockOf(tee.id)).toBe(3)
   })
 
-  it("NFR-SEC-05: cannot cancel someone else's order", async () => {
+  it("cannot cancel someone else's order", async () => {
     const tee = await createProduct({
       sizes: [{ label: "M", stock: 5 }],
     })

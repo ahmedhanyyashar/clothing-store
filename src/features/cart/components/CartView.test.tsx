@@ -55,7 +55,7 @@ describe("CartView", () => {
     expect(lookup).not.toHaveBeenCalled()
   })
 
-  it("REQ-CART-02, REQ-CART-03: prices every line from the server's details", async () => {
+  it("prices every line from the server's details", async () => {
     lookup.mockResolvedValue([tee])
     fill({ size: "M", quantity: 2 })
 
@@ -77,7 +77,7 @@ describe("CartView", () => {
     ).toHaveTextContent("$49.98")
   })
 
-  it("REQ-CART-02: updates the total when the quantity changes, without asking again", async () => {
+  it("updates the total when the quantity changes, without asking again", async () => {
     lookup.mockResolvedValue([tee])
     fill({ size: "M", quantity: 1 })
     render(<CartView />)
@@ -96,7 +96,7 @@ describe("CartView", () => {
     expect(lookup).toHaveBeenCalledTimes(1)
   })
 
-  it("REQ-CART-02: removes a line", async () => {
+  it("removes a line", async () => {
     lookup.mockResolvedValue([tee])
     fill({ size: "M", quantity: 1 })
     render(<CartView />)
@@ -112,7 +112,7 @@ describe("CartView", () => {
     ).toBeInTheDocument()
   })
 
-  it("REQ-CART-03: keeps a sold-out line and a vanished one out of the total", async () => {
+  it("keeps a sold-out line and a vanished one out of the total", async () => {
     lookup.mockResolvedValue([
       tee,
       { ...tee, size: "L", stock: 0 },

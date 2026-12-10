@@ -20,7 +20,7 @@ describe("signUpSchema", () => {
     expect(signUpSchema.safeParse(valid).success).toBe(true)
   })
 
-  it("NFR-SEC-02: requires a password of at least 12 characters", () => {
+  it("requires a password of at least 12 characters", () => {
     const result = signUpSchema.safeParse({
       ...valid,
       password: "elevenchars",

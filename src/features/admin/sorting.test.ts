@@ -31,7 +31,7 @@ describe("parseSort", () => {
     ).toEqual({ key: "created", dir: "desc" })
   })
 
-  it("REQ-ADM-05: ignores a column that is not on the list, however it is spelled", () => {
+  it("ignores a column that is not on the list, however it is spelled", () => {
     for (const sort of [
       "password",
       "price; drop table product",

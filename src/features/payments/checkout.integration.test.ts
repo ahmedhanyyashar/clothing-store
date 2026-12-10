@@ -47,7 +47,7 @@ async function createdSession(run: () => Promise<unknown>) {
 }
 
 describe("the payment page of a card order", () => {
-  it("REQ-PAY-01, REQ-PAY-10: is a Stripe session built from the order's own copies, and is remembered", async () => {
+  it("is a Stripe session built from the order's own copies, and is remembered", async () => {
     const { order } = await createCardOrder(2)
 
     const params = await createdSession(async () => {
@@ -135,7 +135,7 @@ describe("the payment page of a card order", () => {
     ).toBeUndefined()
   })
 
-  it("REQ-PAY-07: returns the same page when asked again, without making a second session", async () => {
+  it("returns the same page when asked again, without making a second session", async () => {
     const { order } = await createCardOrder()
     const first = await paymentUrlFor(order.id)
     const create = vi.spyOn(
@@ -227,7 +227,7 @@ describe("the payment page of a card order", () => {
 })
 
 describe("giving up on a card order that could not be paid", () => {
-  it("REQ-PAY-01: cancels it and puts the stock back", async () => {
+  it("cancels it and puts the stock back", async () => {
     const { order, product } = await createCardOrder(3)
     expect(await stockOf(product.id)).toBe(7)
 

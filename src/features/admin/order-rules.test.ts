@@ -15,7 +15,7 @@ const order = (
 ) => ({ status, paymentMethod, paymentStatus })
 
 describe("availableActions", () => {
-  it("REQ-AOR-03: lets a cash order go forward one step at a time", () => {
+  it("lets a cash order go forward one step at a time", () => {
     const cash = "CASH_ON_DELIVERY"
     expect(
       availableActions(order("PENDING", cash, "PENDING"))
@@ -31,7 +31,7 @@ describe("availableActions", () => {
     ).toEqual([])
   })
 
-  it("REQ-AOR-03: never confirms a card order that has not been paid", () => {
+  it("never confirms a card order that has not been paid", () => {
     expect(
       availableActions(order("PENDING", "CARD", "PENDING"))
     ).toEqual(["cancel"])
@@ -43,7 +43,7 @@ describe("availableActions", () => {
     ).toEqual(["ship", "cancel"])
   })
 
-  it("REQ-AOR-03: cannot cancel an order once it has shipped", () => {
+  it("cannot cancel an order once it has shipped", () => {
     expect(
       availableActions(order("SHIPPED", "CARD", "PAID"))
     ).not.toContain("cancel")

@@ -62,7 +62,7 @@ describe("placeOrderSchema", () => {
     ).toBe(false)
   })
 
-  it("REQ-ORD-04, NFR-SEC-02: has no field for a price, so none can be sent", () => {
+  it("has no field for a price, so none can be sent", () => {
     const parsed = placeOrderSchema.parse({
       ...valid,
       items: [

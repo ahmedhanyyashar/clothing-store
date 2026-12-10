@@ -15,8 +15,8 @@ beforeEach(() => resetDb())
 
 const now = new Date("2026-11-20T12:00:00Z")
 
-describe("NFR-OPS-06: deleteStaleRows", () => {
-  it("REQ-AST-01: removes assistant conversations nobody has added to for 90 days", async () => {
+describe("deleteStaleRows", () => {
+  it("removes assistant conversations nobody has added to for 90 days", async () => {
     const user = await createUser()
     await prisma.conversation.create({
       data: { id: "c-new", userId: user.id },

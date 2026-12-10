@@ -66,7 +66,7 @@ const expired = (order: Order) =>
   })
 
 describe("a payment", () => {
-  it("REQ-PAY-03: confirms the order and records the payment", async () => {
+  it("confirms the order and records the payment", async () => {
     const { order } = await createCardOrder()
 
     const result = await handleStripeEvent(completed(order))
@@ -83,7 +83,7 @@ describe("a payment", () => {
     expect((await reload(order)).paidAt).not.toBeNull()
   })
 
-  it("REQ-PAY-04: is applied once, however many times Stripe sends the event", async () => {
+  it("is applied once, however many times Stripe sends the event", async () => {
     const { order } = await createCardOrder()
     const e = completed(order)
 
@@ -96,7 +96,7 @@ describe("a payment", () => {
     expect(await prisma.stripeEvent.count()).toBe(1)
   })
 
-  it("REQ-PAY-04: is applied once when copies of the event arrive at the same moment", async () => {
+  it("is applied once when copies of the event arrive at the same moment", async () => {
     const { order } = await createCardOrder()
     const e = completed(order)
 
@@ -147,7 +147,7 @@ describe("a payment", () => {
     })
   })
 
-  it("REQ-PAY-05: is refused when the amount is not what the order costs", async () => {
+  it("is refused when the amount is not what the order costs", async () => {
     const { order } = await createCardOrder()
 
     await expect(
@@ -205,7 +205,7 @@ describe("a payment", () => {
 })
 
 describe("a session that expires or fails", () => {
-  it("REQ-PAY-06: cancels the order and puts the stock back", async () => {
+  it("cancels the order and puts the stock back", async () => {
     const { order, product } = await createCardOrder(3)
     expect(await stockOf(product.id)).toBe(7)
 
@@ -267,7 +267,7 @@ describe("a session that expires or fails", () => {
 })
 
 describe("a payment that arrives too late", () => {
-  it("REQ-PAY-08: is refunded, and the order stays cancelled", async () => {
+  it("is refunded, and the order stays cancelled", async () => {
     const { order, product } = await createCardOrder(3)
     await handleStripeEvent(expired(order))
 
@@ -285,7 +285,7 @@ describe("a payment that arrives too late", () => {
     expect(await stockOf(product.id)).toBe(10)
   })
 
-  it("REQ-PAY-08: is refunded once when copies of the event race", async () => {
+  it("is refunded once when copies of the event race", async () => {
     const { order } = await createCardOrder()
     await handleStripeEvent(expired(order))
     const e = completed(order)
@@ -308,7 +308,7 @@ describe("a payment that arrives too late", () => {
     ).toBe(1)
   })
 
-  it("REQ-PAY-11: can be retried when the refund could not be made", async () => {
+  it("can be retried when the refund could not be made", async () => {
     const { order } = await createCardOrder()
     await handleStripeEvent(expired(order))
     // a payment with no payment intent cannot be refunded

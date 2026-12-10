@@ -10,7 +10,7 @@ function read(path: string) {
 }
 
 describe("delivery and infrastructure configuration", () => {
-  it("NFR-PERF-01: CI runs Lighthouse with budgets for performance, accessibility, best practices and SEO", () => {
+  it("CI runs Lighthouse with budgets for performance, accessibility, best practices and SEO", () => {
     const budgets = JSON.parse(read("lighthouserc.json")).ci
       .assert.assertions as Record<string, unknown>
 
@@ -27,7 +27,7 @@ describe("delivery and infrastructure configuration", () => {
     )
   })
 
-  it("NFR-REL-04: the deploy runs migrations before the new version, fails on a failed migration and rolls an unhealthy version back", () => {
+  it("the deploy runs migrations before the new version, fails on a failed migration and rolls an unhealthy version back", () => {
     const deploy = read(".github/workflows/deploy.yml")
     const migrate = deploy.indexOf("Migrate the database")
     const roll = deploy.indexOf(
@@ -47,7 +47,7 @@ describe("delivery and infrastructure configuration", () => {
     )
   })
 
-  it("NFR-OPS-03: the system is defined in code and each tier accepts traffic only from the tier in front of it", () => {
+  it("the system is defined in code and each tier accepts traffic only from the tier in front of it", () => {
     const groups = read("infra/network/security-groups.ts")
 
     // the load balancer: CloudFront's addresses only
@@ -76,7 +76,7 @@ describe("delivery and infrastructure configuration", () => {
     )
   })
 
-  it("NFR-OPS-04: backups are kept and the runbook says how to restore from them", () => {
+  it("backups are kept and the runbook says how to restore from them", () => {
     const retention = /backupRetentionPeriod: (\d+)/.exec(
       read("infra/data/database.ts")
     )
@@ -94,7 +94,7 @@ describe("delivery and infrastructure configuration", () => {
     )
   })
 
-  it("NFR-OPS-05: dependencies are updated on a schedule", () => {
+  it("dependencies are updated on a schedule", () => {
     const dependabot = read(".github/dependabot.yml")
 
     expect(dependabot).toMatch(
@@ -105,7 +105,7 @@ describe("delivery and infrastructure configuration", () => {
     )
   })
 
-  it("NFR-OPS-05: dependencies are audited for known vulnerabilities", () => {
+  it("dependencies are audited for known vulnerabilities", () => {
     const pipelines = [
       ".github/workflows/ci.yml",
       ".github/workflows/security.yml",
@@ -134,7 +134,7 @@ describe("browser coverage of the automated runs", () => {
     return config.projects ?? []
   }
 
-  it("NFR-COMP-01: CI runs the shopper journeys on desktop Chromium, a phone viewport and Firefox", async () => {
+  it("CI runs the shopper journeys on desktop Chromium, a phone viewport and Firefox", async () => {
     const projects = await projectsIn({ CI: "1" })
     const names = projects.map((project) => project.name)
 

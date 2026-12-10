@@ -51,7 +51,7 @@ const ADMIN = [
 // Every page in both themes. One test per page: the scans run side by side,
 // and a failure names its page.
 for (const scheme of ["light", "dark"] as const) {
-  test.describe(`NFR-A11Y-01: ${scheme} theme`, () => {
+  test.describe(`${scheme} theme`, () => {
     test.use({ colorScheme: scheme })
 
     for (const path of PUBLIC) {
@@ -116,7 +116,7 @@ for (const scheme of ["light", "dark"] as const) {
   })
 }
 
-test("NFR-A11Y-01: a message that appears (a toast) has no accessibility violations", async ({
+test("a message that appears (a toast) has no accessibility violations", async ({
   page,
 }) => {
   await openTee(page)
@@ -134,7 +134,7 @@ test("NFR-A11Y-01: a message that appears (a toast) has no accessibility violati
   await expectNoViolations(page)
 })
 
-test("NFR-A11Y-02: the first thing a keyboard reaches is a link past the header, and it works", async ({
+test("the first thing a keyboard reaches is a link past the header, and it works", async ({
   page,
 }) => {
   await open(page, "/shop")
@@ -152,7 +152,7 @@ test("NFR-A11Y-02: the first thing a keyboard reaches is a link past the header,
   await expect(page.locator("main")).toBeFocused()
 })
 
-test("NFR-A11Y-02: a shopper can pick a size and add to the cart with the keyboard alone", async ({
+test("a shopper can pick a size and add to the cart with the keyboard alone", async ({
   page,
 }) => {
   await openTee(page)
@@ -186,7 +186,7 @@ test("NFR-A11Y-02: a shopper can pick a size and add to the cart with the keyboa
   ).toBeVisible()
 })
 
-test("NFR-A11Y-02: people who ask for less motion get none", async ({
+test("people who ask for less motion get none", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" })
@@ -218,7 +218,7 @@ test("NFR-A11Y-02: people who ask for less motion get none", async ({
   expect(longest).toBeLessThan(0.001)
 })
 
-test.describe("NFR-A11Y-01: a 320 pixel wide screen", () => {
+test.describe("a 320 pixel wide screen", () => {
   test.use({ viewport: { width: 320, height: 700 } })
 
   for (const path of [

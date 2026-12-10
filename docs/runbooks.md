@@ -163,7 +163,7 @@ Checkout is a server action behind sign-in, so the checkout run calls the order 
 
 ### Search at the expected size
 
-The shop's name search is a case-insensitive `LIKE` with no index. A shop of this kind holds a few hundred products. Measured with 50,000 products (3,500 times the sample) on the development stack above, the search scans the table in under 20 ms and the shop page renders in about 25 ms, against the one second NFR-PERF-02 allows, so no trigram or full-text index is added. Add a trigram index on `product.name` when a measurement at the catalogue's real size takes the shop page past 500 ms.
+The shop's name search is a case-insensitive `LIKE` with no index. A shop of this kind holds a few hundred products. Measured with 50,000 products (3,500 times the sample) on the development stack above, the search scans the table in under 20 ms and the shop page renders in about 25 ms, against the one second the requirements allow, so no trigram or full-text index is added. Add a trigram index on `product.name` when a measurement at the catalogue's real size takes the shop page past 500 ms.
 
 ### Supported browsers
 

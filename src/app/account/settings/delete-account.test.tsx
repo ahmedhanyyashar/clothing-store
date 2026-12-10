@@ -99,7 +99,7 @@ describe("DeleteAccount", () => {
     expect(refresh).toHaveBeenCalled()
   })
 
-  it("REQ-ACC-08: keeps the account and says why while an order is on its way", async () => {
+  it("keeps the account and says why while an order is on its way", async () => {
     vi.mocked(
       checkAccountDeletableAction
     ).mockResolvedValue({

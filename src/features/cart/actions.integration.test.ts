@@ -18,7 +18,7 @@ vi.mock("next/headers", () => ({
 beforeEach(resetDb)
 
 describe("loadCartProducts", () => {
-  it("NFR-SEC-07: stops answering an address that asks too often", async () => {
+  it("stops answering an address that asks too often", async () => {
     for (let i = 0; i < 60; i += 1)
       await loadCartProducts([])
 

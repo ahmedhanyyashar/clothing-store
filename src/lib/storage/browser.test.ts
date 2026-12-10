@@ -13,7 +13,7 @@ const file = (name: string, type: string, size = 10) =>
 afterEach(() => vi.unstubAllGlobals())
 
 describe("photoProblem", () => {
-  it("REQ-APR-06: accepts a JPEG, PNG or WebP within the limit", () => {
+  it("accepts a JPEG, PNG or WebP within the limit", () => {
     for (const type of [
       "image/jpeg",
       "image/png",

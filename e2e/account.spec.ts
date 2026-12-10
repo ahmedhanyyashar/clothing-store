@@ -9,7 +9,7 @@ import { expect, test } from "./support/test"
 
 const NEW_PASSWORD = "a-brand-new-password-1"
 
-test("REQ-ACC-09: the account pages are for signed-in visitors only", async ({
+test("the account pages are for signed-in visitors only", async ({
   page,
 }) => {
   await open(page, "/account/settings")
@@ -19,7 +19,7 @@ test("REQ-ACC-09: the account pages are for signed-in visitors only", async ({
   )
 })
 
-test("REQ-ACC-07: a user changes their name and sees it everywhere", async ({
+test("a user changes their name and sees it everywhere", async ({
   page,
   account,
 }) => {
@@ -41,7 +41,7 @@ test("REQ-ACC-07: a user changes their name and sees it everywhere", async ({
   ).toBeVisible()
 })
 
-test("REQ-ACC-06: a user changes their password, is told by email, and signs in with the new one", async ({
+test("a user changes their password, is told by email, and signs in with the new one", async ({
   page,
   account,
 }) => {
@@ -105,7 +105,7 @@ test("a wrong current password changes nothing", async ({
   ).toHaveCount(0)
 })
 
-test("REQ-PRV-04: REQ-ACC-08: a user deletes their account and can no longer sign in", async ({
+test("a user deletes their account and can no longer sign in", async ({
   page,
   account,
 }) => {
@@ -135,7 +135,7 @@ test("REQ-PRV-04: REQ-ACC-08: a user deletes their account and can no longer sig
   ).toBeVisible()
 })
 
-test("REQ-PRV-05: a user downloads their data", async ({
+test("a user downloads their data", async ({
   page,
   account,
 }) => {
@@ -159,7 +159,7 @@ test("REQ-PRV-05: a user downloads their data", async ({
   expect(data.profile.email).toBe(account.email)
 })
 
-test("REQ-PRV-05: the data download is for signed-in users only", async ({
+test("the data download is for signed-in users only", async ({
   request,
 }) => {
   const response = await request.get(

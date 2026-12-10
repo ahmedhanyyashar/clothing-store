@@ -1,6 +1,6 @@
 type Level = "info" | "warn" | "error"
 
-// An address in a log line is personal data (NFR-SEC-06), and an error from
+// An address in a log line is personal data, and an error from
 // the mail server or the database can carry one in its message.
 const EMAIL = /[\w.+%-]+@[\w-]+(?:\.[\w-]+)+/g
 

@@ -21,7 +21,7 @@ describe("GoogleSignIn", () => {
     vi.resetAllMocks()
   })
 
-  it("REQ-ACC-04: signs in with Google and returns the visitor to where they were going", async () => {
+  it("signs in with Google and returns the visitor to where they were going", async () => {
     vi.mocked(authClient.signIn.social).mockResolvedValue({
       data: {},
       error: null,
@@ -40,7 +40,7 @@ describe("GoogleSignIn", () => {
     })
   })
 
-  it("REQ-ACC-04: tells the visitor when Google sign-in fails", async () => {
+  it("tells the visitor when Google sign-in fails", async () => {
     vi.mocked(authClient.signIn.social).mockResolvedValue({
       data: null,
       error: { message: "Google is unavailable" },

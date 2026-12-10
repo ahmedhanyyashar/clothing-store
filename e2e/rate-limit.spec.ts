@@ -1,6 +1,6 @@
 import { expect, test } from "./support/test"
 
-test("REQ-ACC-10: repeated sign-in attempts from one client are throttled", async ({
+test("repeated sign-in attempts from one client are throttled", async ({
   request,
   baseURL,
 }) => {

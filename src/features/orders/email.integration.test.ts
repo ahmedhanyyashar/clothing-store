@@ -23,7 +23,7 @@ beforeEach(async () => {
 })
 
 describe("sendOrderConfirmation", () => {
-  it("REQ-ORD-11: says a card order is paid, and lists what was ordered", async () => {
+  it("says a card order is paid, and lists what was ordered", async () => {
     const { order, user } = await createCardOrder(2)
 
     await sendOrderConfirmation(order.id)
