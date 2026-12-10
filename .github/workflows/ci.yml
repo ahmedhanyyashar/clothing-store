@@ -53,6 +53,7 @@ jobs:
       - uses: ./.github/actions/setup
       - run: pnpm lint
       - run: pnpm check:requirements
+      - run: pnpm check:images
       - run: pnpm format:check
       - run: pnpm typecheck
       - run: npm ci
