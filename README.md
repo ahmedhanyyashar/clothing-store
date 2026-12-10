@@ -186,7 +186,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the workflow, and [docs/decisions.md]
 | `pnpm email:retry`                          | Send again the emails the mail server refused                                                      |
 | `pnpm maintenance`                          | The scheduled upkeep: settle card orders, retry emails, sweep photos, delete stale rows            |
 | `pnpm check:requirements`                   | Check that every must-have requirement has a test                                                  |
-| `pnpm check:images`                         | Fail when a `FROM` in the Dockerfile has no `@sha256:` digest                                      |
+| `pnpm check:images`                         | Fail when an image in the Dockerfile, Compose file, workflows or `infra/` has no `@sha256:` digest |
 | `pnpm check:owners`                         | Fail when `.github/CODEOWNERS` leaves a sensitive path without an owner                            |
 | `pnpm test:provider`                        | Run the payment tests against Stripe test mode (needs the Stripe CLI and `STRIPE_TEST_SECRET_KEY`) |
 | `pnpm db:seed`                              | Seed the database                                                                                  |
