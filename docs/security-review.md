@@ -32,7 +32,7 @@ The authentication code, server actions, route handlers, migrations and every pl
 | V12 Secure communication                | met            | TLS at CloudFront, HSTS, secure cookies.                                                                                                                                                                         |
 | V13 Configuration                       | met            | All configuration through `env`, validated at start-up; one image for every environment; throwaway values only in committed files.                                                                               |
 | V14 Data protection                     | met            | Personal data is exported and deleted on request (REQ-PRV); addresses are copied onto orders and never logged; emails kept for retry are removed once sent.                                                      |
-| V15 Secure coding and architecture      | ticketed       | Dependency updates are weekly and `pnpm audit` reports nothing. Code scanning and secret scanning are not in CI (T-051).                                                                                         |
+| V15 Secure coding and architecture      | ticketed       | Dependency updates are weekly and `pnpm audit` reports nothing. CodeQL, a full-history secret scan and `pnpm audit` run in CI (`.github/workflows/security.yml`).                                                |
 | V16 Security logging and error handling | met            | JSON logs with email addresses removed; every admin change is in the audit log; errors shown to users carry no internals.                                                                                        |
 | V17 WebRTC                              | not applicable | No real-time media.                                                                                                                                                                                              |
 
@@ -44,4 +44,4 @@ The authentication code, server actions, route handlers, migrations and every pl
 | Google account matching on a verified email has not run against Google.                         | T-004  | Open                                       |
 | Bucket CORS rules and the upload origin are untested against the real bucket.                   | T-005  | Open                                       |
 | No breached-password check, bot challenge on sign-up, or second factor for admins.              | T-067  | Recorded as accepted boundaries            |
-| Code scanning and secret scanning are not in CI.                                                | T-051  | Open                                       |
+| Code scanning and secret scanning were not in CI.                                               | T-051  | Done                                       |
