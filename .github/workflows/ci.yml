@@ -54,6 +54,7 @@ jobs:
       - run: pnpm lint
       - run: pnpm check:requirements
       - run: pnpm check:images
+      - run: pnpm check:owners
       - run: pnpm format:check
       - run: pnpm typecheck
       - run: npm ci

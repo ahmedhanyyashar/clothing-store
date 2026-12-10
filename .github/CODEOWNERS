@@ -5,6 +5,7 @@
 /src/features/auth/         @ahmedhanyyashar
 /src/features/payments/     @ahmedhanyyashar
 /src/features/orders/       @ahmedhanyyashar
+/src/features/account/      @ahmedhanyyashar
 /src/features/admin/        @ahmedhanyyashar
 /src/proxy.ts               @ahmedhanyyashar
 /src/lib/csp.ts             @ahmedhanyyashar
