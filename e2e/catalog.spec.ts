@@ -1,5 +1,21 @@
+import type { Page } from "@playwright/test"
+
 import { open } from "./support/flows"
 import { expect, test } from "./support/test"
+
+// On a phone the filters sit behind a button; on a wide screen the button is
+// hidden and the panel is already open.
+async function showFilters(page: Page) {
+  const toggle = page.getByRole("button", {
+    name: /^Filters/,
+  })
+  if (
+    (await toggle.isVisible()) &&
+    (await toggle.getAttribute("aria-expanded")) === "false"
+  ) {
+    await toggle.click()
+  }
+}
 
 // These tests browse the sample catalog loaded by the global setup: 14
 // products, 12 to a page, with one product that is sold out.
@@ -67,6 +83,7 @@ test("REQ-CAT-02: ticking filters narrows the shop and puts them in the URL", as
   page,
 }) => {
   await open(page, "/shop")
+  await showFilters(page)
 
   await page
     .getByRole("checkbox", { name: "Women", exact: true })
@@ -98,6 +115,7 @@ test("REQ-CAT-05: a filtered view can be shared as a link", async ({
   page,
 }) => {
   await open(page, "/shop?category=men,women&type=shoes")
+  await showFilters(page)
 
   await expect(
     page.getByRole("checkbox", { name: "Men", exact: true })
