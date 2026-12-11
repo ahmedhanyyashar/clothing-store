@@ -1,19 +1,13 @@
-import * as pulumi from "@pulumi/pulumi"
-
 import { deploy } from "./access/github-deploy"
 
 import "./budget"
 import "./operations/alerts"
-import "./operations/maintenance"
 
-import { migrationTaskDefinition } from "./compute/migrate"
-import { cluster, ecrRepo } from "./compute/registry"
-import { service } from "./compute/service"
+import { ecrRepo } from "./compute/registry"
+import { server } from "./compute/server"
 import { photosBucket } from "./data/storage"
 import { photosUrl } from "./edge/photos"
 import { appUrl, nameServers } from "./edge/site"
-import { appSecurityGroup } from "./network/security-groups"
-import { vpc } from "./network/vpc"
 
 // What the deploy workflow needs, as GitHub environment variables (README.md
 // shows how to copy them over).
@@ -27,14 +21,7 @@ export const AWS_SECRET_ACCESS_KEY =
     ? deploy.secretAccessKey
     : undefined
 export const ECR_REPOSITORY_URL = ecrRepo.url
-export const ECS_CLUSTER = cluster.name
-export const ECS_SERVICE = service.service.name
-export const MIGRATION_TASK_DEFINITION =
-  migrationTaskDefinition.taskDefinition.arn
-export const SUBNET_IDS = pulumi
-  .output(vpc.privateSubnetIds)
-  .apply((ids) => ids.join(","))
-export const SECURITY_GROUP_ID = appSecurityGroup.id
+export const INSTANCE_ID = server.id
 export const APP_URL = appUrl
 export const S3_BUCKET = photosBucket.bucket
 export const S3_PUBLIC_URL = photosUrl

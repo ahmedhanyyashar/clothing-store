@@ -4,9 +4,9 @@ name: Seed the demo data
 # admin, and 72 orders over 60 days) into the production database. Run it by
 # hand, once, after the first deploy.
 #
-# The database can only be reached from inside the network, so this runs the
-# app's own task once with a different command: the bundled seed in the image.
-# The task already has the database address and every secret the seed needs.
+# The database can only be reached from the server, so this tells the server to
+# run the app's own image once with a different command: the bundled seed. The
+# server already has the database address and every secret the seed needs.
 #
 # It REPLACES ALL PRODUCTS. Run it before adding real ones. It touches nothing
 # else apart from the demo accounts and their orders.
@@ -28,10 +28,7 @@ jobs:
     timeout-minutes: 15
     environment: production
     env:
-      ECS_CLUSTER: ${{ vars.ECS_CLUSTER }}
-      ECS_SERVICE: ${{ vars.ECS_SERVICE }}
-      SUBNET_IDS: ${{ vars.SUBNET_IDS }}
-      SECURITY_GROUP_ID: ${{ vars.SECURITY_GROUP_ID }}
+      INSTANCE_ID: ${{ vars.INSTANCE_ID }}
     steps:
       - uses: aws-actions/configure-aws-credentials@v4
         with:
@@ -40,27 +37,24 @@ jobs:
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: ${{ vars.AWS_REGION }}
 
-      - name: Run the seed in the network
+      - name: Run the seed on the server
         run: |
-          # the task definition the service runs now, so the image is the one deployed
-          definition=$(aws ecs describe-services --cluster "$ECS_CLUSTER" --services "$ECS_SERVICE" \
-            --query 'services[0].taskDefinition' --output text)
-          task=$(aws ecs run-task \
-            --cluster "$ECS_CLUSTER" \
-            --launch-type FARGATE \
-            --task-definition "$definition" \
-            --network-configuration "awsvpcConfiguration={subnets=[$SUBNET_IDS],securityGroups=[$SECURITY_GROUP_ID],assignPublicIp=DISABLED}" \
-            --overrides '{"containerOverrides":[{"name":"app","command":["node","seed.mjs"]}]}' \
-            --query 'tasks[0].taskArn' --output text)
-          if [ -z "$task" ] || [ "$task" = "None" ]; then
-            echo "The seed task did not start." >&2
+          # the image the server runs now, so the seed is the one deployed
+          id=$(aws ssm send-command \
+            --instance-ids "$INSTANCE_ID" \
+            --document-name AWS-RunShellScript \
+            --parameters 'commands=["/opt/shop/shop.sh task node seed.mjs"]' \
+            --query Command.CommandId --output text)
+          if [ -z "$id" ] || [ "$id" = "None" ]; then
+            echo "The seed command did not start." >&2
             exit 1
           fi
-          aws ecs wait tasks-stopped --cluster "$ECS_CLUSTER" --tasks "$task"
-          code=$(aws ecs describe-tasks --cluster "$ECS_CLUSTER" --tasks "$task" \
-            --query 'tasks[0].containers[0].exitCode' --output text)
-          if [ "$code" != "0" ]; then
-            echo "The seed failed with exit code $code (see the task's log in CloudWatch)." >&2
+          status=ok
+          aws ssm wait command-executed --command-id "$id" --instance-id "$INSTANCE_ID" || status=failed
+          aws ssm get-command-invocation --command-id "$id" --instance-id "$INSTANCE_ID" \
+            --query '[Status,StandardOutputContent,StandardErrorContent]' --output text
+          if [ "$status" != "ok" ]; then
+            echo "The seed failed (output above)." >&2
             exit 1
           fi
           echo "The demo data is loaded."

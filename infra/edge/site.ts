@@ -1,7 +1,7 @@
 import * as aws from "@pulumi/aws"
 import * as pulumi from "@pulumi/pulumi"
 
-import { alb } from "../compute/load-balancer"
+import { address } from "../compute/address"
 import { domainName, tags } from "../config"
 
 // Managed policies: never cache, and send the viewer's headers, cookies and
@@ -47,7 +47,7 @@ const certificate =
       })()
     : undefined
 
-/** The site: CloudFront in front of the load balancer, with HTTPS. */
+/** The site: CloudFront in front of the server, with HTTPS. */
 export const distribution = new aws.cloudfront.Distribution(
   "main",
   {
@@ -55,8 +55,8 @@ export const distribution = new aws.cloudfront.Distribution(
     aliases: domainName ? [domainName] : [],
     origins: [
       {
-        originId: "alb",
-        domainName: alb.loadBalancer.dnsName,
+        originId: "server",
+        domainName: address.publicDns,
         customOriginConfig: {
           httpPort: 80,
           httpsPort: 443,
@@ -66,7 +66,7 @@ export const distribution = new aws.cloudfront.Distribution(
       },
     ],
     defaultCacheBehavior: {
-      targetOriginId: "alb",
+      targetOriginId: "server",
       viewerProtocolPolicy: "redirect-to-https",
       allowedMethods: [
         "GET",

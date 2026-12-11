@@ -59,11 +59,7 @@ jobs:
     env:
       AWS_REGION: ${{ vars.AWS_REGION }}
       ECR_REPOSITORY_URL: ${{ vars.ECR_REPOSITORY_URL }}
-      ECS_CLUSTER: ${{ vars.ECS_CLUSTER }}
-      ECS_SERVICE: ${{ vars.ECS_SERVICE }}
-      MIGRATION_TASK_DEFINITION: ${{ vars.MIGRATION_TASK_DEFINITION }}
-      SUBNET_IDS: ${{ vars.SUBNET_IDS }}
-      SECURITY_GROUP_ID: ${{ vars.SECURITY_GROUP_ID }}
+      INSTANCE_ID: ${{ vars.INSTANCE_ID }}
       APP_URL: ${{ vars.APP_URL }}
       S3_BUCKET: ${{ vars.S3_BUCKET }}
       S3_PUBLIC_URL: ${{ vars.S3_PUBLIC_URL }}
@@ -138,43 +134,29 @@ jobs:
       # out and the running version carries on with the old schema. This means
       # a migration must work with the version that is still running: add a
       # column first, use it in the next release, drop the old one after that.
-      - name: Migrate the database
+      # The server pulls both images, runs the migration and, only if it
+      # succeeded, restarts the app (infra/server/shop.sh). If the migration
+      # fails, nothing is rolled out and the running version carries on with
+      # the old schema. A migration must therefore work with the version that
+      # is still running: add a column first, use it in the next release, drop
+      # the old one after that.
+      - name: Deploy on the server
         run: |
-          task=$(aws ecs run-task \
-            --cluster "$ECS_CLUSTER" \
-            --launch-type FARGATE \
-            --task-definition "$MIGRATION_TASK_DEFINITION" \
-            --network-configuration "awsvpcConfiguration={subnets=[$SUBNET_IDS],securityGroups=[$SECURITY_GROUP_ID],assignPublicIp=DISABLED}" \
-            --query 'tasks[0].taskArn' --output text)
-          aws ecs wait tasks-stopped --cluster "$ECS_CLUSTER" --tasks "$task"
-          code=$(aws ecs describe-tasks --cluster "$ECS_CLUSTER" --tasks "$task" \
-            --query 'tasks[0].containers[0].exitCode' --output text)
-          if [ "$code" != "0" ]; then
-            echo "Migration failed with exit code $code" >&2
+          id=$(aws ssm send-command \
+            --instance-ids "$INSTANCE_ID" \
+            --document-name AWS-RunShellScript \
+            --parameters 'commands=["/opt/shop/shop.sh deploy"]' \
+            --query Command.CommandId --output text)
+          if [ -z "$id" ] || [ "$id" = "None" ]; then
+            echo "The deploy command did not start." >&2
             exit 1
           fi
-
-      - name: Roll the service onto the new image
-        run: |
-          aws ecs update-service --cluster "$ECS_CLUSTER" --service "$ECS_SERVICE" \
-            --force-new-deployment > /dev/null
-          aws ecs wait services-stable --cluster "$ECS_CLUSTER" --services "$ECS_SERVICE"
-
-      # ECS rolls a deployment that never became healthy back by itself, and
-      # then the service is "stable" again on the old version. That must not
-      # look like a successful deploy.
-      - name: Check the new version is the one running
-        run: |
-          # the service can be "stable" a moment before ECS calls the rollout
-          # finished, so wait for it to be either completed or failed
-          for i in $(seq 1 60); do
-            state=$(aws ecs describe-services --cluster "$ECS_CLUSTER" --services "$ECS_SERVICE" \
-              --query "services[0].deployments[?status=='PRIMARY'].rolloutState | [0]" --output text)
-            [ "$state" != "IN_PROGRESS" ] && break
-            sleep 10
-          done
-          if [ "$state" != "COMPLETED" ]; then
-            echo "The new version did not roll out (state: $state); ECS kept the old one." >&2
+          status=ok
+          aws ssm wait command-executed --command-id "$id" --instance-id "$INSTANCE_ID" || status=failed
+          aws ssm get-command-invocation --command-id "$id" --instance-id "$INSTANCE_ID" \
+            --query '[Status,StandardOutputContent,StandardErrorContent]' --output text
+          if [ "$status" != "ok" ]; then
+            echo "The deploy failed on the server (output above); the previous version is still running if the migration was what failed." >&2
             exit 1
           fi
 

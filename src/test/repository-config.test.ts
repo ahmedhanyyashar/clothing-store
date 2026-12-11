@@ -27,71 +27,54 @@ describe("delivery and infrastructure configuration", () => {
     )
   })
 
-  it("the deploy runs migrations before the new version, fails on a failed migration and rolls an unhealthy version back", () => {
+  it("the deploy migrates before the new version starts, leaves the running version alone when a migration fails and checks the live site", () => {
     const deploy = read(".github/workflows/deploy.yml")
-    const migrate = deploy.indexOf("Migrate the database")
-    const roll = deploy.indexOf(
-      "Roll the service onto the new image"
+    const script = read("infra/server/shop.sh")
+    const migrate = script.indexOf(
+      'docker run --rm --network "$NETWORK"'
+    )
+    const restart = script.indexOf(
+      "    app\n    docker image prune"
     )
 
     expect(migrate).toBeGreaterThan(-1)
-    expect(roll).toBeGreaterThan(migrate)
-    expect(deploy).toContain(
-      "Migration failed with exit code"
+    expect(script).toContain(
+      "if it fails the running version is left alone"
     )
+    expect(deploy).toContain("/opt/shop/shop.sh deploy")
+    expect(deploy).toContain("/api/ready")
     expect(read("Dockerfile")).toContain(
       'CMD ["./node_modules/.bin/prisma", "migrate", "deploy"]'
     )
-    expect(read("infra/compute/service.ts")).toMatch(
-      /deploymentCircuitBreaker:\s*{\s*enable: true,\s*rollback: true/
-    )
+    expect(restart).toBeGreaterThan(migrate)
+    expect(script).toMatch(/^set -[a-z]*e/m)
   })
 
-  it("the system is defined in code and each tier accepts traffic only from the tier in front of it", () => {
+  it("the system is defined in code and the server accepts traffic only from CloudFront", () => {
     const groups = read("infra/network/security-groups.ts")
 
-    // the load balancer: CloudFront's addresses only
-    expect(groups).toContain(
-      "com.amazonaws.global.cloudfront.origin-facing"
-    )
-    // the app: the load balancer only
-    expect(groups).toMatch(
-      /fromPort: 3000,\s*toPort: 3000,\s*securityGroups: \[albSecurityGroup\.id\]/
-    )
-    // the database: the app only
-    expect(groups).toMatch(
-      /fromPort: 5432,\s*toPort: 5432,\s*securityGroups: \[appSecurityGroup\.id\]/
-    )
-    expect(groups).not.toMatch(
-      /5432[^}]*cidrBlocks|cidrBlocks[^}]*5432/
-    )
-
-    const database = read("infra/data/database.ts")
-    expect(database).toContain("publiclyAccessible: false")
-    expect(database).toContain(
-      "subnetIds: vpc.isolatedSubnetIds"
+    expect(groups).toContain("prefixListIds")
+    expect(groups).toContain("HTTP from CloudFront only")
+    // the database is a container on the server: no group opens its port
+    expect(groups).not.toContain("5432")
+    // no SSH: the server is reached through Systems Manager
+    expect(groups).not.toContain("fromPort: 22")
+    expect(read("infra/compute/server.ts")).toContain(
+      "encrypted: true"
     )
     expect(read("infra/edge/site.ts")).toContain(
       'viewerProtocolPolicy: "redirect-to-https"'
     )
   })
 
-  it("backups are kept and the runbook says how to restore from them", () => {
-    const retention = /backupRetentionPeriod: (\d+)/.exec(
-      read("infra/data/database.ts")
-    )
-    expect(Number(retention?.[1])).toBeGreaterThanOrEqual(7)
-
+  it("the runbook says how to back up and restore the database", () => {
     const runbook = read("docs/runbooks.md")
-    expect(runbook).toContain("## Restore the database")
     expect(runbook).toContain(
-      "aws rds restore-db-instance-to-point-in-time"
+      "## Back up and restore the database"
     )
-    // that a restore has been performed is recorded by hand: the release
-    // checklist asks for one before a release
-    expect(runbook).toContain(
-      "A restore into a new instance succeeds"
-    )
+    expect(runbook).toContain("aws ec2 create-snapshot")
+    expect(runbook).toContain("pg_restore")
+    expect(runbook).toContain("### Restore drill")
   })
 
   it("dependencies are updated on a schedule", () => {

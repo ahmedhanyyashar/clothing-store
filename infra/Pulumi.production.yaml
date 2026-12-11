@@ -11,5 +11,4 @@ config:
   clothing-store-infra:alertEmail: CHANGE-ME@example.com
   # clothing-store-infra:domainName: shop.example.com   (optional)
   # clothing-store-infra:budgetUsd: "20"                (optional)
-  # clothing-store-infra:highAvailability: "true"       (see config.ts)
   # clothing-store-infra:protectData: "true"            (see config.ts)
