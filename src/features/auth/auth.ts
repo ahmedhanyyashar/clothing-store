@@ -4,6 +4,7 @@ import { createAuthMiddleware } from "better-auth/api"
 import { nextCookies } from "better-auth/next-js"
 
 import { env } from "@/env"
+import { authFeatures } from "@/features/auth/features"
 import { PASSWORD_MIN_LENGTH } from "@/features/auth/validations"
 import { prisma } from "@/lib/db/client"
 import { sendEmail } from "@/lib/email/mailer"
@@ -14,6 +15,8 @@ import {
 } from "@/lib/email/templates"
 import { logger } from "@/lib/logger"
 
+const features = authFeatures(env)
+
 export const auth = betterAuth({
   baseURL: env.NEXT_PUBLIC_APP_URL,
   secret: env.BETTER_AUTH_SECRET,
@@ -23,8 +26,9 @@ export const auth = betterAuth({
   emailAndPassword: {
     enabled: true,
     minPasswordLength: PASSWORD_MIN_LENGTH,
-    // an account that cannot prove its address cannot sign in
-    requireEmailVerification: true,
+    // an account that cannot prove its address cannot sign in; without mail
+    // there is no way to prove it, so nothing is required
+    requireEmailVerification: features.mail,
     // a reset ends every session, so whoever held the old password is signed out
     revokeSessionsOnPasswordReset: true,
     sendResetPassword: async ({ user, url }) => {
@@ -37,7 +41,7 @@ export const auth = betterAuth({
     },
   },
   emailVerification: {
-    sendOnSignUp: true,
+    sendOnSignUp: features.mail,
     autoSignInAfterVerification: true,
     // Not awaited: a slow mail server must not change the response time, or
     // the endpoint would reveal whether an address is registered.
@@ -50,12 +54,14 @@ export const auth = betterAuth({
       )
     },
   },
-  socialProviders: {
-    google: {
-      clientId: env.GOOGLE_CLIENT_ID,
-      clientSecret: env.GOOGLE_CLIENT_SECRET,
-    },
-  },
+  socialProviders: features.google
+    ? {
+        google: {
+          clientId: env.GOOGLE_CLIENT_ID!,
+          clientSecret: env.GOOGLE_CLIENT_SECRET!,
+        },
+      }
+    : {},
   user: {
     // Deleting needs the password, or a session created recently for people
     // who sign in with Google and have no password.

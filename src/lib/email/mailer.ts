@@ -23,10 +23,15 @@ export function createMailer(
 
 // SMTP keeps the provider swappable: Mailpit locally, any SMTP service in
 // production. The connection opens on the first send, not at import.
-const send = createMailer(
-  nodemailer.createTransport(env.SMTP_URL),
-  `Clothing Store <${env.EMAIL_FROM}>`
-)
+// Without SMTP_URL there is no transport: mail is only kept in the outbox.
+const send = env.SMTP_URL
+  ? createMailer(
+      nodemailer.createTransport(env.SMTP_URL),
+      `Clothing Store <${env.EMAIL_FROM}>`
+    )
+  : undefined
+
+let warned = false
 
 /** Attempts made on a message before it is left for a person to look at. */
 export const MAX_ATTEMPTS = 8
@@ -41,6 +46,21 @@ export async function sendEmail(message: EmailMessage) {
   // accounts use it: mailing them can only bounce (or fail in the SES sandbox),
   // so nothing is sent, in any environment.
   if (message.to.toLowerCase().endsWith(".example")) return
+  if (!send) {
+    if (!warned) {
+      warned = true
+      logger.warn(
+        "SMTP_URL is not set: email is kept in the outbox and not sent"
+      )
+    }
+    await prisma.emailOutbox.create({
+      data: {
+        ...message,
+        lastError: "SMTP_URL is not set",
+      },
+    })
+    return
+  }
   try {
     await send(message)
   } catch (error) {
@@ -53,6 +73,8 @@ export async function sendEmail(message: EmailMessage) {
 
 /** Tries once more every kept message that still has attempts left. For a scheduled run. */
 export async function retryFailedEmails(limit = 100) {
+  // nothing can be sent, and a try would only use up the attempts
+  if (!send) return { checked: 0, sent: 0 }
   const waiting = await prisma.emailOutbox.findMany({
     where: { attempts: { lt: MAX_ATTEMPTS } },
     orderBy: { createdAt: "asc" },

@@ -18,7 +18,7 @@ What each part of the shop does and why, in the order a customer meets it. The r
 
 ## Authentication
 
-- **Sign-up** needs a verified email address: the account cannot sign in until the emailed link is used. Google sign-in is also available.
+- **Sign-up** needs a verified email address: the account cannot sign in until the emailed link is used. Google sign-in is also available when it is configured. Without `SMTP_URL` no mail is sent, so sign-up needs no confirmed address and signs the new account in at once; without the Google values the sign-in and sign-up pages show no Google button.
 - **Passwords** must be at least 12 characters. A reset link signs the user out everywhere.
 - **Responses never reveal** whether an email address has an account.
 - **Access control** is checked on the server with `requireUser` and `requireRole` from `src/features/auth/session.ts`. The proxy only redirects early.

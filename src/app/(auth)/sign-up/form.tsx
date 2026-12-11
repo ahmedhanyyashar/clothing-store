@@ -1,7 +1,9 @@
 "use client"
 
 import { zodResolver } from "@hookform/resolvers/zod"
+import type { Route } from "next"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 import { useState } from "react"
 import { useForm } from "react-hook-form"
 
@@ -24,9 +26,16 @@ import {
 
 export function SignUpForm({
   redirectTo,
+  google,
+  verifyEmail,
 }: {
   redirectTo: string
+  /** whether Google sign-in is configured; decided on the server */
+  google: boolean
+  /** whether a confirmation email is sent (mail is configured) */
+  verifyEmail: boolean
 }) {
+  const router = useRouter()
   const form = useForm<SignUpInput>({
     resolver: zodResolver(signUpSchema),
     defaultValues: { name: "", email: "", password: "" },
@@ -45,6 +54,12 @@ export function SignUpForm({
           error.message ??
           "Something went wrong. Try again.",
       })
+      return
+    }
+    if (!verifyEmail) {
+      // no mail to confirm: the account is signed in already
+      router.push(redirectTo as Route)
+      router.refresh()
       return
     }
     setSentTo(values.email)
@@ -69,7 +84,7 @@ export function SignUpForm({
 
   return (
     <div className="space-y-4">
-      <GoogleSignIn redirectTo={redirectTo} />
+      {google && <GoogleSignIn redirectTo={redirectTo} />}
 
       <Form {...form}>
         <form

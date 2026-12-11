@@ -7,8 +7,8 @@ config:
   # this account's policies do not allow the passwordless sign-in ("oidc")
   clothing-store-infra:githubAuth: key
   clothing-store-infra:emailFrom: no-reply@CHANGE-ME.example
-  clothing-store-infra:googleClientId: CHANGE-ME.apps.googleusercontent.com
   clothing-store-infra:alertEmail: CHANGE-ME@example.com
+  # clothing-store-infra:googleClientId: x.apps.googleusercontent.com   (optional, with googleClientSecret)
   # clothing-store-infra:domainName: shop.example.com   (optional)
   # clothing-store-infra:budgetUsd: "20"                (optional)
   # clothing-store-infra:protectData: "true"            (see config.ts)

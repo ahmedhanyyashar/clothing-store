@@ -25,9 +25,12 @@ import {
 export function SignInForm({
   redirectTo,
   notice,
+  google,
 }: {
   redirectTo: string
   notice?: string
+  /** whether Google sign-in is configured; decided on the server */
+  google: boolean
 }) {
   const form = useForm<SignInInput>({
     resolver: zodResolver(signInSchema),
@@ -77,7 +80,7 @@ export function SignInForm({
         </p>
       )}
 
-      <GoogleSignIn redirectTo={redirectTo} />
+      {google && <GoogleSignIn redirectTo={redirectTo} />}
 
       <Form {...form}>
         <form

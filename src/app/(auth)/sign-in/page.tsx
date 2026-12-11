@@ -8,7 +8,9 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
+import { env } from "@/env"
 import { DemoSignIn } from "@/features/auth/components/DemoSignIn"
+import { authFeatures } from "@/features/auth/features"
 import { getSafeRedirect } from "@/lib/utils"
 
 import { SignInForm } from "./form"
@@ -24,19 +26,22 @@ export default async function SignInPage({
   }>
 }) {
   const { redirect, error } = await searchParams
+  const { google } = authFeatures(env)
 
   return (
     <Card className="w-full max-w-md">
       <CardHeader>
         <CardTitle>Sign in</CardTitle>
         <CardDescription>
-          Use your email and password, or continue with
-          Google.
+          {google
+            ? "Use your email and password, or continue with Google."
+            : "Use your email and password."}
         </CardDescription>
       </CardHeader>
       <CardContent>
         <SignInForm
           redirectTo={getSafeRedirect(redirect)}
+          google={google}
           notice={
             error
               ? "That verification link is invalid or has expired. Sign in to get a new one."

@@ -41,7 +41,7 @@ describe("SignInForm", () => {
   })
 
   it("asks for the missing fields before calling the server", async () => {
-    render(<SignInForm redirectTo="/" />)
+    render(<SignInForm redirectTo="/" google />)
 
     await userEvent.click(
       screen.getByRole("button", { name: "Sign in" })
@@ -58,7 +58,7 @@ describe("SignInForm", () => {
       data: {},
       error: null,
     } as never)
-    render(<SignInForm redirectTo="/orders" />)
+    render(<SignInForm redirectTo="/orders" google />)
 
     await fillAndSubmit()
 
@@ -77,7 +77,7 @@ describe("SignInForm", () => {
       data: null,
       error: { message: "Invalid email or password" },
     } as never)
-    render(<SignInForm redirectTo="/" />)
+    render(<SignInForm redirectTo="/" google />)
 
     await fillAndSubmit()
 
@@ -94,7 +94,7 @@ describe("SignInForm", () => {
         message: "Email not verified",
       },
     } as never)
-    render(<SignInForm redirectTo="/" />)
+    render(<SignInForm redirectTo="/" google />)
 
     await fillAndSubmit()
     await userEvent.click(
@@ -119,7 +119,7 @@ describe("SignInForm", () => {
       data: {},
       error: null,
     } as never)
-    render(<SignInForm redirectTo="/orders" />)
+    render(<SignInForm redirectTo="/orders" google />)
 
     await userEvent.click(
       screen.getByRole("button", {
@@ -136,10 +136,24 @@ describe("SignInForm", () => {
     ).not.toBeInTheDocument()
   })
 
+  it("shows no Google button when Google is not configured", () => {
+    render(<SignInForm redirectTo="/" google={false} />)
+
+    expect(
+      screen.getByRole("button", { name: "Sign in" })
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByRole("button", {
+        name: /continue with google/i,
+      })
+    ).not.toBeInTheDocument()
+  })
+
   it("has no accessibility violations", async () => {
     const { container } = render(
       <SignInForm
         redirectTo="/"
+        google
         notice="That link has expired."
       />
     )
