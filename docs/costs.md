@@ -5,19 +5,10 @@ CloudFront, in `eu-north-1`, with no NAT gateway, load balancer or managed
 database. The total is about **12 USD a month** with no traffic and about
 12.3 USD in a demonstration month.
 
-The estimating tool cannot price the server itself or its root disk, so its
-total below is partial. Those two lines are added by hand from the AWS price
-list (730 hours a month):
-
-| Line                                                                 | Basis                   | USD/month |
-| -------------------------------------------------------------------- | ----------------------- | --------: |
-| Tool total (public IPv4, alarms, image registry, photos, CloudFront) | block below             |      4.02 |
-| `t4g.micro` server                                                   | 0.0086 USD per hour     |      6.28 |
-| 20 GB gp3 root disk                                                  | 0.0836 USD per GB-month |      1.67 |
-| **Total**                                                            |                         | **11.97** |
-
-Everything else (the Elastic IP association, the instance profile) is free.
-Usage lines depend on the assumptions at the end of the block. A `t4g.small`
+The table below is the complete estimate from the `tools cost` estimator:
+the server (730 hours a month), its 20 GB gp3 root disk, the public IPv4
+address, the alarms, the image registry, the photo bucket and CloudFront. The
+Elastic IP association and the instance profile are free. Usage lines depend on the assumptions at the end of the block. A `t4g.small`
 (2 GB) would add about 6.3 USD a month. Stopping the server between
 demonstrations leaves about 2 USD a month (disk, registry, alarms).
 
@@ -25,11 +16,13 @@ demonstrations leaves about 2 USD a month (disk, registry, alarms).
 
 ## Monthly cost estimate
 
-Provider aws, region eu-north-1, plan input, 35 resources. Prices dated 2026-12-10. Amounts are USD per month.
+Provider aws, region eu-north-1, plan input, 35 resources. Prices dated 2026-12-11. Amounts are USD per month.
 
 | Resource      | Item                                                 | Kind  | USD/month |
 | ------------- | ---------------------------------------------------- | ----- | --------: |
+| server        | EC2 t4g.micro                                        | fixed |      6.28 |
 | server        | public IPv4 address                                  | fixed |      3.65 |
+| server        | EBS gp3 root volume 20 GB                            | fixed |      1.67 |
 | app           | image storage (1.5 GB)                               | usage |      0.15 |
 | cpu-credits   | alarm                                                | fixed |      0.10 |
 | server-status | alarm                                                | fixed |      0.10 |
@@ -37,15 +30,9 @@ Provider aws, region eu-north-1, plan input, 35 resources. Prices dated 2026-12-
 | main          | CloudFront 10 GB + 500k requests (free tier applied) | usage |      0.00 |
 | photos        | CloudFront 10 GB + 500k requests (free tier applied) | usage |      0.00 |
 
-- Fixed (determined by the stack): 3.85
+- Fixed (determined by the stack): 11.80
 - Usage (depends on the assumptions): 0.17
-- PARTIAL total: 4.02 (not a valid estimate, some resources are not priced)
-
-Not priced:
-
-- no pricing rule, and not declared free (aws:iam/instanceProfile:InstanceProfile x1)
-- no pricing rule, and not declared free (aws:ec2/instance:Instance x1)
-- no pricing rule, and not declared free (aws:ec2/eipAssociation:EipAssociation x1)
+- Total: 11.97
 
 ### Assumptions
 
@@ -81,7 +68,7 @@ Not priced:
 ### Rerun
 
 ```
-tools cost report preview.json --out docs/costs.md
+tools cost report ../../../AppData/Local/Temp/claude/s/196850771569/scratchpad/preview.json --out ../clothing-store-replay/docs/costs.md
 ```
 
 <!-- tools-cost:end -->
