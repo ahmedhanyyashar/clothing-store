@@ -7,6 +7,7 @@ import * as pulumi from "@pulumi/pulumi"
 import { serverProfile } from "../access/roles"
 import {
   emailFrom,
+  emulator,
   googleClientId,
   nameOf,
   protectData,
@@ -37,9 +38,12 @@ import { ecrRepo } from "./registry"
  * the measurement that it is enough, and the swap file below is only a
  * safety margin for a moment of pressure.
  */
-const image = aws.ssm.getParameterOutput({
-  name: "/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-arm64",
-})
+// An emulator has no public image parameters, so there a fixed id stands in.
+const image = emulator
+  ? pulumi.output({ value: "ami-00000000" })
+  : aws.ssm.getParameterOutput({
+      name: "/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-arm64",
+    })
 
 const shopScript = fs
   .readFileSync(
