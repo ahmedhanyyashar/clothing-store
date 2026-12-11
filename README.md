@@ -19,7 +19,7 @@ An online clothing store built end to end with Next.js and TypeScript: a shop, a
 - **An admin area with an audit trail.** Orders move through enforced statuses, refunds survive Stripe failures, product edits are checked against the stock the admin saw, and every change is logged in the same transaction.
 - **Uploads that never touch the app server.** Photos go straight to S3 with a signed form that S3 itself enforces, and are checked again by their first bytes.
 - **Security and privacy built in.** A nonce-based Content-Security-Policy, server-side access checks on every page and action, consent before any analytics, and legal pages that describe what the shop really stores.
-- **Infrastructure and delivery as code.** A three-tier AWS network (Pulumi), a container image per commit, migrations before every rollout, automatic rollback, and continuous delivery from GitHub Actions.
+- **Infrastructure and delivery as code.** A one-server AWS stack (Pulumi), a container image per commit, migrations before every rollout that leave the running version alone if they fail, and continuous delivery from GitHub Actions.
 - **Quality checked by machines.** Unit, component, integration and browser tests, an accessibility scan of every page, Lighthouse in CI, and structured logs.
 
 ## Architecture
@@ -27,9 +27,10 @@ An online clothing store built end to end with Next.js and TypeScript: a shop, a
 ```mermaid
 flowchart LR
   Browser --> CF[CloudFront]
-  CF --> ALB[Load balancer]
-  ALB --> App["Next.js on ECS Fargate"]
-  App --> DB[("RDS Postgres")]
+  subgraph EC2["One EC2 server"]
+    App["Next.js container"] --> DB[("Postgres container")]
+  end
+  CF --> App
   App --> S3[("S3 photos")]
   Browser -- "signed upload" --> S3
   Browser --> CFP["CloudFront (photos)"] --> S3
@@ -37,7 +38,7 @@ flowchart LR
   GH["GitHub Actions"] -- "build, migrate, roll out" --> ECR --> App
 ```
 
-Each tier accepts traffic only from the one in front of it, and the database has no route to the internet. [infra/README.md](infra/README.md) has the full topology, the cost, and how to apply and remove it.
+The server accepts web traffic only from CloudFront, and Postgres is reachable only from the app container on the same machine. The stack costs about 12 USD a month ([docs/costs.md](docs/costs.md)). [infra/README.md](infra/README.md) has the full topology and how to apply and remove it.
 
 ## Stack
 
@@ -91,7 +92,7 @@ The app runs on http://localhost:3000. Edit `.env` first: set `BETTER_AUTH_SECRE
 | Local development     | `.env`, copied from `.env.example` (gitignored)                                                           |
 | Tests and CI          | `.env.test`, committed because it holds only throwaway values; CI copies it to `.env`                     |
 | Container image build | `Dockerfile` placeholders, plus build arguments for the `NEXT_PUBLIC_*` and `S3_*` values the build reads |
-| Production (AWS)      | `infra/compute/service.ts`: plain values as container environment, secrets from Secrets Manager           |
+| Production (AWS)      | `infra/compute/server.ts`: values and secrets written to root-only env files on the server                |
 
 The image is built once and the same image runs in production. Only the public values the build reads (`NEXT_PUBLIC_*`, inlined into the browser bundle, and `S3_*` for the photo host in `next.config.ts`) are build arguments, passed by `deploy.yml` from the values infra exports, so they match the runtime values. Everything else is a placeholder in the build stage only and arrives when the container starts; the runtime stages do not inherit it, and `.dockerignore` keeps `.env` files out of the build.
 
@@ -145,8 +146,8 @@ A short list; [docs/features.md](docs/features.md) has the detail of each.
 ## Infrastructure and deployment
 
 - **`Dockerfile`** builds two images from one commit: the app (a Next.js standalone server) and a one-off migration job (`--target migrate`).
-- **`infra/`** is the AWS setup as a Pulumi program: a VPC with public, app and data tiers over two zones, ECS Fargate behind a load balancer and CloudFront, RDS Postgres in the data tier, a private S3 bucket for photos served through its own CloudFront address, Secrets Manager, and a monthly budget alert. [infra/README.md](infra/README.md) shows the topology, the cost, and how to apply and remove it.
-- **Deploy** is continuous delivery to production (`.github/workflows/deploy.yml`): when CI passes on `main`, the commit that passed is built, its migration runs first (and stops everything if it fails), the service rolls onto the new image, and the workflow checks the rollout really completed and the site answers. There are two environments, local and production. A repository variable, `DEPLOY_ENABLED`, switches it on and off so merges do not deploy to a stack that is not running. GitHub signs in to AWS either with a short-lived token for this repository and environment, or (where an organisation forbids that, as for this account) with the key of a deploy-only user kept as a secret.
+- **`infra/`** is the AWS setup as a Pulumi program: one ARM EC2 server running the app and Postgres as two containers behind CloudFront, a private S3 bucket for photos served through its own CloudFront address, an image registry, two alarms, and a monthly budget alert. [infra/README.md](infra/README.md) shows the topology, the cost, and how to apply and remove it.
+- **Deploy** is continuous delivery to production (`.github/workflows/deploy.yml`): when CI passes on `main`, the commit that passed is built, its migration runs first (and stops everything if it fails), the server restarts the app on the new image, and the workflow checks the site answers. There are two environments, local and production. A repository variable, `DEPLOY_ENABLED`, switches it on and off so merges do not deploy to a stack that is not running. GitHub signs in to AWS either with a short-lived token for this repository and environment, or (where an organisation forbids that, as for this account) with the key of a deploy-only user kept as a secret.
 - **Images and scans:** CI builds both images and scans them with Trivy, failing on a fixable high or critical advisory; the deploy attaches a CycloneDX list of each image's contents to its run; `.github/workflows/security.yml` runs CodeQL, a production dependency audit and a secret scan on pushes and weekly; every image reference carries a digest (`pnpm check:images`).
 - **The demo data** reaches the production database, which can only be reached from inside the network, through a second manual workflow (`.github/workflows/seed.yml`): it runs the app's own task once with the seed, which the image carries as a single bundled file.
 

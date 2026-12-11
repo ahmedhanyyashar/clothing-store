@@ -15,34 +15,34 @@ workflow.
                           |                           |
    VPC 10.0.0.0/16        |                           |
   +-----------------------|---------------------+     |
-  | public subnets    load balancer, NAT gateway|     |
-  |                       |                     |     |
-  | app subnets       Fargate tasks (the shop) -+-----+-- S3 bucket (private)
-  |                       |                     |
-  | data subnets      RDS Postgres              |
+  | public subnet   one EC2 server (t4g.micro)  |     |
+  |                   app container ------------+-----+-- S3 bucket (private)
+  |                   Postgres container        |
   +---------------------------------------------+
 ```
 
-Each tier accepts traffic only from the one in front of it. The load balancer
-takes web traffic from CloudFront's addresses and nowhere else; the shop's
-tasks take it from the load balancer; the database takes it from the tasks.
-The database has no route to the internet.
+The server takes web traffic from CloudFront's addresses and nowhere else. The
+database is a container on the same private Docker network and publishes no
+port. There is no way in for administration either: commands run through AWS
+Systems Manager. The server has an Elastic IP so that CloudFront's address for
+it does not change when the machine is restarted.
 
-| Folder        | What it holds                                                                                                                                                                                        |
-| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `network/`    | The VPC with its three tiers over two zones, and the security groups.                                                                                                                                |
-| `data/`       | The Postgres database, the private photo bucket, and the secrets.                                                                                                                                    |
-| `access/`     | The roles tasks run as, and the role GitHub Actions deploys with.                                                                                                                                    |
-| `compute/`    | The image registry, the cluster, the load balancer, the service, the migration.                                                                                                                      |
-| `edge/`       | CloudFront for the site (and a domain, if you have one) and for the photos.                                                                                                                          |
-| `operations/` | The upkeep schedule (every 30 minutes, and the nightly demo-data reload when `restoreSampleData` is on) and the alarms: payment mismatch, failed webhook, unsent email, refused refund, failed task. |
-| `budget.ts`   | A monthly spending alert by email.                                                                                                                                                                   |
+| Folder        | What it holds                                                                                                                                                                                                                                        |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `network/`    | The VPC with one public subnet, and the server's security group.                                                                                                                                                                                     |
+| `data/`       | The private photo bucket, and the secrets (kept in the stack's encrypted configuration and written to the server).                                                                                                                                   |
+| `access/`     | The role the server runs as, and the role or user GitHub Actions deploys with.                                                                                                                                                                       |
+| `compute/`    | The image registry, the server, and its Elastic IP.                                                                                                                                                                                                  |
+| `edge/`       | CloudFront for the site (and a domain, if you have one) and for the photos.                                                                                                                                                                          |
+| `operations/` | The alarms: `server-status` (the machine's checks failed) and `cpu-credits` (the CPU credits are nearly spent). The upkeep (every 30 minutes, and the nightly demo-data reload when `restoreSampleData` is on) runs as systemd timers on the server. |
+| `server/`     | `shop.sh`, the script the server runs to deploy and start the containers, and `measure-memory.sh`, which measures them.                                                                                                                              |
+| `budget.ts`   | A monthly spending alert by email.                                                                                                                                                                                                                   |
 
-Tasks get their S3 access from a role, so no AWS key is stored in the app. GitHub
+The server gets its S3 access from a role, so no AWS key is stored in the app. GitHub
 signs in to deploy in one of two ways (the `githubAuth` setting): a short-lived
 token that AWS trusts for this repository and environment only (`oidc`, no
 secret anywhere), or a dedicated user that can only push images and update this
-one service, whose access key is a GitHub secret (`key`). This account's
+server, whose access key is a GitHub secret (`key`). This account's
 organisation forbids the first, so it uses the second; its trade-off is in
 `access/github-deploy.ts`.
 
@@ -52,16 +52,38 @@ your own: a CloudFront certificate for one must be in `us-east-1`.
 
 ## What it costs
 
-With the stack running and no traffic, roughly: NAT gateway $32, load balancer
-$18, a small database $13, a small Fargate task $9, plus a few dollars for the
-rest, so about $70 to $80 a month at the default (small) size. The `highAvailability`
-setting (a NAT gateway per zone, a database in two zones, two tasks) roughly
-doubles it.
-These are estimates (prices differ a little by region); check the AWS pricing calculator. The budget
-alert emails you at 80% of `budgetUsd` (20 by default).
+With the stack running and no traffic, about **$12 a month** in `eu-north-1`:
+the server $6.28, its 20 GB disk $1.67, the public IPv4 address $3.65, and under
+$1 for the registry, the photo bucket and the two alarms. CloudFront stays in
+its free tier at demonstration traffic. [../docs/costs.md](../docs/costs.md) is
+the itemised estimate, made by the `tools cost` estimator from `pulumi preview
+--json`; the estimator cannot price the server or its disk, so those two lines
+are added from the AWS price list. The budget alert emails you at 80% of
+`budgetUsd` (20 by default).
 
 It is meant to be applied for a demonstration and then removed with
 `pulumi destroy`.
+
+## Does it fit in 1 GB?
+
+`server/measure-memory.sh` starts the two containers with the same script and
+limits the server uses, runs the app's pages and the upkeep against them, and
+adds the memory of the host. Measured: the app peaks at 184 MiB, the database
+at 53 MiB, the upkeep run at 113 MiB, and the host is taken as 250 MiB, which
+is 599 of the 900 MiB a `t4g.micro` leaves. The containers run as amd64 images
+in that measurement and the host figure is an assumption, not a measurement; a
+1 GB swap file on the server is a margin for a moment of pressure.
+
+**Choices that matter.**
+
+- The server's image and start-up script are applied only when it is created
+  (`ignoreChanges`): the database lives on the root disk, so a changed script
+  or newer image must not replace the machine. A changed secret therefore
+  reaches the server by hand, as [../docs/runbooks.md](../docs/runbooks.md)
+  shows (Rotate a secret).
+- There are no managed backups; the runbook shows how to take a snapshot or a
+  dump.
+- A deploy restarts the app, so the site is down for a few seconds.
 
 ## Where the state lives
 
@@ -119,15 +141,15 @@ pulumi preview                    # read what it will create
 pulumi up
 ```
 
-The first apply takes about 15 minutes, mostly the database and CloudFront.
+The first apply takes about 10 minutes, mostly CloudFront. The server then
+starts, installs Docker and waits for the first deploy to bring the images.
 
 ## After the first apply
 
 1. **Copy the outputs into a GitHub environment.** In the repository settings,
    create an environment named `production` and add these as
    _variables_ (none is secret). `pulumi stack output NAME` prints each:
-   `ECR_REPOSITORY_URL`, `ECS_CLUSTER`, `ECS_SERVICE`,
-   `MIGRATION_TASK_DEFINITION`, `SUBNET_IDS`, `SECURITY_GROUP_ID`, `APP_URL`,
+   `ECR_REPOSITORY_URL`, `INSTANCE_ID`, `APP_URL`,
    `S3_BUCKET`, `S3_PUBLIC_URL`, and also `AWS_REGION` (`eu-north-1`). With
    `githubAuth: key`, add the deploy user's key as two _secrets_ of the same
    environment (`pulumi stack output AWS_ACCESS_KEY_ID --show-secrets`, and the
@@ -145,17 +167,21 @@ The first apply takes about 15 minutes, mostly the database and CloudFront.
    Variables) and run the _Deploy_ workflow once from the Actions tab.
 4. **From then on it is continuous delivery.** Whenever CI passes on `main`, the
    _Deploy_ workflow deploys that exact commit: it builds the app image and the
-   migration image, runs the migration (and stops if it fails, leaving the
-   running version alone), rolls the service onto the new image, checks that
-   the rollout completed (ECS rolls a version that never becomes healthy back by
-   itself), and checks `APP_URL/api/ready`. A migration therefore has to work
+   migration image, pushes them, and tells the server (through Systems Manager)
+   to run `shop.sh deploy`: the server pulls both, runs the migration (and
+   stops if it fails, leaving the running version alone), restarts the app on
+   the new image, and the workflow checks `APP_URL/api/ready`. The workflow
+   waits for the server's command with `aws ssm wait command-executed`, which
+   polls for about three minutes; a deploy that takes longer is reported as
+   failed while it may still be running, so look at the command's output
+   before rerunning it. A migration therefore has to work
    with the version still running: add a column in one release, use it in the
    next, drop the old one after that.
 5. **Before you destroy the stack, set `DEPLOY_ENABLED` to anything but
    `true`**, or every merge will try to deploy to something that is gone.
 6. **Fill the shop** with the demo data, if you want it: run the _Seed the demo
    data_ workflow once from the Actions tab. The database cannot be reached from
-   outside, so it runs the app's own task once inside the network with a different
+   outside, so it runs the app's own image once on the server with a different
    command (the bundled `seed.mjs`). It **replaces all products**, so run it
    before adding real ones, and it makes the demo accounts the sign-in page's
    buttons use.
@@ -175,7 +201,7 @@ pulumi config set aws:region eu-north-1
 pulumi config set aws:skipCredentialsValidation true
 pulumi config set aws:skipMetadataApiCheck true
 pulumi config set aws:skipRequestingAccountId true
-pulumi config set emulator true      # the emulator has no CloudFront address list
+pulumi config set emulator true      # the emulator has no CloudFront address list or image parameter
 pulumi config set environment local
 pulumi config set githubRepo owner/name
 pulumi config set emailFrom no-reply@example.com
