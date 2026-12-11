@@ -325,7 +325,7 @@ Each requirement has an ID, a priority and acceptance criteria that a test can c
 
 **(M)** Mail and payment-provider outages never lose an order or a refund; failed work is recorded and can be retried.
 
-**(M)** Database changes ship as versioned migrations that run before the new version takes traffic, with automatic rollback if the new version is unhealthy.
+**(M)** Database changes ship as versioned migrations that run before the new version takes traffic, and a bad release is rolled back by hand to the previous image.
 
 ### Operations
 
