@@ -1,0 +1,13 @@
+# Who must look at changes to the parts where a mistake costs money, exposes
+# data or cannot be undone. A pull request that touches one of these paths asks
+# the owner for review.
+
+/src/features/auth/         @ahmedhanyyashar
+/src/features/payments/     @ahmedhanyyashar
+/src/features/orders/       @ahmedhanyyashar
+/src/features/admin/        @ahmedhanyyashar
+/src/proxy.ts               @ahmedhanyyashar
+/src/lib/csp.ts             @ahmedhanyyashar
+/prisma/                    @ahmedhanyyashar
+/infra/                     @ahmedhanyyashar
+/.github/                   @ahmedhanyyashar

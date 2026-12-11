@@ -16,6 +16,8 @@ export default defineConfig({
     },
   },
   test: {
+    // jsdom workers are heavy; four are enough
+    maxWorkers: 4,
     projects: [
       {
         // fast and isolated, needs nothing running: part of `pnpm test`
