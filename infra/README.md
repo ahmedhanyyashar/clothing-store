@@ -71,7 +71,9 @@ adds the memory of the host. Measured: the app peaks at 184 MiB, the database
 at 53 MiB, the upkeep run at 113 MiB, and the host is taken as 250 MiB, which
 is 599 of the 900 MiB a `t4g.micro` leaves. The containers run as amd64 images
 in that measurement and the host figure is an assumption, not a measurement; a
-1 GB swap file on the server is a margin for a moment of pressure.
+1 GB swap file on the server is a margin for a moment of pressure. The
+deploy workflow builds the images on an arm64 runner, so the server runs arm64
+images.
 
 **Choices that matter.**
 
