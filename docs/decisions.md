@@ -266,3 +266,9 @@ The end-to-end suite runs desktop Chromium with four workers locally. In CI it a
 
 `logger` replaces anything shaped like an email address with `[email]` in the line it writes.
 **Reason.** Errors from the mail server and the database can quote the address they failed on, and one rule at the single place logs are written covers every call site.
+
+## 54. Backups are manual and rollback is by hand
+
+The one-server stack has no automatic rollback and no scheduled snapshot. A bad release is rolled back by making the previous image the live one, and the database is backed up by hand before a risky change (`docs/runbooks.md`).
+**Reason.** A demonstration shop has little data and few releases, so a scheduled snapshot and a health-based automatic rollback would add parts and cost that nothing yet needs.
+**Trigger.** Add a scheduled snapshot before the first real demo.
