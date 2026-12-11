@@ -52,4 +52,14 @@ describe("environment files", () => {
     expect(required.length).toBeGreaterThan(5)
     expect(unwired).toEqual([])
   })
+
+  it("production writes the optional Google and mail variables only when set", () => {
+    const server = read("infra/compute/server.ts")
+    for (const key of [
+      "GOOGLE_CLIENT_ID",
+      "GOOGLE_CLIENT_SECRET",
+      "SMTP_URL",
+    ])
+      expect(server).toContain(`optionalLine("${key}"`)
+  })
 })

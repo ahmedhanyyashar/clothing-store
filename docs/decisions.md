@@ -64,7 +64,7 @@ Prettier's import-sorting plugin orders imports and ESLint's `import/order` is o
 
 ## 13. Email is sent over SMTP
 
-`sendEmail` delivers through an SMTP connection URL: a local mail catcher in development and the chosen provider in production. Templates are typed functions that return subject, HTML and text. A message the server refuses is kept in an outbox table and tried again by `pnpm email:retry`, up to 8 attempts, after which it stays for a person to look at.
+`sendEmail` delivers through an SMTP connection URL: a local mail catcher in development and the chosen provider in production. Templates are typed functions that return subject, HTML and text. A message the server refuses is kept in an outbox table and tried again by `pnpm email:retry`, up to 8 attempts, after which it stays for a person to look at. `SMTP_URL` is optional: without it every message is kept in the outbox as unsent, one warning is logged at the first call, and nothing is retried.
 **Reason.** Every provider accepts SMTP, so changing provider is configuration, and plain functions need no templating dependency. The outbox means a mail outage loses no notice. SMTP does not report bounces.
 
 ## 14. A verified email address is required before sign-in

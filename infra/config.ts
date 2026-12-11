@@ -29,9 +29,8 @@ export const restoreSampleData =
 export const githubRepo = config.require("githubRepo")
 
 export const emailFrom = config.require("emailFrom")
-export const googleClientId = config.require(
-  "googleClientId"
-)
+/** Optional: Google sign-in exists only when this and googleClientSecret are set. */
+export const googleClientId = config.get("googleClientId")
 
 /**
  * How GitHub Actions signs in to AWS to deploy: "oidc" (a short-lived token, no

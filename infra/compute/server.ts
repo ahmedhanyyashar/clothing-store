@@ -51,21 +51,28 @@ const shopScript = fs
   )
   .toString("base64")
 
+// A line for a value that may be unset: left out entirely when it is.
+function optionalLine(
+  name: string,
+  value: pulumi.Input<string> | undefined
+) {
+  return pulumi
+    .output(value)
+    .apply((v) => (v ? `${name}=${v}\n` : ""))
+}
+
 // The files the script reads. Only root can read them.
 const appEnvironment = pulumi.interpolate`NODE_ENV=production
 DATABASE_URL=${databaseUrl}
 NEXT_PUBLIC_APP_URL=${appUrl}
 EMAIL_FROM=${emailFrom}
-GOOGLE_CLIENT_ID=${googleClientId}
-S3_REGION=${aws.config.region}
+${optionalLine("GOOGLE_CLIENT_ID", googleClientId)}S3_REGION=${aws.config.region}
 S3_BUCKET=${photosBucket.bucket}
 S3_PUBLIC_URL=${photosUrl}
 BETTER_AUTH_SECRET=${betterAuthSecret}
-GOOGLE_CLIENT_SECRET=${googleClientSecret}
-STRIPE_SECRET_KEY=${stripeSecretKey}
+${optionalLine("GOOGLE_CLIENT_SECRET", googleClientSecret)}STRIPE_SECRET_KEY=${stripeSecretKey}
 STRIPE_WEBHOOK_SECRET=${stripeWebhookSecret}
-SMTP_URL=${smtpUrl}
-`
+${optionalLine("SMTP_URL", smtpUrl)}`
 
 const databaseEnvironment = pulumi.interpolate`POSTGRES_USER=postgres
 POSTGRES_PASSWORD=${databasePassword.result}

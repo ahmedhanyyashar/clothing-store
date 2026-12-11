@@ -7,17 +7,20 @@ import { z } from "zod"
 export const env = createEnv({
   server: {
     DATABASE_URL: z.url(),
-    // SMTP connection URL, e.g. smtp://user:pass@host:587
-    SMTP_URL: z.url(),
+    // SMTP connection URL, e.g. smtp://user:pass@host:587. Without it no mail
+    // is sent: messages are kept in the outbox, and an email sign-up needs no
+    // confirmed address.
+    SMTP_URL: z.url().optional(),
     // sender address for transactional email
     EMAIL_FROM: z.email(),
     // signs and encrypts sessions and tokens: generate with `openssl rand -base64 32`
     BETTER_AUTH_SECRET: z.string().min(32),
-    // Google sign-in is part of the product, so both values are required
+    // Google sign-in exists only when both values are set
     GOOGLE_CLIENT_ID: z
       .string()
-      .endsWith(".apps.googleusercontent.com"),
-    GOOGLE_CLIENT_SECRET: z.string().min(1),
+      .endsWith(".apps.googleusercontent.com")
+      .optional(),
+    GOOGLE_CLIENT_SECRET: z.string().min(1).optional(),
     // Stripe: a secret API key, and the signing secret of the webhook endpoint
     STRIPE_SECRET_KEY: z.string().startsWith("sk_"),
     STRIPE_WEBHOOK_SECRET: z.string().startsWith("whsec_"),

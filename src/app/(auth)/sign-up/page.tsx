@@ -8,6 +8,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
+import { env } from "@/env"
+import { authFeatures } from "@/features/auth/features"
 import { getSafeRedirect } from "@/lib/utils"
 
 import { SignUpForm } from "./form"
@@ -22,18 +24,23 @@ export default async function SignUpPage({
   searchParams: Promise<{ redirect?: string }>
 }) {
   const { redirect } = await searchParams
+  const { google, mail } = authFeatures(env)
 
   return (
     <Card className="w-full max-w-md">
       <CardHeader>
         <CardTitle>Create an account</CardTitle>
         <CardDescription>
-          We will email you a link to confirm your address.
+          {mail
+            ? "We will email you a link to confirm your address."
+            : "Choose a password to create your account."}
         </CardDescription>
       </CardHeader>
       <CardContent>
         <SignUpForm
           redirectTo={getSafeRedirect(redirect)}
+          google={google}
+          verifyEmail={mail}
         />
         <p className="mt-6 text-center text-sm text-muted-foreground">
           Already have an account?{" "}

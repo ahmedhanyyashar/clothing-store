@@ -106,11 +106,11 @@ The image is built once and the same image runs in production. Only the public v
 | `NEXT_PUBLIC_POSTHOG_HOST`     | no       | no     | build argument            | Where PostHog events go; defaults to the EU region              |
 | `NEXT_PUBLIC_POSTHOG_REPLAY`   | no       | no     | build argument            | `1` records sessions with all text and inputs masked            |
 | `DATABASE_URL`                 | yes      | yes    | secret                    | PostgreSQL connection                                           |
-| `SMTP_URL`                     | yes      | yes    | secret                    | Outgoing email                                                  |
+| `SMTP_URL`                     | no       | yes    | secret, or unset          | Outgoing email; without it mail is kept unsent in the outbox    |
 | `EMAIL_FROM`                   | yes      | no     | plain                     | Sender address                                                  |
 | `BETTER_AUTH_SECRET`           | yes      | yes    | secret                    | Signs and encrypts sessions and tokens (32+ characters)         |
-| `GOOGLE_CLIENT_ID`             | yes      | no     | plain                     | Google sign-in                                                  |
-| `GOOGLE_CLIENT_SECRET`         | yes      | yes    | secret                    | Google sign-in                                                  |
+| `GOOGLE_CLIENT_ID`             | no       | no     | plain, or unset           | Google sign-in; the button shows only when both are set         |
+| `GOOGLE_CLIENT_SECRET`         | no       | yes    | secret, or unset          | See above                                                       |
 | `STRIPE_SECRET_KEY`            | yes      | yes    | secret                    | Stripe API key                                                  |
 | `STRIPE_WEBHOOK_SECRET`        | yes      | yes    | secret                    | Verifies Stripe webhook signatures                              |
 | `STRIPE_API_URL`               | no       | no     | unset                     | Points at `stripe-mock` instead of Stripe (tests)               |

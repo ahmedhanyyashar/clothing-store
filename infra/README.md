@@ -125,11 +125,23 @@ form, and only the stack's key can read it:
 
 ```bash
 pulumi config set --secret betterAuthSecret "$(openssl rand -base64 32)"
-pulumi config set --secret googleClientSecret <from the Google console>
 pulumi config set --secret stripeSecretKey <sk_test_... from Stripe>
 pulumi config set --secret stripeWebhookSecret <whsec_... see below>
+```
+
+The shop needs only these and Stripe. Two more settings are optional:
+
+```bash
+pulumi config set googleClientId <from the Google console>
+pulumi config set --secret googleClientSecret <from the Google console>
 pulumi config set --secret smtpUrl "smtps://USER:PASSWORD@email-smtp.eu-north-1.amazonaws.com"
 ```
+
+- Without `googleClientId` and `googleClientSecret` (both are needed), there is
+  no "Continue with Google" button and sign-in is by email and password.
+- Without `smtpUrl`, the shop sends no mail. Messages are kept in the outbox as
+  unsent, and an email sign-up needs no confirmed address. Set it later and the
+  next deploy turns confirmation on.
 
 The email address in `emailFrom` must be verified in Amazon SES, and the SMTP
 user and password are SES SMTP credentials. Check what your AWS plan allows
@@ -204,9 +216,8 @@ pulumi config set emulator true      # the emulator has no CloudFront address li
 pulumi config set environment local
 pulumi config set githubRepo owner/name
 pulumi config set emailFrom no-reply@example.com
-pulumi config set googleClientId x.apps.googleusercontent.com
 pulumi config set alertEmail me@example.com
-for s in betterAuthSecret googleClientSecret stripeSecretKey stripeWebhookSecret smtpUrl; do
+for s in betterAuthSecret stripeSecretKey stripeWebhookSecret; do
   pulumi config set --secret $s placeholder; done
 pulumi preview
 ```

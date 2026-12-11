@@ -21,7 +21,8 @@ export const databaseUrl = pulumi.interpolate`postgresql://postgres:${databasePa
 export const betterAuthSecret = config.requireSecret(
   "betterAuthSecret"
 )
-export const googleClientSecret = config.requireSecret(
+// optional: Google sign-in exists only when this and googleClientId are set
+export const googleClientSecret = config.getSecret(
   "googleClientSecret"
 )
 export const stripeSecretKey = config.requireSecret(
@@ -30,5 +31,6 @@ export const stripeSecretKey = config.requireSecret(
 export const stripeWebhookSecret = config.requireSecret(
   "stripeWebhookSecret"
 )
-// an SMTP URL such as smtps://user:password@email-smtp.eu-north-1.amazonaws.com
-export const smtpUrl = config.requireSecret("smtpUrl")
+// optional; without it the app sends no mail. An SMTP URL such as
+// smtps://user:password@email-smtp.eu-north-1.amazonaws.com
+export const smtpUrl = config.getSecret("smtpUrl")
