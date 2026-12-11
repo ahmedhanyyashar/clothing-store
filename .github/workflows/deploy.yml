@@ -51,7 +51,8 @@ jobs:
       ((github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' &&
         needs.changes.outputs.code == 'true') ||
        (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'))
-    runs-on: ubuntu-latest
+    # The server is an arm64 instance, so the images are built on an arm64 runner.
+    runs-on: ubuntu-24.04-arm
     timeout-minutes: 45
     # Settings are variables of the GitHub environment (none is secret). They
     # are the outputs of the infrastructure stack: see infra/README.md.
