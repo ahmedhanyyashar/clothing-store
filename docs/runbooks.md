@@ -1,23 +1,46 @@
 # Runbooks
 
-What to do when an alert arrives or a routine job is due. Every alert is an email to the address in the stack's `alertEmail` setting; each names the runbook that answers it. The commands assume the AWS CLI is signed in to the production account and that the values in the Deploy workflow's `production` environment (`ECS_CLUSTER`, `ECS_SERVICE`, `ECR_REPOSITORY_URL`, `APP_URL`) are in the shell.
+What to do when an alert arrives or a routine job is due. Every alert is an email to the address in the stack's `alertEmail` setting; each names the runbook that answers it. The commands assume the AWS CLI is signed in to the production account and that the values in the Deploy workflow's `production` environment (`INSTANCE_ID`, `ECR_REPOSITORY_URL`, `APP_URL`) are in the shell.
+
+The shop runs on one server, and commands on it go through AWS Systems Manager, so no port is open for them. This function runs a command there and prints its output (the wait polls for about three minutes; a slow command needs a longer wait or a second look with `get-command-invocation`):
+
+```bash
+on_server() {
+  id=$(aws ssm send-command --instance-ids "$INSTANCE_ID" --document-name AWS-RunShellScript \
+    --parameters "commands=[\"$1\"]" --query Command.CommandId --output text)
+  aws ssm wait command-executed --command-id "$id" --instance-id "$INSTANCE_ID"
+  aws ssm get-command-invocation --command-id "$id" --instance-id "$INSTANCE_ID" \
+    --query '[Status,StandardOutputContent,StandardErrorContent]' --output text
+}
+```
+
+The app writes its log to its container, kept on the server (10 MB, three files): `on_server "docker logs --since 1h shop-app"`. There is no log service.
 
 ## Alerts
 
-| Alert (CloudWatch alarm)                            | Meaning                                                                                 | Runbook                                                               |
-| --------------------------------------------------- | --------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| `payment-mismatch`                                  | A payment's amount, currency or order did not match; the shop did not confirm it.       | [A payment did not match](#a-payment-did-not-match)                   |
-| `webhook-failed`                                    | The payment webhook answered with an error, so Stripe is delivering the event again.    | [A webhook failed](#a-webhook-failed)                                 |
-| `email-gave-up`                                     | A message was tried the most times allowed and is still unsent.                         | [An email gave up](#an-email-gave-up)                                 |
-| `refund-failed`                                     | A cancelled order is paid and Stripe refused to refund it.                              | [A refund is owed](#a-refund-is-owed)                                 |
-| `maintenance-failed`, `task-failed`                 | A step of the scheduled upkeep threw, or any task of the cluster stopped with an error. | [A task failed](#a-task-failed)                                       |
-| Budget (80% of the limit, or a forecast above 100%) | The month's cost is heading past `budgetUsd`.                                           | Look at Cost Explorer; destroy a forgotten stack, or raise the limit. |
+| Alert (CloudWatch alarm)                            | Meaning                                                                                      | Runbook                                                               |
+| --------------------------------------------------- | -------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| `server-status`                                     | The server's own status checks failed for ten minutes: the machine or its network is broken. | [The server is down](#the-server-is-down)                             |
+| `cpu-credits`                                       | The server's CPU credits are nearly spent, so it is held to a fraction of its speed.         | [The server is slow](#the-server-is-slow)                             |
+| Budget (80% of the limit, or a forecast above 100%) | The month's cost is heading past `budgetUsd`.                                                | Look at Cost Explorer; destroy a forgotten stack, or raise the limit. |
+
+Payment, webhook, email, refund and upkeep problems send no email; they are found in the log, and the sections [A payment did not match](#a-payment-did-not-match), [A webhook failed](#a-webhook-failed), [An email gave up](#an-email-gave-up), [A refund is owed](#a-refund-is-owed) and [An upkeep step failed](#an-upkeep-step-failed) say what to look for.
+
+## The server is down
+
+1. Look at the instance's status in the EC2 console. If the system check failed, stop and start the instance (a reboot does not move it to new hardware). The address is an Elastic IP, so CloudFront keeps reaching it.
+2. The containers restart with Docker. Check `on_server "docker ps"` shows `shop-app` and `shop-database`, and that `$APP_URL/api/ready` answers.
+3. If the disk is lost, restore it from a snapshot (see [Back up and restore the database](#back-up-and-restore-the-database)).
+
+## The server is slow
+
+Spent CPU credits mean the load is steady, not a burst. Read `on_server "docker stats --no-stream"` and the log for the cause (a crawler, a stuck upkeep run). The instance can be changed to a larger type in the stack (`t4g.small` has twice the memory); the data stays on its disk.
 
 ## Deploy
 
 A push to `main` that passes CI deploys by itself (the Deploy workflow), when the `DEPLOY_ENABLED` variable is `true`. By hand: Actions, Deploy, Run workflow on `main`.
 
-The workflow builds the app image and the migration image from the commit, runs the migration as a one-off task, rolls the service onto the new image, waits for ECS to report the rollout `COMPLETED`, and then calls `/api/ready` on the live site. If the new tasks never become healthy, ECS's circuit breaker rolls back to the previous image by itself and the workflow fails.
+The workflow builds the app image and the migration image from the commit, pushes both to the registry, and tells the server to deploy (`/opt/shop/shop.sh deploy`): it pulls both images, runs the migration, and only if that succeeds restarts the app on the new image. The workflow then calls `/api/ready` on the live site. If the migration fails, nothing is restarted, the running version carries on and the workflow fails. The restart takes the site down for a few seconds.
 
 Migrations run before the new code starts and are never undone, so each one must work with the version that is still running: add a column first and use it in a later release; remove a column only after no running code reads it.
 
@@ -30,38 +53,39 @@ good=<the commit SHA of the last good release>
 repo=$(basename "$ECR_REPOSITORY_URL")
 manifest=$(aws ecr batch-get-image --repository-name "$repo" --image-ids imageTag="$good" --query 'images[0].imageManifest' --output text)
 aws ecr put-image --repository-name "$repo" --image-tag latest --image-manifest "$manifest"
-aws ecs update-service --cluster "$ECS_CLUSTER" --service "$ECS_SERVICE" --force-new-deployment
-aws ecs wait services-stable --cluster "$ECS_CLUSTER" --services "$ECS_SERVICE"
+on_server "/opt/shop/shop.sh deploy"
 curl --fail "$APP_URL/api/ready"
 ```
 
 Then revert the change on `main` so the next deploy does not bring it back. The scheduled upkeep runs the image tagged `latest`, so it rolls back with the shop.
 
-## Restore the database
+## Back up and restore the database
 
-Automated backups are kept for seven days, and the database can be restored to any moment in that time. A restore always goes into a new instance, so the damaged one is still there to compare with.
+The database is a container on the server's disk, and nothing backs it up by itself. Before a risky change, and now and then, take one of two copies by hand.
+
+A snapshot of the whole disk (the volume id is on the instance in the EC2 console):
 
 ```bash
-aws rds restore-db-instance-to-point-in-time \
-  --source-db-instance-identifier clothing-store-db-production \
-  --target-db-instance-identifier clothing-store-db-production-restore \
-  --restore-time 2026-01-01T12:00:00Z \
-  --db-subnet-group-name clothing-store-db-production \
-  --vpc-security-group-ids <the database security group> \
-  --no-publicly-accessible
-aws rds wait db-instance-available --db-instance-identifier clothing-store-db-production-restore
+aws ec2 create-snapshot --volume-id <the server's root volume> --description "shop before <change>"
 ```
 
-1. Check the restored data from inside the network with a one-off task that runs a query against the new instance's address.
-2. Put the new instance's address in the `DATABASE_URL` secret, then force a new deployment of the service.
-3. Check `/api/ready` and an order page.
-4. Keep the damaged instance until the shop is confirmed healthy, then delete it, and bring the stack's state back in line (`pulumi refresh`, then rename or import as needed).
+Or a dump of the database, which lies on the same disk until you copy it off (`aws ssm start-session` gives a shell for that):
 
-Payments made after the restore moment are in Stripe but not in the database. Settle them by replaying the events from Stripe's dashboard (see [A webhook failed](#a-webhook-failed)); the handler ignores an event it has already stored.
+```bash
+on_server "docker exec shop-database pg_dump -U postgres -Fc -d clothing_store -f /tmp/shop.dump"
+on_server "docker exec shop-database pg_restore -U postgres --clean --if-exists --no-owner -d clothing_store /tmp/shop.dump"
+```
+
+The second command restores it into the running database. To restore a snapshot, create a volume from it, stop the instance, swap it in as the root volume and start the instance; the containers come back with their data.
+
+1. Check `/api/ready` and an order page.
+2. Keep the damaged volume until the shop is confirmed healthy, then delete it.
+
+Payments made after the copy was taken are in Stripe but not in the database. Settle them by replaying the events from Stripe's dashboard (see [A webhook failed](#a-webhook-failed)); the handler ignores an event it has already stored.
 
 ### Restore drill
 
-Carried out on 2026-12-10 with PostgreSQL 16 containers (the engine the database runs). It shows that a dump of a migrated and seeded database restores into an empty instance with the same data and that the migrations see nothing left to apply. The point-in-time restore above runs against the real instance and is rehearsed with the release checklist.
+Carried out on 2026-12-10 with PostgreSQL 16 containers (the engine the database runs). It shows that a dump of a migrated and seeded database restores into an empty instance with the same data and that the migrations see nothing left to apply. The restore on the server above is rehearsed with the release checklist.
 
 1. Start two empty instances: `docker run -d --name drill-src -e POSTGRES_PASSWORD=pw -e POSTGRES_DB=shop -p 55441:5432 postgres:16-alpine`, and the same as `drill-new` on port 55442 with `POSTGRES_DB=postgres`.
 2. Against the first, run `pnpm db:deploy` and `pnpm db:seed` with `DATABASE_URL=postgresql://postgres:pw@localhost:55441/shop`.
@@ -106,36 +130,37 @@ A cancelled order whose payment is still `PAID` is a refund owed. The admin orde
 2. If Stripe refuses, the log line `order <number>: refund failed` carries the reason. A payment already refunded or disputed in Stripe's dashboard is settled there; one past the refund window is refunded to the customer another way.
 3. Cancel nothing else on the order while the refund is owed.
 
-## A task failed
+## An upkeep step failed
 
-`maintenance step failed: <step>` names the step; a task that stopped without it (`task-failed`) is found in the cluster's stopped tasks.
+The upkeep runs on the server every 30 minutes as a systemd timer. `maintenance step failed: <step>` in its log names the step.
 
 ```bash
-aws logs tail /ecs/clothing-store-app-production --since 1h --filter-pattern '"maintenance"'
-aws ecs list-tasks --cluster "$ECS_CLUSTER" --desired-status STOPPED
+on_server "journalctl -u shop-maintenance --since '2 hours ago' --no-pager | tail -50"
 ```
 
-The steps do not depend on each other, so a failing step does not stop the others, and each runs again on the next schedule. Run the whole upkeep by hand with `pnpm maintenance` against the right `DATABASE_URL`, or as a one-off task with the command `node maintenance.mjs`.
+The steps do not depend on each other, so a failing step does not stop the others, and each runs again on the next schedule. Run the whole upkeep by hand with `pnpm maintenance` against the right `DATABASE_URL`, or on the server with `on_server "/opt/shop/shop.sh task node maintenance.mjs"`.
 
 ## Rotate a secret
 
-Secrets are Pulumi configuration, stored in Secrets Manager. Change one and roll the service:
+Secrets are Pulumi configuration, written to root-only files on the server (`/opt/shop/app.env`, `database.env`). The server's start-up script runs once, when the machine is created, and is not replaced when it changes, because the database lives on the same disk. So a changed secret reaches the server by hand: set it in Pulumi (so the stack knows it), put it in the file, and restart the app:
 
 ```bash
 cd infra
 pulumi config set --secret <name>        # for example stripeSecretKey
-pulumi up
-aws ecs update-service --cluster "$ECS_CLUSTER" --service "$ECS_SERVICE" --force-new-deployment
+pulumi up                                # records the change; the server is left alone
+on_server "sed -i 's|^STRIPE_SECRET_KEY=.*|STRIPE_SECRET_KEY=<the new value>|' /opt/shop/app.env && /opt/shop/shop.sh start"
 ```
 
-| Secret                | Before and after                                                                                                                          |
-| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `stripeSecretKey`     | Create the new key in Stripe, set it, deploy, then delete the old key.                                                                    |
-| `stripeWebhookSecret` | Roll the endpoint's signing secret in Stripe (which keeps the old one valid for a while), set the new one, deploy.                        |
-| `betterAuthSecret`    | Signs every user out, because sessions are signed with it. Do it outside busy hours.                                                      |
-| `googleClientSecret`  | Add a new secret in Google's console, set it, deploy, then delete the old one.                                                            |
-| `smtpUrl`             | Change the credentials at the mail provider, set the new URL, deploy.                                                                     |
-| The database password | Generated by the stack. `pulumi up --replace` on the password resource changes it, and the `DATABASE_URL` secret follows in the same run. |
+(`shop.sh start` leaves the database running and recreates the app container, so it reads the new value. For the database secrets, restart the database too: `docker rm -f shop-database` first.)
+
+| Secret                | Before and after                                                                                                                                                          |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `stripeSecretKey`     | Create the new key in Stripe, set it, deploy, then delete the old key.                                                                                                    |
+| `stripeWebhookSecret` | Roll the endpoint's signing secret in Stripe (which keeps the old one valid for a while), set the new one, deploy.                                                        |
+| `betterAuthSecret`    | Signs every user out, because sessions are signed with it. Do it outside busy hours.                                                                                      |
+| `googleClientSecret`  | Add a new secret in Google's console, set it, deploy, then delete the old one.                                                                                            |
+| `smtpUrl`             | Change the credentials at the mail provider, set the new URL, deploy.                                                                                                     |
+| The database password | Generated by the stack and stored inside the database's own files too. Change it with `ALTER USER` in the database, then in both env files, then restart both containers. |
 
 ## Release checklist
 
@@ -144,13 +169,13 @@ Before the first release, and after any change to payments:
 1. A full deploy succeeds, and so does a rollback (see above).
 2. The provider suite passes against Stripe's test mode (`pnpm test:provider`, run weekly by the Provider checks workflow).
 3. One card payment goes through Stripe's hosted page, which asks a bot check and so cannot be driven by a test. Run a copy of the app with `STRIPE_API_URL` unset and the Stripe CLI forwarding events (`stripe listen --forward-to localhost:3000/api/webhooks/stripe`, whose printed secret becomes `STRIPE_WEBHOOK_SECRET`). Check out by card, pay with test card `4242 4242 4242 4242`, and confirm the order page shows paid and the confirmation email arrives.
-4. A restore into a new instance succeeds and the shop runs against it.
-5. The alerts reach the alert address: stop a copy of the upkeep with a bad `DATABASE_URL` and wait for the `task-failed` email.
+4. A snapshot or dump restore succeeds and the shop runs against it.
+5. The alerts reach the alert address: confirm the subscription to the alert topic and set one alarm to the alarm state with `aws cloudwatch set-alarm-state --alarm-name <name> --state-value ALARM --state-reason test`.
 6. A load test of browsing gives a baseline: `k6 run -e BASE_URL=<the site> scripts/load/browse.js` against a copy of the stack, with the result and the stack's size written beside the release. `pnpm tsx --env-file=.env scripts/load/checkout.ts 300 10` does the same for checkout (orders placed, how many at once).
 
 ### Load baseline
 
-Taken on 2026-12-10 on the development stack, not on the production one: one Windows machine with 24 logical processors, the production build served by `pnpm start` (one Node process), PostgreSQL 16 in a Docker container on the same machine, the sample catalog (14 products, 13 accounts, 72 orders), and the payment, mail and photo services stubbed. There is no network between the load generator and the app and no CDN or load balancer in front, so these figures show the application's own cost and say nothing about the production stack's capacity. Repeat the run against a copy of the production stack before relying on them.
+Taken on 2026-12-10 on the development stack, not on the production one: one Windows machine with 24 logical processors, the production build served by `pnpm start` (one Node process), PostgreSQL 16 in a Docker container on the same machine, the sample catalog (14 products, 13 accounts, 72 orders), and the payment, mail and photo services stubbed. There is no network between the load generator and the app and no CDN in front, so these figures show the application's own cost and say nothing about the production stack's capacity. Repeat the run against a copy of the production stack before relying on them.
 
 | Run                                                                                       | Result                                                                                                                            |
 | ----------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |

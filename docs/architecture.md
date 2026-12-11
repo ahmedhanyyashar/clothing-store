@@ -36,14 +36,15 @@ flowchart TB
   browser["Browser<br/>React pages, cart in local storage"]
   subgraph aws["AWS"]
     cdn["CDN (site and photos)"]
-    lb[Load balancer]
-    app["Application server<br/>pages, server actions, route handlers"]
-    db[("PostgreSQL")]
+    subgraph server["One server"]
+      app["Application container<br/>pages, server actions, route handlers"]
+      db[("PostgreSQL container")]
+    end
     bucket[("Photo bucket")]
   end
   stripe[(Payment provider)]
 
-  browser --> cdn --> lb --> app
+  browser --> cdn --> app
   app --> db
   app -->|signed upload form, deletes| bucket
   browser -->|photo upload, signed form| bucket
@@ -51,13 +52,13 @@ flowchart TB
   app <--> stripe
 ```
 
-| Container                 | Responsibility                                                                                                                    |
-| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| **Browser**               | Renders pages, holds the cart (product, size, quantity only), validates forms for convenience, uploads photos straight to storage |
-| **Application server**    | One deployable. Renders pages, runs server actions and route handlers, enforces every rule, talks to the other containers         |
-| **PostgreSQL**            | The only store of business data: products, stock, orders, accounts, audit. Source of truth                                        |
-| **Photo bucket**          | Product photo files, private, served through the CDN                                                                              |
-| **CDN and load balancer** | Terminate HTTPS, the only way in; the load balancer accepts traffic only from the CDN                                             |
+| Container              | Responsibility                                                                                                                    |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| **Browser**            | Renders pages, holds the cart (product, size, quantity only), validates forms for convenience, uploads photos straight to storage |
+| **Application server** | One deployable. Renders pages, runs server actions and route handlers, enforces every rule, talks to the other containers         |
+| **PostgreSQL**         | The only store of business data: products, stock, orders, accounts, audit. Source of truth                                        |
+| **Photo bucket**       | Product photo files, private, served through the CDN                                                                              |
+| **CDN**                | Terminates HTTPS, the only way in; the server accepts web traffic only from the CDN                                               |
 
 Nothing the browser holds is trusted. Prices, stock, totals, roles and payment state are decided on the server from the database every time.
 
@@ -103,9 +104,9 @@ flowchart LR
   ci -->|merge to main| build["Build image per commit"]
   build --> registry[Image registry]
   registry --> migrate["Run database migrations"]
-  migrate --> rollout["Roll out new version"]
-  rollout -->|unhealthy| rollback[Automatic rollback]
-  rollout -->|healthy| live([Live])
+  migrate -->|fails| kept([Running version kept])
+  migrate -->|succeeds| rollout["Restart the app on the new image"]
+  rollout --> live([Live])
 ```
 
 Environments:
@@ -116,7 +117,7 @@ Environments:
 | **Test**       | Automated tests, separate database | Created and reset by the tests                                          |
 | **Production** | The live shop                      | Cloud database, bucket and payment account                              |
 
-Production is three network tiers: public (load balancer, NAT), application, and data. Each tier accepts traffic only from the one in front of it, and the database has no route to the internet. The infrastructure is defined as code and changed only through it.
+Production is one ARM server (`t4g.micro`, 1 GB) in a public subnet, running the application and PostgreSQL as two containers on a private Docker network. The server accepts web traffic only from the CDN's addresses, the database port is not published, and the server is managed through Systems Manager, so no administration port is open. The app and the database together use about 600 of the 900 MiB the server has available (measured by `infra/server/measure-memory.sh`; [infra/README.md](../infra/README.md) has the figures). The cost is in [costs.md](costs.md). The infrastructure is defined as code and changed only through it.
 
 ## Cross-cutting design
 
