@@ -1,22 +1,20 @@
 import * as aws from "@pulumi/aws"
 import * as pulumi from "@pulumi/pulumi"
 
-import { cluster, ecrRepo } from "../compute/registry"
+import { ecrRepo } from "../compute/registry"
+import { server } from "../compute/server"
 import {
   environment,
   githubAuth,
   githubRepo,
   nameOf,
 } from "../config"
-import {
-  appTaskRole,
-  executionRole,
-  migrationTaskRole,
-} from "./roles"
 
-// What a deploy does, and nothing more: push two images, run the migration,
-// and roll the service onto the new one. The same permissions whichever way
-// GitHub signs in.
+const region = aws.getRegionOutput().region
+const accountId = aws.getCallerIdentityOutput().accountId
+
+// What a deploy does, and nothing more: push two images, then tell the server
+// to pull them and restart. The same permissions whichever way GitHub signs in.
 const deployPolicy = pulumi.jsonStringify({
   Version: "2012-10-17",
   Statement: [
@@ -40,33 +38,21 @@ const deployPolicy = pulumi.jsonStringify({
       Resource: ecrRepo.repository.arn,
     },
     {
+      // run a command on this server, with the stock shell document only
+      Effect: "Allow",
+      Action: ["ssm:SendCommand"],
+      Resource: [
+        pulumi.interpolate`arn:aws:ec2:${region}:${accountId}:instance/${server.id}`,
+        pulumi.interpolate`arn:aws:ssm:${region}::document/AWS-RunShellScript`,
+      ],
+    },
+    {
       Effect: "Allow",
       Action: [
-        "ecs:RunTask",
-        "ecs:UpdateService",
-        "ecs:DescribeServices",
-        "ecs:DescribeTasks",
+        "ssm:GetCommandInvocation",
+        "ssm:ListCommandInvocations",
       ],
       Resource: "*",
-      Condition: {
-        ArnEquals: { "ecs:cluster": cluster.arn },
-      },
-    },
-    {
-      // ecs:DescribeTaskDefinition does not take a cluster condition
-      Effect: "Allow",
-      Action: ["ecs:DescribeTaskDefinition"],
-      Resource: "*",
-    },
-    {
-      // starting a task means handing it its roles
-      Effect: "Allow",
-      Action: ["iam:PassRole"],
-      Resource: [
-        executionRole.arn,
-        appTaskRole.arn,
-        migrationTaskRole.arn,
-      ],
     },
   ],
 })
@@ -80,8 +66,9 @@ const deployPolicy = pulumi.jsonStringify({
  *   key   A dedicated user that can do only what the policy above allows, with
  *         an access key kept in GitHub's secrets. For an account whose policies
  *         do not allow the first (an AWS organisation can forbid creating the
- *         trust it needs). A leaked key can push images and update this one
- *         service; rotate it by replacing the key (`pulumi up --replace`).
+ *         trust it needs). A leaked key can push images and run commands on
+ *         this one server; rotate it by replacing the key
+ *         (`pulumi up --replace`).
  */
 function viaOidc() {
   // An account has one provider for GitHub; if it already has one, import it

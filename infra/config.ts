@@ -10,11 +10,10 @@ export const environment = config.require("environment")
  * Off by default, so a demonstration is cheap and `pulumi destroy` removes
  * everything. Turn both on for something people depend on.
  *
- * highAvailability  a NAT gateway per zone, a database in two zones, two tasks
- * protectData       the database cannot be deleted without a final snapshot
+ * protectData  the server (which holds the database) cannot be terminated
+ *              from the console or the API, and the image repository keeps its
+ *              images when the stack is destroyed
  */
-export const highAvailability =
-  config.getBoolean("highAvailability") ?? false
 export const protectData =
   config.getBoolean("protectData") ?? false
 

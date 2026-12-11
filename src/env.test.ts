@@ -45,9 +45,9 @@ describe("environment files", () => {
       .slice(1)
       .filter((chunk) => !chunk.includes(".optional()"))
       .map((chunk) => chunk.slice(0, chunk.indexOf(":")))
-    const service = read("infra/compute/service.ts")
+    const server = read("infra/compute/server.ts")
     const unwired = required.filter(
-      (key) => !service.includes(`"${key}"`)
+      (key) => !server.includes(`${key}=`)
     )
     expect(required.length).toBeGreaterThan(5)
     expect(unwired).toEqual([])
