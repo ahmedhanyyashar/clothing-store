@@ -68,7 +68,7 @@ Provider aws, region eu-north-1, plan input, 35 resources. Prices dated 2026-12-
 ### Rerun
 
 ```
-tools cost report ../../../AppData/Local/Temp/claude/s/196850771569/scratchpad/preview.json --out ../clothing-store-replay/docs/costs.md
+tools cost report ../../../AppData/Local/Temp/claude/s/196850771569/scratchpad/preview.json --out docs/costs.md
 ```
 
 <!-- tools-cost:end -->
