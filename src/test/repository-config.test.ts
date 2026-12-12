@@ -42,7 +42,10 @@ describe("delivery and infrastructure configuration", () => {
       "if it fails the running version is left alone"
     )
     expect(deploy).toContain("/opt/shop/shop.sh deploy")
-    expect(deploy).toContain("/api/ready")
+    expect(deploy).toContain("node scripts/smoke.mjs")
+    expect(read("scripts/smoke.mjs")).toContain(
+      "/api/ready"
+    )
     expect(read("Dockerfile")).toContain(
       'CMD ["./node_modules/.bin/prisma", "migrate", "deploy"]'
     )

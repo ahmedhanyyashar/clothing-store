@@ -55,6 +55,16 @@ describe("optional variables", () => {
     ).rejects.toThrow()
   })
 
+  it("STRIPE_SECRET_KEY takes a secret or a restricted key", async () => {
+    for (const key of ["sk_test_x", "rk_test_x"]) {
+      const env = await load({ STRIPE_SECRET_KEY: key })
+      expect(env.STRIPE_SECRET_KEY).toBe(key)
+    }
+    await expect(
+      load({ STRIPE_SECRET_KEY: "pk_test_x" })
+    ).rejects.toThrow()
+  })
+
   it("EMAIL_FROM stays required", async () => {
     await expect(
       load({ EMAIL_FROM: undefined })

@@ -21,8 +21,9 @@ export const env = createEnv({
       .endsWith(".apps.googleusercontent.com")
       .optional(),
     GOOGLE_CLIENT_SECRET: z.string().min(1).optional(),
-    // Stripe: a secret API key, and the signing secret of the webhook endpoint
-    STRIPE_SECRET_KEY: z.string().startsWith("sk_"),
+    // Stripe: a secret key (`sk_`) or a restricted key (`rk_`), and the
+    // signing secret of the webhook endpoint
+    STRIPE_SECRET_KEY: z.string().regex(/^[sr]k_/),
     STRIPE_WEBHOOK_SECRET: z.string().startsWith("whsec_"),
     // Leave unset to use Stripe. Set it to talk to a stand-in server instead
     // (the `stripe-mock` service in docker/compose.yaml, used by the tests).

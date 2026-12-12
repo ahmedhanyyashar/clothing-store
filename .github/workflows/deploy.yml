@@ -206,4 +206,4 @@ jobs:
           fi
 
       - name: Check the live site
-        run: curl --fail --silent --show-error --retry 5 --retry-delay 10 "$APP_URL/api/ready"
+        run: node scripts/smoke.mjs "$APP_URL"
