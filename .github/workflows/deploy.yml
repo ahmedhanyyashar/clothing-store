@@ -24,22 +24,44 @@ permissions:
   id-token: write # lets the workflow use a short-lived token, when the account allows it
 
 jobs:
-  # A squash merge is one commit, so its own diff says what changed. A merge of
-  # only Markdown and docs/ changes nothing that runs, so it is not deployed.
+  # Compares the commit with the last one that was deployed, so a merge of many
+  # commits counts as a whole. Only documentation, tests, infrastructure code
+  # and workflows changed since then: nothing in the image changed, so there is
+  # nothing to deploy. With no earlier deploy to compare with, it deploys.
   changes:
     if: github.event_name == 'workflow_run'
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
     outputs:
       code: ${{ steps.diff.outputs.code }}
     steps:
       - uses: actions/checkout@v7
         with:
           ref: ${{ github.event.workflow_run.head_sha }}
-          fetch-depth: 2
+          fetch-depth: 0
       - id: diff
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          if git diff --name-only HEAD~1 HEAD | grep -qvE '\.md$|^docs/'; then code=true; else code=false; fi
+          code=true
+          runs=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/deploy.yml/runs?branch=main&status=success&per_page=20" \
+            --jq '.workflow_runs[].id')
+          for run in $runs; do
+            deployed=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/jobs" \
+              --jq '[.jobs[] | select(.name == "deploy" and .conclusion == "success")] | length')
+            if [ "$deployed" != "0" ]; then
+              base=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" --jq .head_sha)
+              if git cat-file -e "$base^{commit}" 2>/dev/null; then
+                if ! git diff --name-only "$base" HEAD | grep -qvE '\.md$|^docs/|^e2e/|^infra/|^\.github/|\.test\.tsx?$|^src/test/'; then
+                  code=false
+                fi
+              fi
+              break
+            fi
+          done
           echo "code=$code" >> "$GITHUB_OUTPUT"
 
   deploy:
