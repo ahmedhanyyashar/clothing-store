@@ -33,6 +33,8 @@
     "demo:video": "tsx scripts/demo-video.ts",
     "payments:reconcile": "tsx --env-file-if-exists=.env scripts/payments-reconcile.ts",
     "check:images": "node scripts/check-image-pins.mjs",
+    "smoke": "node scripts/smoke.mjs",
+    "stripe:webhook": "node scripts/stripe-webhook.mjs",
     "check:owners": "node scripts/check-codeowners.mjs",
     "email:retry": "tsx --env-file-if-exists=.env scripts/email-retry.ts",
     "storage:sweep": "tsx --env-file-if-exists=.env scripts/storage-sweep.ts",

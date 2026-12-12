@@ -172,8 +172,12 @@ starts, installs Docker and waits for the first deploy to bring the images.
 2. **Tell Google and Stripe the address.** `APP_URL` is where the site lives
    (a `dxxxx.cloudfront.net` address unless you set `domainName`). Add
    `APP_URL/api/auth/callback/google` as a redirect URI in the Google console, and
-   create a Stripe webhook endpoint for `APP_URL/api/webhooks/stripe`; put its
-   `whsec_` secret in `stripeWebhookSecret` and run `pulumi up` again.
+   run `pnpm stripe:webhook <APP_URL>` with the Stripe CLI signed in to the
+   right account. It leaves an existing endpoint for `APP_URL/api/webhooks/stripe`
+   alone; when there is none it creates one and stores its `whsec_` secret in
+   `stripeWebhookSecret` without printing it. Then run `pulumi up` again. After
+   any deploy, or by hand, `pnpm smoke <APP_URL>` checks the pages, the demo
+   data and the webhook route from the outside.
 3. **Turn deploying on.** In the `production` environment's settings, allow
    deployments from the `main` branch only. Then set the repository variable
    `DEPLOY_ENABLED` to `true` (Settings, Secrets and variables, Actions,
