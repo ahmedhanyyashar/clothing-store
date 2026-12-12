@@ -11,7 +11,7 @@ An online clothing store built end to end with Next.js and TypeScript: a shop, a
   <img src="docs/screenshots/admin-orders.png" alt="The admin order list, sorted by total" width="49%">
 </p>
 
-**Demo:** not hosted right now (the AWS stack is applied only when needed). Watch the [70-second demo](docs/demo/demo.mp4) (a shopper buys a tee, an admin confirms the order), see the [screenshots](docs/screenshots), or run it locally: `pnpm db:seed` loads the demo data, then use "Use the demo shopper" or "Use the demo admin" on the sign-in page.
+**Demo:** the shop runs at [d1rvmfi6e4uyu4.cloudfront.net](https://d1rvmfi6e4uyu4.cloudfront.net); use "Use the demo shopper" or "Use the demo admin" on the sign-in page. Watch the [70-second demo](docs/demo/demo.mp4) (a shopper buys a tee, an admin confirms the order), see the [screenshots](docs/screenshots), or run it locally: `pnpm db:seed` loads the demo data first.
 
 ## What it demonstrates
 
