@@ -192,12 +192,12 @@ starts, installs Docker and waits for the first deploy to bring the images.
    next, drop the old one after that.
 5. **Before you destroy the stack, set `DEPLOY_ENABLED` to anything but
    `true`**, or every merge will try to deploy to something that is gone.
-6. **Fill the shop** with the demo data, if you want it: run the _Seed the demo
-   data_ workflow once from the Actions tab. The database cannot be reached from
-   outside, so it runs the app's own image once on the server with a different
-   command (the bundled `seed.mjs`). It **replaces all products**, so run it
-   before adding real ones, and it makes the demo accounts the sign-in page's
-   buttons use.
+6. **The shop fills itself** with the demo data on the first deploy: every deploy
+   runs the bundled `seed.mjs --if-empty` on the server, which loads the demo
+   data only when the shop has no products, and makes the demo accounts the
+   sign-in page's buttons use. To reset the shop to the demo data, run the
+   _Seed the demo data_ workflow from the Actions tab: it **replaces all
+   products**.
 
 ## Trying it without AWS
 

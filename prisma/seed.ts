@@ -721,7 +721,12 @@ async function removePreviousDemo() {
 
 /** Only the command line runs the seed; tests import the functions above. */
 if (/seed\.(ts|mjs)$/.test(process.argv[1] ?? "")) {
-  seedAll()
+  // `--if-empty` seeds only a shop with no products, so a deploy can call it
+  // every time without replacing real products
+  const run = process.argv.includes("--if-empty")
+    ? seedWhenEmpty
+    : seedAll
+  run()
     .catch((error) => {
       console.error(error)
       process.exitCode = 1
@@ -732,4 +737,18 @@ if (/seed\.(ts|mjs)$/.test(process.argv[1] ?? "")) {
 export async function seedAll() {
   await seedCatalog()
   await seedDemo()
+}
+
+/** Seeds the demo data only when the shop has no products. */
+export async function seedWhenEmpty() {
+  if ((await prisma.product.count()) > 0) {
+    console.log(
+      "The shop already has products; the seed was skipped."
+    )
+    return
+  }
+  await seedAll()
+  console.log(
+    "The shop was empty; the demo data is loaded."
+  )
 }
