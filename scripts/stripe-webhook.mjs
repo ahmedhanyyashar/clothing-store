@@ -62,6 +62,19 @@ if (existing) {
   process.exit(0)
 }
 
+const infra = new URL("../infra", import.meta.url)
+
+// The stack must be readable before an endpoint is created: Stripe shows the
+// signing secret only once, so a failure to store it would lose it.
+execFileSync(
+  "pulumi",
+  ["config", "get", "betterAuthSecret"],
+  {
+    cwd: infra,
+    stdio: ["ignore", "ignore", "inherit"],
+  }
+)
+
 const created = stripe(
   "webhook_endpoints",
   "create",
@@ -69,15 +82,26 @@ const created = stripe(
   url,
   ...EVENTS.flatMap((event) => ["--enabled-events", event])
 )
-execFileSync(
-  "pulumi",
-  ["config", "set", "--secret", "stripeWebhookSecret"],
-  {
-    cwd: new URL("../infra", import.meta.url),
-    input: created.secret,
-    stdio: ["pipe", "inherit", "inherit"],
-  }
-)
+try {
+  execFileSync(
+    "pulumi",
+    ["config", "set", "--secret", "stripeWebhookSecret"],
+    {
+      cwd: infra,
+      input: created.secret,
+      stdio: ["pipe", "inherit", "inherit"],
+    }
+  )
+} catch (error) {
+  // an endpoint whose secret was not stored is useless: remove it
+  stripe(
+    "webhook_endpoints",
+    "delete",
+    created.id,
+    "--confirm"
+  )
+  throw error
+}
 console.log(
   `${created.id} created for ${url} and its secret stored in the stack. Run pulumi up to apply it.`
 )
