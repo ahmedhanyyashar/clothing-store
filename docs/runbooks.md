@@ -5,13 +5,7 @@ What to do when an alert arrives or a routine job is due. Every alert is an emai
 The shop runs on one server, and commands on it go through AWS Systems Manager, so no port is open for them. This function runs a command there and prints its output (the wait polls for about three minutes; a slow command needs a longer wait or a second look with `get-command-invocation`):
 
 ```bash
-on_server() {
-  id=$(aws ssm send-command --instance-ids "$INSTANCE_ID" --document-name AWS-RunShellScript \
-    --parameters "commands=[\"$1\"]" --query Command.CommandId --output text)
-  aws ssm wait command-executed --command-id "$id" --instance-id "$INSTANCE_ID"
-  aws ssm get-command-invocation --command-id "$id" --instance-id "$INSTANCE_ID" \
-    --query '[Status,StandardOutputContent,StandardErrorContent]' --output text
-}
+on_server() { node scripts/remote.mjs "$1"; }
 ```
 
 The app writes its log to its container, kept on the server (10 MB, three files): `on_server "docker logs --since 1h shop-app"`. There is no log service.

@@ -5,8 +5,8 @@ name: Provider checks
 # every Monday and by hand; a failure fails the run, which notifies the
 # repository's watchers.
 #
-# Needs one repository secret: STRIPE_TEST_SECRET_KEY, a test-mode secret key
-# (sk_test_...) of an account used for nothing else.
+# Needs one repository secret: STRIPE_TEST_SECRET_KEY, a test-mode key
+# (sk_test_... or a restricted rk_test_...) of an account used for nothing else.
 on:
   schedule:
     - cron: "43 5 * * 1"

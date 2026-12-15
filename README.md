@@ -192,6 +192,8 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the workflow, and [docs/decisions.md]
 | `pnpm admin:grant <email>` / `admin:revoke` | Make an account an admin, or take it away                                                          |
 | `pnpm storage:sweep [--dry-run]`            | Delete photo files nothing uses                                                                    |
 | `pnpm payments:reconcile`                   | Settle card orders whose payment events never arrived                                              |
+| `pnpm payments:check`                       | Open and expire a one-dollar Checkout Session to prove the Stripe key can take a payment           |
+| `pnpm remote "<command>"`                   | Run a command on the server through Systems Manager (needs `INSTANCE_ID` and AWS credentials)      |
 | `pnpm email:retry`                          | Send again the emails the mail server refused                                                      |
 | `pnpm maintenance`                          | The scheduled upkeep: settle card orders, retry emails, sweep photos, delete stale rows            |
 | `pnpm check:images`                         | Fail when an image in the Dockerfile, Compose file, workflows or `infra/` has no `@sha256:` digest |

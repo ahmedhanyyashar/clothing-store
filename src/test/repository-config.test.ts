@@ -43,6 +43,10 @@ describe("delivery and infrastructure configuration", () => {
     )
     expect(deploy).toContain("/opt/shop/shop.sh deploy")
     expect(deploy).toContain("node scripts/smoke.mjs")
+    expect(deploy).toContain("payments-check.mjs")
+    expect(read("Dockerfile")).toContain(
+      "payments-check.mjs"
+    )
     expect(read("scripts/smoke.mjs")).toContain(
       "/api/ready"
     )

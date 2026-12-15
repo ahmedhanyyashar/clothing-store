@@ -136,6 +136,7 @@ COPY --from=build --chown=node:node /app/.next/static ./.next/static
 COPY --from=build --chown=node:node /app/public ./public
 COPY --from=build --chown=node:node /app/seed.mjs ./seed.mjs
 COPY --from=build --chown=node:node /app/maintenance.mjs ./maintenance.mjs
+COPY --from=build --chown=node:node /app/payments-check.mjs ./payments-check.mjs
 
 USER node
 EXPOSE 3000
