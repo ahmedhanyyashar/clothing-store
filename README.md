@@ -2,16 +2,9 @@
 
 An online clothing store built end to end with Next.js and TypeScript: a shop, accounts, checkout with Stripe, an admin area, photo uploads to S3, and the AWS infrastructure and delivery pipeline that run it. The repository was assembled one reviewed pull request at a time, and each change ships with its tests and documentation.
 
-<p>
-  <img src="docs/screenshots/home.png" alt="The home page" width="49%">
-  <img src="docs/screenshots/admin-dashboard.png" alt="The admin dashboard with revenue, best sellers and low stock" width="49%">
-</p>
-<p>
-  <img src="docs/screenshots/product.png" alt="A product page" width="49%">
-  <img src="docs/screenshots/admin-orders.png" alt="The admin order list, sorted by total" width="49%">
-</p>
+<img src="docs/screenshots/home.png" alt="The home page" width="100%">
 
-**Demo:** the shop runs at [d1rvmfi6e4uyu4.cloudfront.net](https://d1rvmfi6e4uyu4.cloudfront.net); use "Use the demo shopper" or "Use the demo admin" on the sign-in page. Watch the [70-second demo](docs/demo/demo.mp4) (a shopper buys a tee, an admin confirms the order), see the [screenshots](docs/screenshots), or run it locally: `pnpm db:seed` loads the demo data first.
+**Demo:** the shop runs at [d1rvmfi6e4uyu4.cloudfront.net](https://d1rvmfi6e4uyu4.cloudfront.net); use "Use the demo shopper" or "Use the demo admin" on the sign-in page. Watch the [demo video](docs/demo/demo.mp4) (a shopper buys a tee, an admin confirms the order), see more [screenshots](docs/screenshots), or run it locally: `pnpm db:seed` loads the demo data first.
 
 ## What it demonstrates
 
