@@ -29,7 +29,7 @@ export default async function SignInPage({
   const { google } = authFeatures(env)
 
   return (
-    <Card className="w-full max-w-md">
+    <Card className="w-full max-w-lg min-w-2xs">
       <CardHeader>
         <CardTitle>Sign in</CardTitle>
         <CardDescription>
