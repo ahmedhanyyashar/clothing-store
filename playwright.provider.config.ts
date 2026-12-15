@@ -7,9 +7,9 @@ import { config } from "dotenv"
 config({ path: ".env.test", quiet: true })
 
 const key = process.env.STRIPE_TEST_SECRET_KEY ?? ""
-if (!key.startsWith("sk_test_")) {
+if (!/^[sr]k_test_/.test(key)) {
   throw new Error(
-    "STRIPE_TEST_SECRET_KEY must be a Stripe test-mode secret key (sk_test_...)"
+    "STRIPE_TEST_SECRET_KEY must be a Stripe test-mode key (sk_test_... or rk_test_...)"
   )
 }
 
