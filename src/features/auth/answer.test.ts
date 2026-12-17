@@ -75,6 +75,24 @@ describe("answer", () => {
     ])
   })
 
+  it("forwards the method, url and body of the request", async () => {
+    let seen = ""
+    await answer(
+      async (forwarded) => {
+        seen = `${forwarded.method} ${forwarded.url} ${await forwarded.text()}`
+        return new Response("ok")
+      },
+      new Request("http://localhost/api/auth/x", {
+        method: "POST",
+        body: '{"a":1}',
+      })
+    )
+
+    expect(seen).toBe(
+      'POST http://localhost/api/auth/x {"a":1}'
+    )
+  })
+
   it("passes any other answer through unlogged", async () => {
     const original = new Response("ok")
 
