@@ -12,6 +12,11 @@ Elastic IP association and the instance profile are free. Usage lines depend on 
 (2 GB) would add about 6.3 USD a month. Stopping the server between
 demonstrations leaves about 2 USD a month (disk, registry, alarms).
 
+The table is made before the log group, the five further alarms (the upkeep
+timer and four failures at 0.10 each) and the daily snapshots existed, so it
+omits them: about 0.50 USD for the alarms, a few cents for 14 days of log, and
+a few cents for seven snapshots of a 20 GB disk.
+
 <!-- tools-cost:start -->
 
 ## Monthly cost estimate

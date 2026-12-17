@@ -2,11 +2,12 @@ import * as aws from "@pulumi/aws"
 
 import { server } from "../compute/server"
 import { alertEmail, nameOf, tags } from "../config"
+import { createFailureAlarms } from "./failure-alarms"
+import { metricNamespace } from "./log-group"
 
 // One topic for everything that needs a person. Each alert below is an email
-// to alertEmail, and each has a runbook in docs/runbooks.md. The app's own
-// errors are in its container log on the server (docs/runbooks.md says how to
-// read it); there is no log service to pay for.
+// to alertEmail, and each has a runbook in docs/runbooks.md. The app's
+// container log goes to one CloudWatch log group (operations/log-group.ts).
 export const alerts = new aws.sns.Topic("alerts", {
   name: nameOf("alerts"),
   tags,
@@ -33,6 +34,26 @@ new aws.cloudwatch.MetricAlarm("server-status", {
   alarmActions: [alerts.arn],
   tags,
 })
+
+// The upkeep timer reports one point each time it finishes (compute/server.ts).
+// A timer that is missing, stopped or failing sends none, so no points in two
+// hours is the alarm.
+new aws.cloudwatch.MetricAlarm("upkeep-timer", {
+  name: nameOf("upkeep-timer"),
+  namespace: metricNamespace,
+  metricName: "UpkeepSucceeded",
+  statistic: "Sum",
+  period: 3600,
+  evaluationPeriods: 2,
+  threshold: 1,
+  comparisonOperator: "LessThanThreshold",
+  treatMissingData: "breaching",
+  alarmActions: [alerts.arn],
+  tags,
+})
+
+// Payment, webhook, refund and email failures, found in the app's log.
+createFailureAlarms(alerts.arn)
 
 // A t4g.micro earns CPU credits and spends them under load. With none left it
 // is held to a fraction of its speed and the site slows to a crawl.

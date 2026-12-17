@@ -225,7 +225,7 @@ The proxy gives every page request a fresh nonce and a Content-Security-Policy t
 ## 45. The default AWS topology, written as code and applied on demand
 
 One ARM EC2 server (`t4g.micro`) that runs the app and PostgreSQL as two containers, behind CloudFront, with a private S3 bucket read through its own CloudFront address. It is a Pulumi program in `infra/`, and the server's security group accepts web traffic only from CloudFront. There are two environments, local and production. CI runs browser tests against a production build with real services; in production a migration runs before the new version starts, and if it fails the running version is left alone. Main is deployed when CI passes, by a workflow that signs in to AWS with a short-lived OIDC token where allowed and a deploy-only key where not; the region is `eu-north-1`; a repository variable switches deployment off when the stack is not running. Without a domain the site uses its CloudFront address. Photos have their own CloudFront address so the bucket stays private.
-**Reason.** A demonstration shop has little traffic, so a managed database, a load balancer and a NAT gateway would cost several times what the shop needs. One server costs about 12 USD a month ([costs.md](costs.md)) and the app and the database fit its 1 GB with room to spare (about 600 of 900 MiB, measured). The price is no failover, no managed backups (snapshots are taken by hand) and a few seconds of downtime at each deploy; the database lives on the server's disk, so the machine is never replaced by a change to its image or start-up script. The stack keeps no stored credentials, least-privilege roles, migrations before code and a budget alert, and is applied when needed and removed with `pulumi destroy`.
+**Reason.** A demonstration shop has little traffic, so a managed database, a load balancer and a NAT gateway would cost several times what the shop needs. One server costs about 12 USD a month ([costs.md](costs.md)) and the app and the database fit its 1 GB with room to spare (about 600 of 900 MiB, measured). The price is no failover, no managed backups (a daily disk snapshot is the backup) and a few seconds of downtime at each deploy; the database lives on the server's disk, so the machine is never replaced by a change to its image or start-up script. The stack keeps no stored credentials, least-privilege roles, migrations before code and a budget alert, and is applied when needed and removed with `pulumi destroy`.
 
 ## 46. Search engines see the catalog, not the private areas or every filter
 
@@ -249,8 +249,8 @@ A chat widget answers questions about the catalog and, for a signed-in shopper, 
 
 ## 50. The upkeep is the app's own image, run by a timer on the server, and failures are read in the log
 
-`maintenance.mjs` (bundled from `scripts/maintenance.ts`, shipped in the app image beside `seed.mjs`) settles card orders whose events were lost, retries unsent email, sweeps unused photos and deletes stale rows. A systemd timer on the server runs it every 30 minutes as a one-off container of the app image, with the same network and secrets as the app. A step that throws is logged and the run exits non-zero, and `journalctl -u shop-maintenance` shows it. The log is the container log kept on the server; the only alarms are the server's status checks, its CPU credits and the budget, and each failure has a section in `docs/runbooks.md`.
-**Reason.** The database is reachable only from the server, and the app's own image already has the address and the secrets, so nothing else needs a copy of them. A timer costs nothing and needs no scheduler service. The price is that a stopped timer raises no alarm.
+`maintenance.mjs` (bundled from `scripts/maintenance.ts`, shipped in the app image beside `seed.mjs`) settles card orders whose events were lost, retries unsent email, sweeps unused photos and deletes stale rows. A systemd timer on the server runs it every 30 minutes as a one-off container of the app image, with the same network and secrets as the app. A step that throws is logged and the run exits non-zero, and `journalctl -u shop-maintenance` shows it. The app's log goes to one CloudWatch log group (14 days). After each finished run the timer puts a point on a metric, and an alarm fires when two hours pass without one, so a missing, stopped or failing timer is noticed. Payment, webhook, refund and email failures each have a metric filter on the log and an email alarm; each failure has a section in `docs/runbooks.md`.
+**Reason.** The database is reachable only from the server, and the app's own image already has the address and the secrets, so nothing else needs a copy of them. A timer costs nothing and needs no scheduler service. A missing timer cannot report its own absence, so the alarm counts the missing reports.
 
 ## 51. A shopper's devices are listed by id, and the session tokens stay on the server
 
@@ -267,11 +267,10 @@ The end-to-end suite runs desktop Chromium with four workers locally. In CI it a
 `logger` replaces anything shaped like an email address with `[email]` in the line it writes.
 **Reason.** Errors from the mail server and the database can quote the address they failed on, and one rule at the single place logs are written covers every call site.
 
-## 54. Backups are manual and rollback is by hand
+## 54. A daily disk snapshot, and rollback by hand
 
-The one-server stack has no automatic rollback and no scheduled snapshot. A bad release is rolled back by making the previous image the live one, and the database is backed up by hand before a risky change (`docs/runbooks.md`).
-**Reason.** A demonstration shop has little data and few releases, so a scheduled snapshot and a health-based automatic rollback would add parts and cost that nothing yet needs.
-**Trigger.** Add a scheduled snapshot before the first real demo.
+The one-server stack has no automatic rollback. A bad release is rolled back by making the previous image the live one. A lifecycle policy snapshots the server's disk every day and keeps seven; a copy by hand is still taken before a risky change (`docs/runbooks.md`).
+**Reason.** A demonstration shop has few releases, so a health-based automatic rollback would add parts that nothing yet needs. The database is on the disk, so a daily snapshot is the cheapest backup that survives a lost disk (a snapshot is billed by the changed blocks, a few cents a month at this size).
 
 ## 55. Data access is Prisma, over the `pg` driver, with versioned migrations
 
