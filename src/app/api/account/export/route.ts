@@ -1,12 +1,18 @@
 import { exportAccountData } from "@/features/account/export"
-import { requireUser } from "@/features/auth/session"
+import { getSession } from "@/features/auth/session"
+import { problemResponse } from "@/lib/problem"
 
 /** The signed-in user's own data as a JSON file. */
 export async function GET() {
-  const user = await requireUser("/account/settings")
+  const session = await getSession()
+  if (!session) return problemResponse(401)
 
   return new Response(
-    JSON.stringify(await exportAccountData(user), null, 2),
+    JSON.stringify(
+      await exportAccountData(session.user),
+      null,
+      2
+    ),
     {
       headers: {
         "content-type": "application/json",
