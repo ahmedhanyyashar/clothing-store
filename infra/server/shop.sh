@@ -27,6 +27,12 @@ APP_MEMORY=${APP_MEMORY:-384m}
 NODE_HEAP_MB=${NODE_HEAP_MB:-256}
 NETWORK=shop
 LOG_OPTS="--log-opt max-size=10m --log-opt max-file=3"
+# With LOG_GROUP (from $SHOP_DIR/images) the app's log goes to CloudWatch
+# instead, where the failure alarms read it.
+APP_LOG_OPTS=$LOG_OPTS
+if [ -n "${LOG_GROUP:-}" ]; then
+  APP_LOG_OPTS="--log-driver awslogs --log-opt awslogs-region=${LOG_REGION:?} --log-opt awslogs-group=$LOG_GROUP"
+fi
 
 network() {
   docker network inspect "$NETWORK" >/dev/null 2>&1 || docker network create "$NETWORK" >/dev/null
@@ -56,7 +62,7 @@ database() {
 app() {
   docker rm -f shop-app >/dev/null 2>&1 || true
   docker run -d --name shop-app --network "$NETWORK" --restart unless-stopped \
-    --memory "$APP_MEMORY" $LOG_OPTS \
+    --memory "$APP_MEMORY" $APP_LOG_OPTS \
     --env-file "$SHOP_DIR/app.env" \
     -e NODE_OPTIONS="--max-old-space-size=$NODE_HEAP_MB" \
     -p "${PUBLISH:-80:3000}" "$APP_IMAGE" >/dev/null
@@ -83,7 +89,7 @@ case "${1:-}" in
     ;;
   task)
     shift
-    docker run --rm --network "$NETWORK" --memory "$APP_MEMORY" \
+    docker run --rm --network "$NETWORK" --memory "$APP_MEMORY" $APP_LOG_OPTS \
       --env-file "$SHOP_DIR/app.env" \
       -e NODE_OPTIONS="--max-old-space-size=$NODE_HEAP_MB" \
       "$APP_IMAGE" "$@"

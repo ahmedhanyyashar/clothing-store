@@ -1,6 +1,7 @@
 import { deploy } from "./access/github-deploy"
 
 import "./budget"
+import "./data/snapshots"
 import "./operations/alerts"
 
 import { ecrRepo } from "./compute/registry"

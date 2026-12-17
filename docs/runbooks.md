@@ -8,7 +8,9 @@ The shop runs on one server, and commands on it go through AWS Systems Manager, 
 on_server() { node scripts/remote.mjs "$1"; }
 ```
 
-The app writes its log to its container, kept on the server (10 MB, three files): `on_server "docker logs --since 1h shop-app"`. There is no log service.
+The app's log (and the upkeep's) goes to the CloudWatch log group `/clothing-store-app-<environment>`, kept 14 days, and the failure alarms below read it. `on_server "docker logs --since 1h shop-app"` may still work from Docker's local cache of the log; the log group is the one to trust (`aws logs tail /clothing-store-app-production --since 1h`).
+
+A server created before the log group existed does not pick it up by itself, because its start-up script runs only once. Once, after the stack is applied: add the two lines `LOG_GROUP=/clothing-store-app-production` and `LOG_REGION=<the stack's region>` to `/opt/shop/images`, copy the new `infra/server/shop.sh` to `/opt/shop/shop.sh`, run `/opt/shop/shop.sh start` after removing the app container (`docker rm -f shop-app`), and add the line `ExecStartPost=/usr/bin/aws cloudwatch put-metric-data --region <region> --namespace ClothingStore/production --metric-name UpkeepSucceeded --value 1` to `/etc/systemd/system/shop-maintenance.service` followed by `systemctl daemon-reload`. Until then `upkeep-timer` is in the alarm state, which is correct: nothing reports.
 
 ## Alerts
 
@@ -18,7 +20,13 @@ The app writes its log to its container, kept on the server (10 MB, three files)
 | `cpu-credits`                                       | The server's CPU credits are nearly spent, so it is held to a fraction of its speed.         | [The server is slow](#the-server-is-slow)                             |
 | Budget (80% of the limit, or a forecast above 100%) | The month's cost is heading past `budgetUsd`.                                                | Look at Cost Explorer; destroy a forgotten stack, or raise the limit. |
 
-Payment, webhook, email, refund and upkeep problems send no email; they are found in the log, and the sections [A payment did not match](#a-payment-did-not-match), [A webhook failed](#a-webhook-failed), [An email gave up](#an-email-gave-up), [A refund is owed](#a-refund-is-owed) and [An upkeep step failed](#an-upkeep-step-failed) say what to look for.
+| `upkeep-timer` | The upkeep timer reported no finished run for two hours: the timer is missing or stopped, or the run fails. | [An upkeep step failed](#an-upkeep-step-failed) |
+| `payment-mismatch` | A Stripe payment did not match its order. | [A payment did not match](#a-payment-did-not-match) |
+| `webhook-failed` | Handling a Stripe webhook threw. | [A webhook failed](#a-webhook-failed) |
+| `refund-failed` | A refund Stripe was asked for failed. | [A refund is owed](#a-refund-is-owed) |
+| `email-gave-up` | An email failed repeatedly and is no longer retried. | [An email gave up](#an-email-gave-up) |
+
+The four failure alarms fire on one matching log line within five minutes; the app logs each message in `src/app/api/webhooks/stripe/route.ts`, `src/features/admin/order-actions.ts` and `src/lib/email/mailer.ts`. A failed sign-in or a refused permission sends no email yet.
 
 ## The server is down
 
@@ -55,7 +63,7 @@ Then revert the change on `main` so the next deploy does not bring it back. The 
 
 ## Back up and restore the database
 
-The database is a container on the server's disk, and nothing backs it up by itself. Before a risky change, and now and then, take one of two copies by hand.
+The database is a container on the server's disk. A lifecycle policy (`daily-snapshots`, `infra/data/snapshots.ts`) takes a snapshot of that disk every day at 03:00 UTC and keeps the last seven; the snapshot of the encrypted disk is encrypted. The disk carries the tag `DailySnapshot` that the policy selects, set on the instance by the stack (check in the EC2 console that the policy lists the volume). Before a risky change, take a copy by hand as well.
 
 A snapshot of the whole disk (the volume id is on the instance in the EC2 console):
 
@@ -126,7 +134,7 @@ A cancelled order whose payment is still `PAID` is a refund owed. The admin orde
 
 ## An upkeep step failed
 
-The upkeep runs on the server every 30 minutes as a systemd timer. `maintenance step failed: <step>` in its log names the step.
+The upkeep runs on the server every 30 minutes as a systemd timer, and after each finished run it reports to CloudWatch; the `upkeep-timer` alarm fires when two hours pass without a report. First check the timer exists: `on_server "systemctl list-timers shop-maintenance.timer"`. `maintenance step failed: <step>` in its log names the step.
 
 ```bash
 on_server "journalctl -u shop-maintenance --since '2 hours ago' --no-pager | tail -50"

@@ -24,11 +24,16 @@ import {
   stripeSecretKey,
   stripeWebhookSecret,
 } from "../data/secrets"
+import { snapshotTag } from "../data/snapshot-tag"
 import { photosBucket } from "../data/storage"
 import { photosUrl } from "../edge/photos"
 import { appUrl } from "../edge/site"
 import { serverSecurityGroup } from "../network/security-groups"
 import { publicSubnetId } from "../network/vpc"
+import {
+  appLogGroup,
+  metricNamespace,
+} from "../operations/log-group"
 import { address } from "./address"
 import { ecrRepo } from "./registry"
 
@@ -82,13 +87,21 @@ POSTGRES_DB=${databaseName}
 const imagesFile = pulumi.interpolate`REGISTRY=${ecrRepo.url.apply((url) => url.split("/")[0])}
 APP_IMAGE=${ecrRepo.url}:latest
 MIGRATE_IMAGE=${ecrRepo.url}:migrate-latest
+LOG_GROUP=${appLogGroup.name}
+LOG_REGION=${aws.config.region}
 `
 
 function timer(
   name: string,
   command: string,
-  schedule: string
+  schedule: string,
+  // A finished run puts one point on the UpkeepSucceeded metric; a failed run
+  // puts none, and the alarm in operations/alerts.ts counts the missing points.
+  heartbeat = false
 ) {
+  const report = heartbeat
+    ? `ExecStartPost=/usr/bin/aws cloudwatch put-metric-data --region ${aws.config.region} --namespace ${metricNamespace} --metric-name UpkeepSucceeded --value 1\n`
+    : ""
   return `cat > /etc/systemd/system/shop-${name}.service <<'EOF'
 [Unit]
 Description=Shop ${name}
@@ -96,7 +109,7 @@ After=docker.service
 [Service]
 Type=oneshot
 ExecStart=/opt/shop/shop.sh task ${command}
-EOF
+${report}EOF
 cat > /etc/systemd/system/shop-${name}.timer <<'EOF'
 [Timer]
 OnCalendar=${schedule}
@@ -137,7 +150,7 @@ chmod 600 /opt/shop/app.env /opt/shop/database.env /opt/shop/images
 
 # settles card orders whose payment events never arrived, retries unsent email,
 # sweeps unused photos and deletes stale rows
-${timer("maintenance", "node maintenance.mjs", "*:0/30")}
+${timer("maintenance", "node maintenance.mjs", "*:0/30", true)}
 ${
   restoreSampleData
     ? // puts the sample shop back; it replaces every product, so only for a demonstration
@@ -169,6 +182,11 @@ export const server = new aws.ec2.Instance(
     metadataOptions: {
       httpTokens: "required",
       httpPutResponseHopLimit: 2,
+    },
+    // the tag the daily snapshot policy looks for (data/snapshots.ts)
+    volumeTags: {
+      ...tags,
+      [snapshotTag.key]: snapshotTag.value,
     },
     disableApiTermination: protectData,
     userData,
