@@ -20,8 +20,16 @@ export async function answer(
   if (address === "unknown")
     headers.delete(CLIENT_ADDRESS_HEADER)
   else headers.set(CLIENT_ADDRESS_HEADER, address)
+  // a plain Request from the parts: copying the framework's request object
+  // by `new Request(request, ...)` throws on its private state
+  const hasBody = request.body !== null
   const response = await handle(
-    new Request(request, { headers })
+    new Request(request.url, {
+      method: request.method,
+      headers,
+      body: hasBody ? request.body : undefined,
+      ...(hasBody ? { duplex: "half" } : {}),
+    })
   )
   if (response.status !== 429) return response
   logger.warn("rate limit hit", { scope: "auth" })
