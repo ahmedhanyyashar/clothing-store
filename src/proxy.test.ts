@@ -45,4 +45,55 @@ describe("proxy", () => {
       proxy(request("/accounting")).headers.get("location")
     ).toBeNull()
   })
+
+  describe("server actions", () => {
+    function action(origin: string | null, extra = {}) {
+      const headers: Record<string, string> = {
+        "next-action": "abc",
+        host: "shop.example.com",
+        ...extra,
+      }
+      if (origin !== null) headers.origin = origin
+      return new NextRequest(
+        "http://shop.example.com/cart",
+        {
+          method: "POST",
+          headers,
+        }
+      )
+    }
+
+    it("refuses an action posted from another origin with a 403", () => {
+      expect(
+        proxy(action("https://evil.example.net")).status
+      ).toBe(403)
+      expect(proxy(action("null")).status).toBe(403)
+      expect(proxy(action("not a url")).status).toBe(403)
+    })
+
+    it("lets an action from the same origin through", () => {
+      expect(
+        proxy(action("https://shop.example.com")).status
+      ).toBe(200)
+    })
+
+    it("compares against the forwarded host first", () => {
+      const forwarded = {
+        "x-forwarded-host": "www.example.com",
+      }
+      expect(
+        proxy(action("https://www.example.com", forwarded))
+          .status
+      ).toBe(200)
+      expect(
+        proxy(action("https://shop.example.com", forwarded))
+          .status
+      ).toBe(403)
+    })
+
+    it("leaves a request with no origin, or no action header, alone", () => {
+      expect(proxy(action(null)).status).toBe(200)
+      expect(proxy(request("/cart")).status).toBe(200)
+    })
+  })
 })
