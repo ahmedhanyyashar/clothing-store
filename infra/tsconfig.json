@@ -9,5 +9,5 @@
     "outDir": "bin"
   },
   "include": ["**/*.ts"],
-  "exclude": ["node_modules", "bin"]
+  "exclude": ["node_modules", "bin", "**/*.test.ts"]
 }
