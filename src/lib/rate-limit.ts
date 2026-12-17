@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db/client"
+import { logger } from "@/lib/logger"
 
 /**
  * Counts one request against `key` in a fixed window kept in the shared
@@ -31,7 +32,10 @@ export async function takeRequest(
       END
     RETURNING count
   `
-  return row!.count <= limit
+  const allowed = row!.count <= limit
+  // the key can be an address or a user id, so only the scope is logged
+  if (!allowed) logger.warn("rate limit hit", { scope })
+  return allowed
 }
 
 /** The address a request came from, as the proxy in front of the shop forwards it. */

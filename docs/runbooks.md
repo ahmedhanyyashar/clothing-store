@@ -25,8 +25,9 @@ A server created before the log group existed does not pick it up by itself, bec
 | `webhook-failed` | Handling a Stripe webhook threw. | [A webhook failed](#a-webhook-failed) |
 | `refund-failed` | A refund Stripe was asked for failed. | [A refund is owed](#a-refund-is-owed) |
 | `email-gave-up` | An email failed repeatedly and is no longer retried. | [An email gave up](#an-email-gave-up) |
+| `sign-in-failed` | More than 20 email sign-ins failed within ten minutes: someone may be guessing passwords. | [Sign-ins are failing](#sign-ins-are-failing) |
 
-The four failure alarms fire on one matching log line within five minutes; the app logs each message in `src/app/api/webhooks/stripe/route.ts`, `src/features/admin/order-actions.ts` and `src/lib/email/mailer.ts`. A failed sign-in or a refused permission sends no email yet.
+The four failure alarms fire on one matching log line within five minutes; the app logs each message in `src/app/api/webhooks/stripe/route.ts`, `src/features/admin/order-actions.ts` and `src/lib/email/mailer.ts`. `sign-in-failed` fires when the sum of `sign-in failed` lines passes 20 in ten minutes (`src/features/auth/sign-in-log.ts`). A refused permission (`permission denied`) and a rate-limit hit (`rate limit hit`) are logged as warnings and send no email.
 
 ## The server is down
 
@@ -131,6 +132,16 @@ A cancelled order whose payment is still `PAID` is a refund owed. The admin orde
 1. Retry from the order page.
 2. If Stripe refuses, the log line `order <number>: refund failed` carries the reason. A payment already refunded or disputed in Stripe's dashboard is settled there; one past the refund window is refunded to the customer another way.
 3. Cancel nothing else on the order while the refund is owed.
+
+## Sign-ins are failing
+
+The log lines carry no address, so read them for volume and timing, and the `rate limit hit` lines with scope `auth` for who was slowed down. A single account under attack is limited by the auth library's own rate limit; a flood from many sources is stopped at the CDN.
+
+```bash
+aws logs filter-log-events --log-group-name /clothing-store-app-production --filter-pattern '"sign-in failed"' --start-time $(($(date +%s) - 3600))000 | head -50
+```
+
+If shoppers report being unable to sign in rather than an attack, check the database and the mail server (an unverified address is refused too).
 
 ## An upkeep step failed
 
