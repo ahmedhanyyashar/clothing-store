@@ -47,8 +47,6 @@ Provider aws, region eu-north-1, plan input, 35 resources. Prices dated 2026-12-
 | cloudfrontOutGB         | 10     |
 | cloudfrontHttpsRequests | 500000 |
 | cloudfrontFreeTier      | true   |
-| oneOffTaskRunsPerMonth  | 30     |
-| oneOffTaskMinutes       | 2      |
 | dnsQueriesMillion       | 1      |
 | secretApiRequests       | 1440   |
 | declared                | {}     |
