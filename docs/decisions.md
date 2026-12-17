@@ -272,3 +272,21 @@ The end-to-end suite runs desktop Chromium with four workers locally. In CI it a
 The one-server stack has no automatic rollback and no scheduled snapshot. A bad release is rolled back by making the previous image the live one, and the database is backed up by hand before a risky change (`docs/runbooks.md`).
 **Reason.** A demonstration shop has little data and few releases, so a scheduled snapshot and a health-based automatic rollback would add parts and cost that nothing yet needs.
 **Trigger.** Add a scheduled snapshot before the first real demo.
+
+## 55. Data access is Prisma, over the `pg` driver, with versioned migrations
+
+All database access goes through one Prisma client (`src/lib/db/client.ts`, built on `@prisma/adapter-pg`); the schema is `prisma/schema.prisma`, every change is a committed migration in `prisma/migrations`, and the generated client is not committed. Raw SQL appears only where a statement must be atomic or locked (the rate limit, the advisory lock behind the address limit, `FOR UPDATE` on orders and the guarded stock update).
+**Options.** Prisma; a query builder over `pg` with hand-written migrations; an ORM that maps classes to tables.
+**Reason.** One typed schema gives typed queries and migrations that the deploy runs before the new version starts (decision 45). Its generated types make an unrelated column change fail the type check. Raw SQL stays available for the few statements that need it.
+
+## 56. Email is sent with nodemailer over SMTP, through an outbox
+
+`sendEmail` in `src/lib/email/mailer.ts` builds a nodemailer transport from `SMTP_URL` and sends a stored outbox row; a failed send stays in the outbox and the upkeep retries it. Without `SMTP_URL` mail is only kept in the outbox. Locally it lands in Mailpit.
+**Options.** nodemailer over SMTP; a provider's own HTTP SDK; a provider's queue service.
+**Reason.** SMTP keeps the provider swappable (Mailpit locally, any SMTP service in production) with no provider SDK in the app, and the outbox keeps a message when the provider is down.
+
+## 57. Hosting is one EC2 server behind CloudFront, written in Pulumi
+
+The app and PostgreSQL run as two containers on one `t4g.micro` EC2 server in `eu-north-1`; CloudFront is the only way in (the security group accepts only its addresses); photos sit in a private S3 bucket behind a second CloudFront address; the whole stack is a Pulumi program in `infra/`, written in TypeScript like the app. Decision 45 gives the topology and its price.
+**Options.** One EC2 server (chosen); managed database, containers and a load balancer (about 91 USD a month against about 12); a larger server (`t4g.small`, kept as the step when memory runs out). For the code: Pulumi in TypeScript, or a template language such as CloudFormation.
+**Reason.** The cost ceiling is about 15 USD a month and the load is a demonstration's. Pulumi lets the infrastructure share the app's language and tooling, and `pulumi preview` shows what a change does.
