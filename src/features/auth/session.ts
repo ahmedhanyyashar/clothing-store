@@ -3,16 +3,31 @@ import { notFound, redirect } from "next/navigation"
 import { cache } from "react"
 
 import { auth } from "@/features/auth/auth"
+import { sessionRefusal } from "@/features/auth/session-limits"
 import type { Role } from "@/generated/prisma/enums"
 import { prisma } from "@/lib/db/client"
 
 /**
- * The current session, or null when signed out. Cached per request, so any
- * number of server components can ask without repeating the lookup.
+ * The current session, or null when signed out or when the session is past its
+ * limits (30 days for shoppers, 12 hours for admins, 7 days unused). Cached per
+ * request, so any number of server components can ask without repeating the
+ * lookup.
  */
-export const getSession = cache(async () =>
-  auth.api.getSession({ headers: await headers() })
-)
+export const getSession = cache(async () => {
+  const session = await auth.api.getSession({
+    headers: await headers(),
+  })
+  if (!session) return null
+  const refusal = sessionRefusal(
+    session.session,
+    session.user.role
+  )
+  if (!refusal) return session
+  await prisma.session
+    .deleteMany({ where: { id: session.session.id } })
+    .catch(() => undefined)
+  return null
+})
 
 /**
  * The signed-in user. Signed-out visitors are sent to sign in and brought back

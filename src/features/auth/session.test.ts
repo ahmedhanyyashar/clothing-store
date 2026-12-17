@@ -26,8 +26,25 @@ vi.mock("next/navigation", () => ({
   }),
 }))
 
-function signedInAs(role: "USER" | "ADMIN") {
+vi.mock("@/lib/db/client", () => ({
+  prisma: {
+    session: { deleteMany: vi.fn().mockResolvedValue({}) },
+  },
+}))
+
+function signedInAs(
+  role: "USER" | "ADMIN",
+  startedHoursAgo = 1
+) {
+  const at = new Date(
+    Date.now() - startedHoursAgo * 3_600_000
+  )
   vi.mocked(auth.api.getSession).mockResolvedValue({
+    session: {
+      id: "s1",
+      createdAt: at,
+      updatedAt: new Date(),
+    },
     user: {
       id: "u1",
       name: "Ada",
@@ -50,6 +67,17 @@ describe("requireUser", () => {
     ).resolves.toMatchObject({
       email: "ada@example.com",
     })
+  })
+
+  it("refuses a session older than the limit: 30 days for a shopper, 12 hours for an admin", async () => {
+    signedInAs("USER", 31 * 24)
+    await expect(requireUser("/account")).rejects.toThrow(
+      "redirect:/sign-in"
+    )
+    signedInAs("ADMIN", 13)
+    await expect(requireUser("/admin")).rejects.toThrow(
+      "redirect:/sign-in"
+    )
   })
 
   it("sends a signed-out visitor to sign in, remembering where they were going", async () => {
