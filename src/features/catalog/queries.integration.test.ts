@@ -279,6 +279,11 @@ describe("home page queries", () => {
 describe("getProduct", () => {
   beforeEach(resetDb)
 
+  it("finds nothing for an id with a control character", async () => {
+    await expect(getProduct("\u0000")).resolves.toBeNull()
+    await expect(getProduct("a\nb")).resolves.toBeNull()
+  })
+
   it("returns the details with images and sizes in their set order", async () => {
     const created = await createProduct({
       images: [

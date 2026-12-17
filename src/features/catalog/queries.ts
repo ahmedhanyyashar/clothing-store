@@ -131,6 +131,9 @@ export async function getLatestProducts(limit = 8) {
 export async function getProduct(
   id: string
 ): Promise<ProductDetails | null> {
+  // a control character (a 0x00 byte makes Postgres fail) never is an id
+
+  if (/[\u0000-\u001f\u007f]/.test(id)) return null
   return prisma.product.findUnique({
     where: { id },
     select: {
