@@ -85,7 +85,10 @@ export default async function RootLayout({
             <Footer />
             {assistantEnabled() && <ChatWidget />}
             <Toaster />
-            <ConsentBanner />
+            {(env.NEXT_PUBLIC_GA_ID ||
+              env.NEXT_PUBLIC_POSTHOG_KEY) && (
+              <ConsentBanner />
+            )}
             <Analytics
               id={env.NEXT_PUBLIC_GA_ID}
               nonce={nonce}

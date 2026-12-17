@@ -1,6 +1,7 @@
 import Link from "next/link"
 
 import { Container } from "@/components/layout/Container"
+import { env } from "@/env"
 import { CookieSettings } from "@/features/consent/components/CookieSettings"
 
 export function Footer() {
@@ -44,7 +45,10 @@ export function Footer() {
           >
             Cookies
           </Link>
-          <CookieSettings />
+          {(env.NEXT_PUBLIC_GA_ID ||
+            env.NEXT_PUBLIC_POSTHOG_KEY) && (
+            <CookieSettings />
+          )}
         </nav>
       </Container>
     </footer>
