@@ -114,7 +114,7 @@ The message is kept in the outbox with its last error. Fix the cause (usually th
 UPDATE email_outbox SET attempts = 0 WHERE attempts >= 8;
 ```
 
-Run it from a one-off task, as the seed workflow does for its command.
+Run it on the server inside the database container: `on_server "docker exec shop-database psql -U postgres -d clothing_store -c 'UPDATE email_outbox SET attempts = 0 WHERE attempts >= 8'"`.
 
 ## A refund is owed
 
