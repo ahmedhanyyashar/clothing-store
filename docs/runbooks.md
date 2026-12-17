@@ -81,6 +81,10 @@ on_server "docker exec shop-database pg_restore -U postgres --clean --if-exists 
 
 The second command restores it into the running database. To restore a snapshot, create a volume from it, stop the instance, swap it in as the root volume and start the instance; the containers come back with their data.
 
+A server restored from a snapshot starts with the log variables in `/opt/shop/images`, and its instance profile may lack permission to the log group, so the app does not start. Remove the `LOG_GROUP` and `LOG_REGION` lines from the copy (or grant the permission) before `/opt/shop/shop.sh start`.
+
+The copy's maintenance timer acts on live services (email, metric). Disable the timer on the copy before it starts.
+
 1. Check `/api/ready` and an order page.
 2. Keep the damaged volume until the shop is confirmed healthy, then delete it.
 
