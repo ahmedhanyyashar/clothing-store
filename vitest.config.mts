@@ -44,6 +44,19 @@ export default defineConfig({
         },
       },
       {
+        // the Pulumi program run against mocks: part of `pnpm test`
+        extends: true,
+        test: {
+          name: "infra",
+          environment: "node",
+          include: ["infra/**/*.test.ts"],
+          exclude: [
+            ...configDefaults.exclude,
+            "infra/node_modules/**",
+          ],
+        },
+      },
+      {
         // talks to the real test database, so files run one at a time
         extends: true,
         test: {
