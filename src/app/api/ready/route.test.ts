@@ -18,7 +18,10 @@ describe("GET /api/ready", () => {
 
     expect(response.status).toBe(503)
     expect(await response.json()).toEqual({
-      status: "unavailable",
+      type: "about:blank",
+      title: "Service Unavailable",
+      status: 503,
+      detail: "The database is unavailable.",
     })
   })
 })

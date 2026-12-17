@@ -2,6 +2,7 @@ import { NextResponse } from "next/server"
 import { z } from "zod"
 
 import { getSession } from "@/features/auth/session"
+import { problemResponse } from "@/lib/problem"
 import { takeRequest } from "@/lib/rate-limit"
 import {
   MAX_PHOTO_BYTES,
@@ -49,7 +50,7 @@ const requestSchema = z.object({
 export async function POST(request: Request) {
   const session = await getSession()
   if (session?.user.role !== "ADMIN")
-    return new NextResponse(null, { status: 404 })
+    return problemResponse(404)
   if (
     !(await takeRequest(
       "presign",
@@ -58,9 +59,9 @@ export async function POST(request: Request) {
       60_000
     ))
   ) {
-    return NextResponse.json(
-      { error: "Too many uploads. Please wait a moment." },
-      { status: 429 }
+    return problemResponse(
+      429,
+      "Too many uploads. Please wait a moment."
     )
   }
 
@@ -68,13 +69,10 @@ export async function POST(request: Request) {
     await request.json().catch(() => null)
   )
   if (!parsed.success) {
-    return NextResponse.json(
-      {
-        error:
-          parsed.error.issues[0]?.message ??
-          "That is not a valid upload request.",
-      },
-      { status: 400 }
+    return problemResponse(
+      400,
+      parsed.error.issues[0]?.message ??
+        "That is not a valid upload request."
     )
   }
 

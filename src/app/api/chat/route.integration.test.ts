@@ -128,8 +128,8 @@ describe("POST /api/chat", () => {
     const response = await ask({ messages: [hello()] })
 
     expect(response.status).toBe(503)
-    expect(await response.json()).toEqual({
-      error:
+    expect(await response.json()).toMatchObject({
+      detail:
         "The assistant is resting for today. Please try again tomorrow.",
     })
   })
@@ -140,8 +140,8 @@ describe("POST /api/chat", () => {
     const response = await ask({ messages: [hello()] })
 
     expect(response.status).toBe(503)
-    expect(await response.json()).toEqual({
-      error: "The assistant is not available right now.",
+    expect(await response.json()).toMatchObject({
+      detail: "The assistant is not available right now.",
     })
   })
 

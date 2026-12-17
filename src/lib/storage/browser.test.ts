@@ -107,7 +107,7 @@ describe("uploadPhotos", () => {
         .fn()
         .mockResolvedValue(
           Response.json(
-            { error: "Up to 4 photos per product." },
+            { detail: "Up to 4 photos per product." },
             { status: 400 }
           )
         )
