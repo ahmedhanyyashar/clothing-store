@@ -15,6 +15,7 @@ import {
   verificationEmail,
 } from "@/lib/email/templates"
 import { logger } from "@/lib/logger"
+import { CLIENT_ADDRESS_HEADER } from "@/lib/rate-limit"
 
 const features = authFeatures(env)
 
@@ -107,6 +108,13 @@ export const auth = betterAuth({
         logger.error("password changed email failed", error)
       )
     }),
+  },
+  // The address comes from a header the auth route sets from the trusted
+  // proxy hop, not from x-forwarded-for, which a client can fill.
+  advanced: {
+    ipAddress: {
+      ipAddressHeaders: [CLIENT_ADDRESS_HEADER],
+    },
   },
   // Stored in the database so limits hold across server instances.
   rateLimit: {

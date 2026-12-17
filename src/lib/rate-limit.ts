@@ -38,10 +38,21 @@ export async function takeRequest(
   return allowed
 }
 
-/** The address a request came from, as the proxy in front of the shop forwards it. */
+/**
+ * The address a request came from. CloudFront is the only way to the server
+ * and appends the viewer's address to `x-forwarded-for`, after whatever the
+ * viewer sent. The entries before the last one are the client's own words, so
+ * only the last one is trusted. Without a proxy (local runs) the header is
+ * usually absent or holds one entry.
+ */
 export function clientAddress(headers: Headers) {
-  return (
-    headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    "unknown"
-  )
+  const entries = headers
+    .get("x-forwarded-for")
+    ?.split(",")
+    .map((entry) => entry.trim())
+    .filter(Boolean)
+  return entries?.at(-1) || "unknown"
 }
+
+/** Header the auth library reads the address from; set by the auth route, never by the client. */
+export const CLIENT_ADDRESS_HEADER = "x-client-address"
