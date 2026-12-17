@@ -14,6 +14,10 @@ vi.mock("@/lib/logger", () => ({
   logger: { warn: vi.fn(), info: vi.fn(), error: vi.fn() },
 }))
 
+vi.mock("@/lib/db/client", () => ({
+  prisma: { $queryRaw: vi.fn() },
+}))
+
 const request = new Request("http://localhost/api/auth/x")
 
 beforeEach(() => vi.clearAllMocks())
@@ -40,6 +44,35 @@ describe("answer", () => {
         scope: "auth",
       }
     )
+  })
+
+  it("hands the library the trusted address, not a client-made one", async () => {
+    const seen: (string | null)[] = []
+    const handle = async (forwarded: Request) => {
+      seen.push(forwarded.headers.get("x-client-address"))
+      return new Response("ok")
+    }
+    const send = (headers: Record<string, string>) =>
+      answer(
+        handle,
+        new Request("http://localhost/api/auth/x", {
+          headers,
+        })
+      )
+
+    await send({
+      "x-forwarded-for": "9.9.9.9, 203.0.113.7",
+    })
+    await send({
+      "x-forwarded-for": "8.8.8.8, 203.0.113.7",
+    })
+    await send({ "x-client-address": "7.7.7.7" })
+
+    expect(seen).toEqual([
+      "203.0.113.7",
+      "203.0.113.7",
+      null,
+    ])
   })
 
   it("passes any other answer through unlogged", async () => {

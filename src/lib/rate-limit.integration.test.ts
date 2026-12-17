@@ -54,14 +54,32 @@ describe("takeRequest", () => {
 })
 
 describe("clientAddress", () => {
-  it("takes the first forwarded address, or says unknown", () => {
+  it("takes the last forwarded address, or says unknown", () => {
     expect(
       clientAddress(
         new Headers({
-          "x-forwarded-for": "1.2.3.4, 10.0.0.1",
+          "x-forwarded-for": "9.9.9.9, 203.0.113.7",
         })
       )
-    ).toBe("1.2.3.4")
+    ).toBe("203.0.113.7")
+    expect(
+      clientAddress(
+        new Headers({ "x-forwarded-for": "203.0.113.7" })
+      )
+    ).toBe("203.0.113.7")
     expect(clientAddress(new Headers())).toBe("unknown")
+  })
+
+  it("gives a made-up leading entry no bucket of its own", () => {
+    const real = "203.0.113.7"
+    const addresses = ["1.1.1.1", "2.2.2.2", "3.3.3.3"].map(
+      (fake) =>
+        clientAddress(
+          new Headers({
+            "x-forwarded-for": `${fake}, ${real}`,
+          })
+        )
+    )
+    expect(new Set(addresses)).toEqual(new Set([real]))
   })
 })
