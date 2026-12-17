@@ -169,6 +169,12 @@ test("the data download is for signed-in users only", async ({
     }
   )
 
-  expect(response.status()).toBe(307)
-  expect(response.headers().location).toContain("/sign-in")
+  expect(response.status()).toBe(401)
+  expect(response.headers()["content-type"]).toContain(
+    "application/problem+json"
+  )
+  expect(await response.json()).toMatchObject({
+    title: "Unauthorized",
+    status: 401,
+  })
 })
