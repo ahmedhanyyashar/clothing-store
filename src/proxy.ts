@@ -30,6 +30,10 @@ const uploadOrigin = env.S3_ENDPOINT_URL
 // cookie exists, to save a round trip; it does not prove the session is valid,
 // so pages and actions still call requireUser().
 export function proxy(request: NextRequest) {
+  if (foreignAction(request)) {
+    return new NextResponse("Forbidden", { status: 403 })
+  }
+
   const { pathname, search } = request.nextUrl
   const hasSession = Boolean(getSessionCookie(request))
 
@@ -63,6 +67,28 @@ export function proxy(request: NextRequest) {
   })
   response.headers.set("Content-Security-Policy", csp)
   return response
+}
+
+// A server action posted from another origin is refused here, before the
+// framework sees it: its own origin check answers 500 with an error digest.
+// The comparison is the framework's: the origin's host against the first
+// x-forwarded-host entry, or the host header.
+function foreignAction(request: NextRequest) {
+  if (!request.headers.has("next-action")) return false
+  const origin = request.headers.get("origin")
+  if (!origin) return false
+  let originHost = "null"
+  try {
+    if (origin !== "null") originHost = new URL(origin).host
+  } catch {
+    return true
+  }
+  const host =
+    request.headers
+      .get("x-forwarded-host")
+      ?.split(",")[0]
+      ?.trim() || request.headers.get("host")
+  return originHost !== host
 }
 
 function matches(routes: string[], pathname: string) {
