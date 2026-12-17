@@ -35,7 +35,7 @@ new aws.iam.RolePolicyAttachment("snapshots", {
 export const dailySnapshots = new aws.dlm.LifecyclePolicy(
   "daily-snapshots",
   {
-    description: "Daily snapshot of the shop server's disk",
+    description: "Daily snapshot of the shop server disk",
     executionRoleArn: role.arn,
     state: "ENABLED",
     policyDetails: {

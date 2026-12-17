@@ -151,6 +151,10 @@ describe("server disk and snapshots", () => {
       "daily-snapshots"
     )
     expect(policy.state).toBe("ENABLED")
+    // the provider accepts only letters, digits, spaces and _ - . , in descriptions
+    expect(policy.description).toMatch(
+      /^[0-9A-Za-z _\-.,]{1,500}$/
+    )
     const details = policy.policyDetails
     expect(details.resourceTypes).toEqual(["VOLUME"])
     // the policy finds the disk by a tag the server's volume carries
