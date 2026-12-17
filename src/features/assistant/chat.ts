@@ -7,9 +7,9 @@ import {
   validateUIMessages,
   type UIMessage,
 } from "ai"
-import { NextResponse } from "next/server"
 
 import { logger } from "@/lib/logger"
+import { problemResponse } from "@/lib/problem"
 import {
   clientAddress,
   takeRequest,
@@ -38,8 +38,8 @@ const SYSTEM_PROMPT = `You are the shopping assistant of an online clothing stor
 
 type ChatUser = { id: string } | null
 
-const refusal = (error: string, status: number) =>
-  NextResponse.json({ error }, { status })
+const refusal = (detail: string, status: number) =>
+  problemResponse(status, detail)
 
 const invalid = () =>
   refusal("That is not a valid request.", 400)
@@ -168,14 +168,14 @@ export async function handleChat(
     parsed.data.messages,
     tools
   )
-  if (messages instanceof NextResponse) return messages
+  if (messages instanceof Response) return messages
 
   const conversation = await conversationFor(
     user,
     parsed.data.id
   )
   if (conversation === "missing")
-    return new NextResponse(null, { status: 404 })
+    return problemResponse(404)
   const conversationId = conversation ?? undefined
 
   try {

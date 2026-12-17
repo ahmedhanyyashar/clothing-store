@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/db/client"
 import { logger } from "@/lib/logger"
+import { problemResponse } from "@/lib/problem"
 
 // Readiness: can this instance serve requests that need the database? Kept
 // apart from /api/health so a database outage takes an instance out of
@@ -10,9 +11,9 @@ export async function GET() {
     return Response.json({ status: "ok" })
   } catch (error) {
     logger.error("readiness check failed", error)
-    return Response.json(
-      { status: "unavailable" },
-      { status: 503 }
+    return problemResponse(
+      503,
+      "The database is unavailable."
     )
   }
 }

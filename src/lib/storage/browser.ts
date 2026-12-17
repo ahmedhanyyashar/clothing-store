@@ -78,11 +78,11 @@ async function requestUploads(files: File[]) {
     }),
   })
   if (!response.ok) {
-    const { error } = (await response
+    const { detail } = (await response
       .json()
-      .catch(() => ({}))) as { error?: string }
+      .catch(() => ({}))) as { detail?: string }
     throw new Error(
-      error ?? "Could not prepare the upload."
+      detail ?? "Could not prepare the upload."
     )
   }
   const { uploads } = (await response.json()) as {

@@ -8,16 +8,14 @@ import {
   PaymentMismatchError,
 } from "@/features/payments/webhook"
 import { logger } from "@/lib/logger"
+import { problemResponse } from "@/lib/problem"
 
 // The signature is the only authentication: Stripe signs the exact bytes of the
 // body, so it is read as text and never parsed before it is verified.
 export async function POST(request: Request) {
   const signature = request.headers.get("stripe-signature")
   if (!signature) {
-    return NextResponse.json(
-      { error: "Missing signature" },
-      { status: 400 }
-    )
+    return problemResponse(400, "Missing signature")
   }
 
   const body = await request.text()
@@ -29,10 +27,7 @@ export async function POST(request: Request) {
       env.STRIPE_WEBHOOK_SECRET
     )
   } catch {
-    return NextResponse.json(
-      { error: "Invalid signature" },
-      { status: 400 }
-    )
+    return problemResponse(400, "Invalid signature")
   }
 
   try {
@@ -48,10 +43,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ received: true })
     }
     logger.error("stripe webhook failed", error)
-    return NextResponse.json(
-      { error: "Failed" },
-      { status: 500 }
-    )
+    return problemResponse(500, "Failed")
   }
   return NextResponse.json({ received: true })
 }
