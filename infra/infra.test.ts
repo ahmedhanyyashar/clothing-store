@@ -201,4 +201,23 @@ describe("alarms", () => {
       expect(filter.pattern).toContain("$.message")
     }
   })
+
+  it("emails when more than 20 sign-ins fail in ten minutes", () => {
+    const alarm = one(
+      "aws:cloudwatch/metricAlarm:MetricAlarm",
+      "sign-in-failed"
+    )
+    expect(alarm.period).toBe(600)
+    expect(alarm.statistic).toBe("Sum")
+    expect(alarm.threshold).toBe(20)
+    expect(alarm.comparisonOperator).toBe(
+      "GreaterThanThreshold"
+    )
+    expect(alarm.alarmActions).toHaveLength(1)
+    const filter = one(
+      "aws:cloudwatch/logMetricFilter:LogMetricFilter",
+      "sign-in-failed"
+    )
+    expect(filter.pattern).toContain("sign-in failed")
+  })
 })

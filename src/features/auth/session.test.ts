@@ -7,8 +7,13 @@ import {
 } from "vitest"
 
 import { auth } from "@/features/auth/auth"
+import { logger } from "@/lib/logger"
 
 import { requireRole, requireUser } from "./session"
+
+vi.mock("@/lib/logger", () => ({
+  logger: { warn: vi.fn(), info: vi.fn(), error: vi.fn() },
+}))
 
 vi.mock("@/features/auth/auth", () => ({
   auth: { api: { getSession: vi.fn() } },
@@ -112,6 +117,19 @@ describe("requireRole", () => {
     await expect(
       requireRole("ADMIN", "/admin")
     ).rejects.toThrow("not-found")
+    expect(logger.warn).toHaveBeenCalledWith(
+      "permission denied",
+      { role: "ADMIN" }
+    )
+  })
+
+  it("does not log a permission denial for a user with the role", async () => {
+    signedInAs("ADMIN")
+    vi.mocked(logger.warn).mockClear()
+
+    await requireRole("ADMIN", "/admin")
+
+    expect(logger.warn).not.toHaveBeenCalled()
   })
 
   it("sends a signed-out visitor to sign in first", async () => {

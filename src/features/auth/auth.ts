@@ -5,6 +5,7 @@ import { nextCookies } from "better-auth/next-js"
 
 import { env } from "@/env"
 import { authFeatures } from "@/features/auth/features"
+import { logFailedSignIn } from "@/features/auth/sign-in-log"
 import { PASSWORD_MIN_LENGTH } from "@/features/auth/validations"
 import { prisma } from "@/lib/db/client"
 import { sendEmail } from "@/lib/email/mailer"
@@ -85,6 +86,7 @@ export const auth = betterAuth({
     // The owner is told whenever the password changes, so a change they did
     // not make is noticed. Not awaited, like the other emails here.
     after: createAuthMiddleware(async (ctx) => {
+      logFailedSignIn(ctx.path, ctx.context.returned)
       if (ctx.path !== "/change-password") return
       // a refused change (wrong current password) comes back as an error
       const returned = ctx.context.returned

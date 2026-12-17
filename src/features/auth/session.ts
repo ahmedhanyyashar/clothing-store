@@ -6,6 +6,7 @@ import { auth } from "@/features/auth/auth"
 import { sessionRefusal } from "@/features/auth/session-limits"
 import type { Role } from "@/generated/prisma/enums"
 import { prisma } from "@/lib/db/client"
+import { logger } from "@/lib/logger"
 
 /**
  * The current session, or null when signed out or when the session is past its
@@ -53,7 +54,10 @@ export async function requireRole(
   returnTo: string
 ) {
   const user = await requireUser(returnTo)
-  if (user.role !== role) notFound()
+  if (user.role !== role) {
+    logger.warn("permission denied", { role })
+    notFound()
+  }
   return user
 }
 
