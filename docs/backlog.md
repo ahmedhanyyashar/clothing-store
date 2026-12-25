@@ -96,10 +96,10 @@ Every open piece of work and every accepted boundary, in one place. Each ticket 
 
 ## Accepted boundaries
 
-Not work. These are limits of version 1 that follow from the brief.
+Not work. These are the deliberate limits of version 1.
 
 - **One currency (USD) and one language (English).** Money goes through one formatter and text is kept out of logic so another can be added.
-- **No regional tax, invoices, receipts or returns.** The order confirmation email is the receipt (brief).
+- **No regional tax, invoices, receipts or returns.** The order confirmation email is the receipt.
 - **The cart is per browser.** Signing in on another device starts with an empty cart.
 - **The product list cannot be sorted by stock.** Stock is a sum over sizes, not a column.
 - **One AWS environment, sized small.** High availability and data protection are settings, off by default, so the stack can be removed with one command.
