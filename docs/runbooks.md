@@ -103,6 +103,13 @@ Carried out on 2026-12-10 with PostgreSQL 16 containers (the engine the database
 7. Run `pnpm db:deploy` against the restored database; it reports no pending migrations.
 8. Remove both containers with `docker rm -f drill-src drill-new`.
 
+### Server drill
+
+Carried out on 2026-12-17 on a throwaway AWS server.
+
+- Restore from a snapshot taken that minute: ready in 277 s against a target of 4 hours. The orders (75) and products (14) matched the live counts. With the daily policy, up to one day of data can be lost.
+- Rollback to the previous image against the migrated database: ready in 14 s, rolled forward again in 7 s, with no migration pending. The drill edited the server's image file and left the `latest` tag in the registry alone, so the tag commands under Roll back were not exercised.
+
 ## A payment did not match
 
 The shop kept the order as it was and logged `stripe payment did not match its order`. No retry follows, because the same event would fail the same way.

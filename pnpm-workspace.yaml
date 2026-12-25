@@ -7,3 +7,8 @@ allowBuilds:
   esbuild: false
   workerd: false
   core-js: false
+
+# better-auth brings mysql2 along, unused here; releases before 3.25 have a
+# published SQL injection advisory that fails the audit in CI.
+overrides:
+  mysql2: ^3.25.0
