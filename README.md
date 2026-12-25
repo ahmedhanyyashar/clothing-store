@@ -146,7 +146,7 @@ A short list; [docs/features.md](docs/features.md) has the detail of each.
 
 ## Limits
 
-The shop is version 1 of a brief, and some limits are deliberate: one currency (USD) and one language, no tax, invoices or returns, a cart per browser, no second factor for admins, no preview deployments, one small AWS environment served on its CloudFront address, and the email of an account cannot change. [docs/backlog.md](docs/backlog.md) lists each with its reason, and the open work.
+The shop is at version 1, and some limits are deliberate: one currency (USD) and one language, no tax, invoices or returns, a cart per browser, no second factor for admins, no preview deployments, one small AWS environment served on its CloudFront address, and the email of an account cannot change. [docs/backlog.md](docs/backlog.md) lists each with its reason, and the open work.
 
 ## Quality
 
@@ -223,7 +223,6 @@ public/products/  sample product photos, with their credits
 
 ## More documentation
 
-- [docs/brief.md](docs/brief.md): the product, its users, scope and non-goals.
 - [docs/requirements.md](docs/requirements.md): what the product must do, with acceptance criteria.
 - [docs/domain.md](docs/domain.md): the glossary, entities, invariants and status rules.
 - [docs/flows.md](docs/flows.md): the user journeys, with diagrams.
