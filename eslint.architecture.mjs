@@ -1,5 +1,5 @@
-// The dependency rules of docs/standards.md (D1 to D6, S3) as lint rules.
-// FEATURE_USES is the dependency table of the standards; the two change together.
+// The dependency rules of CONTRIBUTING.md (D1 to D6, S3) as lint rules.
+// FEATURE_USES is the dependency table there; the two change together.
 
 /** What each feature may import from other features. `lib/` is always allowed. */
 export const FEATURE_USES = {
@@ -86,7 +86,7 @@ const featureOf = (feature) => {
       `@/features/${other}`,
       `@/features/${other}/**`,
     ],
-    message: `D2: ${feature} may not use ${other}; see the dependency table in docs/standards.md.`,
+    message: `D2: ${feature} may not use ${other}; see the dependency table in CONTRIBUTING.md.`,
   }))
 }
 

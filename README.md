@@ -31,7 +31,7 @@ flowchart LR
   GH["GitHub Actions"] -- "build, migrate, roll out" --> ECR --> App
 ```
 
-The server accepts web traffic only from CloudFront, and Postgres is reachable only from the app container on the same machine. The stack costs about 12 USD a month ([docs/costs.md](docs/costs.md)). [infra/README.md](infra/README.md) has the full topology and how to apply and remove it.
+The server accepts web traffic only from CloudFront, and Postgres is reachable only from the app container on the same machine. The stack costs about 12 USD a month. [infra/README.md](infra/README.md) has the full topology and how to apply and remove it.
 
 ## Stack
 
@@ -127,8 +127,6 @@ Only a few places read `process.env` directly, each for a reason:
 
 ## What the shop does
 
-A short list; [docs/features.md](docs/features.md) has the detail of each.
-
 - **Shop and cart:** filter, search and sort in the URL; a cart in the browser that the server prices.
 - **Accounts:** verified email or Google sign-in, saved addresses, order history.
 - **Checkout and payments:** card (Stripe) or cash on delivery, with stock held from the moment the order is made.
@@ -146,7 +144,66 @@ A short list; [docs/features.md](docs/features.md) has the detail of each.
 
 ## Limits
 
-The shop is at version 1, and some limits are deliberate: one currency (USD) and one language, no tax, invoices or returns, a cart per browser, no second factor for admins, no preview deployments, one small AWS environment served on its CloudFront address, and the email of an account cannot change. [docs/backlog.md](docs/backlog.md) lists each with its reason, and the open work.
+The shop is at version 1, and some limits are deliberate: one currency (USD) and one language, no tax, invoices or returns, a cart per browser, no second factor for admins, no preview deployments, one small AWS environment served on its CloudFront address, and the email of an account cannot change. [docs/known-limitations.md](docs/known-limitations.md) lists each with its reason.
+
+## Visitor analytics
+
+The shop can send anonymous visitor events to PostHog. It is off unless a project key is set, and even then it starts only after the visitor chooses "Allow analytics" in the cookie banner. It sits beside Google Analytics and shares the same choice: "Essential only" keeps both off, and "Cookie settings" withdraws both.
+
+The analytics wrapper (`src/lib/analytics.ts`) reads the same consent cookie as the Google Analytics gate. It starts PostHog when analytics is allowed and stops it when the choice is withdrawn; allowing again in the same page session resumes capturing. No component has to be mounted first.
+
+### What is collected
+
+- A page view for each route change, with the path only. The query string is never sent, so search words and filters stay out.
+- The events below, each with at most three properties.
+- A `product` property on every event, set to `clothing-store`.
+- The browser's own request data that PostHog reads on receipt (browser, operating system, screen size). The IP address is not stored.
+
+### What is not collected
+
+- No cookie and no localStorage entry. PostHog runs in cookieless mode: it derives a daily visitor id on its server from the request, so a visit can be followed across page loads with nothing stored in the browser.
+- No names, emails, addresses, order numbers, ids of people, or free text. The assistant event carries no message text.
+- No autocapture of clicks or input values.
+- No session replay, unless it is switched on (below). When on, every input and all text is masked.
+- No identification of visitors.
+
+### Environment variables
+
+| Variable                     | Purpose                                                      |
+| ---------------------------- | ------------------------------------------------------------ |
+| `NEXT_PUBLIC_POSTHOG_KEY`    | PostHog project key; no analytics code or address without it |
+| `NEXT_PUBLIC_POSTHOG_HOST`   | Where events go; defaults to `https://eu.i.posthog.com`      |
+| `NEXT_PUBLIC_POSTHOG_REPLAY` | `1` records sessions with all text and inputs masked         |
+
+The PostHog project must have its cookieless server hash mode setting set to Stateless (project settings, Web analytics), or events from a cookieless browser are rejected. All three are optional and are read when the app is built. With a key set, the Content-Security-Policy allows the host (and, for the PostHog cloud regions, its assets host) in `connect-src`; without a key the policy is unchanged.
+
+### Events
+
+One event per step of the main journey, in funnel order. Every event also carries `product`.
+
+| #   | Event                    | When                                   | Properties                    |
+| --- | ------------------------ | -------------------------------------- | ----------------------------- |
+| 1   | `product_list_viewed`    | The shop list is shown                 | `results` (number of matches) |
+| 2   | `product_viewed`         | A product page is shown                | `category`, `type`            |
+| 3   | `cart_item_added`        | "Add to cart" succeeds                 | `size`, `quantity`            |
+| 4   | `checkout_started`       | The checkout page is shown with a cart | `items` (number of lines)     |
+| 5   | `assistant_message_sent` | A message is sent to the assistant     | none                          |
+| 6   | `order_placed`           | The order is created                   | `payment_method`, `items`     |
+
+Page views (`$pageview`) are sent besides these.
+
+### How to turn it off
+
+- For everyone: leave `NEXT_PUBLIC_POSTHOG_KEY` unset and rebuild. No PostHog code is loaded and no PostHog address is allowed.
+- For one visitor: "Essential only" in the cookie banner, or "Cookie settings" in the footer to withdraw.
+
+### How to verify
+
+- Build without the key and open the shop: the browser makes no request to PostHog, and the `Content-Security-Policy` header lists no PostHog address.
+- Build with a key and a host you control. Before the choice, no request is made. After "Allow analytics", one journey (list, product, add to cart, checkout, assistant message, order) arrives in the funnel order above, each event with `product`.
+- In the browser's storage panel, no cookie other than `consent` and no localStorage entry is added by analytics.
+- When driving the app with an automated browser against a real PostHog project, the library drops events from a headless browser: hide `navigator.webdriver` and `navigator.userAgentData`, and set a user agent without `HeadlessChrome`.
+- Run `pnpm test`; `src/lib/analytics.test.ts` and `src/features/consent/components/Visitors.test.tsx` cover the key and consent gates, including withdrawing and allowing again.
 
 ## Quality
 
@@ -213,7 +270,7 @@ src/test/         test helpers and global setup
 prisma/           schema and migrations
 docker/           local PostgreSQL (development and test databases) the mail catcher and a stand-in for the Stripe API
 e2e/              end-to-end tests (Playwright)
-docs/             requirements, decisions, features, backlog, runbooks, security review, screenshots, demo video
+docs/             architecture, decisions, known limitations, runbooks, licences, screenshots, demo video
 infra/            the AWS infrastructure (Pulumi), by tier
 Dockerfile        the app image and the migration image
 public/products/  sample product photos, with their credits
@@ -223,14 +280,10 @@ public/products/  sample product photos, with their credits
 
 ## More documentation
 
-- [docs/requirements.md](docs/requirements.md): what the product must do, with acceptance criteria.
-- [docs/domain.md](docs/domain.md): the glossary, entities, invariants and status rules.
-- [docs/flows.md](docs/flows.md): the user journeys, with diagrams.
-- [docs/architecture.md](docs/architecture.md) and [docs/standards.md](docs/standards.md): the structure and the rules for the code.
+- [docs/architecture.md](docs/architecture.md): the structure of the code and where it runs.
 - [docs/decisions.md](docs/decisions.md): the reasoning behind the main choices, numbered.
-- [docs/backlog.md](docs/backlog.md): open work and accepted boundaries.
+- [docs/known-limitations.md](docs/known-limitations.md): what the shop does not do.
 - [docs/runbooks.md](docs/runbooks.md): what to do for each alert, and the release checklist.
-- [docs/security-review.md](docs/security-review.md): the requirements and the OWASP chapters mapped to the code, with the findings.
 - [docs/licences.md](docs/licences.md): the licences of the dependencies. The project itself is under the [MIT licence](LICENSE).
 - [infra/README.md](infra/README.md): the AWS topology, cost, and how to apply and remove it.
 - [CONTRIBUTING.md](CONTRIBUTING.md): the workflow and the conventions.

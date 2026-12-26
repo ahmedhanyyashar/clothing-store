@@ -4,7 +4,7 @@ Guidance for AI coding agents. This file holds only the rules that are easy to b
 
 - [CONTRIBUTING.md](CONTRIBUTING.md): workflow, commits, general code conventions (strict TypeScript, `@/` alias, Prettier import order, no `console.log`).
 - [README.md](README.md): stack, layout and commands (`package.json` has every script).
-- [docs/features.md](docs/features.md): what each feature does. [docs/decisions.md](docs/decisions.md): why, as numbered decisions ("decision N" below). [docs/backlog.md](docs/backlog.md): open work and accepted boundaries.
+- [docs/decisions.md](docs/decisions.md): why, as numbered decisions ("decision N" below). [docs/known-limitations.md](docs/known-limitations.md): what is left out, and why.
 
 Record a design decision in `docs/decisions.md` in the same pull request that makes it. Add a dependency only when the platform and the existing dependencies do not cover the need.
 

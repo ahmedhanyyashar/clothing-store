@@ -55,9 +55,8 @@ your own: a CloudFront certificate for one must be in `us-east-1`.
 With the stack running and no traffic, about **$12 a month** in `eu-north-1`:
 the server $6.28, its 20 GB disk $1.67, the public IPv4 address $3.65, and under
 $1 for the registry, the photo bucket and the two alarms. CloudFront stays in
-its free tier at demonstration traffic. [../docs/costs.md](../docs/costs.md) is
-the itemised estimate, made by the `tools cost` estimator from `pulumi preview
---json`, server and disk included. The budget alert emails you at 80% of
+its free tier at demonstration traffic. The figure comes
+from an estimate of `pulumi preview --json`, server and disk included. The budget alert emails you at 80% of
 `budgetUsd` (20 by default).
 
 It is meant to be applied for a demonstration and then removed with
