@@ -1,6 +1,6 @@
 # Architecture
 
-What the system is made of, how the parts depend on each other, and where it runs. Rules for writing code inside this structure are in [standards.md](standards.md). Individual choices and their reasons are recorded in [decisions.md](decisions.md).
+What the system is made of, how the parts depend on each other, and where it runs. Rules for writing code inside this structure are in [CONTRIBUTING.md](../CONTRIBUTING.md#engineering-standards). Individual choices and their reasons are recorded in [decisions.md](decisions.md).
 
 ## Context
 
@@ -80,13 +80,13 @@ flowchart TB
   composed --> base
 ```
 
-| Layer                  | Holds                                                                                                                                                                            | May use                                                                                                   |
-| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| **`app/`**             | Routes. Reads the request, checks access, calls a feature, renders its components                                                                                                | Everything below                                                                                          |
-| **Composing features** | Journeys that join several domains: checkout (cart, address, orders, payments), account (auth, address, orders, payments), admin (catalog, address, orders, payments), assistant | Domain and base features, `lib/`                                                                          |
-| **Domain features**    | One business capability each: **orders** (place, cancel, statuses, queries), **payments** (provider sessions, events, refunds), **cart** (the cart and its pricing view)         | Base features, `lib/`; and each other only as the dependency table in [standards.md](standards.md) allows |
-| **Base features**      | Capabilities others build on: **auth** (identity, sessions, guards), **catalog** (products), **address**, **consent**                                                            | `lib/`; and each other only as the dependency table in [standards.md](standards.md) allows                |
-| **`lib/`**             | Code with no knowledge of the shop's features                                                                                                                                    | Nothing from features                                                                                     |
+| Layer                  | Holds                                                                                                                                                                            | May use                                                                                                                               |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| **`app/`**             | Routes. Reads the request, checks access, calls a feature, renders its components                                                                                                | Everything below                                                                                                                      |
+| **Composing features** | Journeys that join several domains: checkout (cart, address, orders, payments), account (auth, address, orders, payments), admin (catalog, address, orders, payments), assistant | Domain and base features, `lib/`                                                                                                      |
+| **Domain features**    | One business capability each: **orders** (place, cancel, statuses, queries), **payments** (provider sessions, events, refunds), **cart** (the cart and its pricing view)         | Base features, `lib/`; and each other only as the dependency table in [standards.md](../CONTRIBUTING.md#engineering-standards) allows |
+| **Base features**      | Capabilities others build on: **auth** (identity, sessions, guards), **catalog** (products), **address**, **consent**                                                            | `lib/`; and each other only as the dependency table in [standards.md](../CONTRIBUTING.md#engineering-standards) allows                |
+| **`lib/`**             | Code with no knowledge of the shop's features                                                                                                                                    | Nothing from features                                                                                                                 |
 
 Two consequences that shape the code:
 
@@ -117,7 +117,7 @@ Environments:
 | **Test**       | Automated tests, separate database | Created and reset by the tests                                          |
 | **Production** | The live shop                      | Cloud database, bucket and payment account                              |
 
-Production is one ARM server (`t4g.micro`, 1 GB) in a public subnet, running the application and PostgreSQL as two containers on a private Docker network. The server accepts web traffic only from the CDN's addresses, the database port is not published, and the server is managed through Systems Manager, so no administration port is open. The app and the database together use about 600 of the 900 MiB the server has available (measured by `infra/server/measure-memory.sh`; [infra/README.md](../infra/README.md) has the figures). The cost is in [costs.md](costs.md). The infrastructure is defined as code and changed only through it.
+Production is one ARM server (`t4g.micro`, 1 GB) in a public subnet, running the application and PostgreSQL as two containers on a private Docker network. The server accepts web traffic only from the CDN's addresses, the database port is not published, and the server is managed through Systems Manager, so no administration port is open. The app and the database together use about 600 of the 900 MiB the server has available (measured by `infra/server/measure-memory.sh`; [infra/README.md](../infra/README.md) has the figures). The cost is in. The infrastructure is defined as code and changed only through it.
 
 ## Cross-cutting design
 
