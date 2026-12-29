@@ -91,6 +91,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
+      # the infrastructure tests import their own packages
+      - run: npm ci
+        working-directory: infra
       - run: pnpm test
       - run: pnpm test:integration
 
