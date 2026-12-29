@@ -4,7 +4,7 @@ An online clothing store built end to end with Next.js and TypeScript: a shop, a
 
 <img src="docs/screenshots/home.png" alt="The home page" width="100%">
 
-**Demo:** the shop runs at [d1rvmfi6e4uyu4.cloudfront.net](https://d1rvmfi6e4uyu4.cloudfront.net); use "Use the demo shopper" or "Use the demo admin" on the sign-in page. Watch the [demo video](docs/demo/demo.mp4) (a shopper buys a tee, an admin confirms the order), see more [screenshots](docs/screenshots), or run it locally: `pnpm db:seed` loads the demo data first.
+**Demo:** the shop runs at [d1rvmfi6e4uyu4.cloudfront.net](https://d1rvmfi6e4uyu4.cloudfront.net); use "Use the demo shopper" or "Use the demo admin" on the sign-in page. Watch the [demo video](docs/demo/demo.mp4) (a shopper buys a tee, an admin confirms the order), see more [screenshots](docs/screenshots), or run it locally with `pnpm demo`.
 
 ## What it demonstrates
 
@@ -54,6 +54,17 @@ The server accepts web traffic only from CloudFront, and Postgres is reachable o
 ## Getting started
 
 Requires [Node.js](https://nodejs.org) 24, [pnpm](https://pnpm.io) 12 (`corepack enable` picks up the pinned version) and [Docker](https://www.docker.com).
+
+To look around with demo data, one command is enough once Docker is running:
+
+```bash
+pnpm install
+pnpm demo
+```
+
+It creates a `.env` if there is none, starts the services, applies the migrations, loads the sample catalog and the demo accounts and orders into an empty shop, and runs the app on http://localhost:3000. Running it again keeps the data. Ctrl+C stops the app and `pnpm compose:down` stops the containers (the database keeps its data; photos uploaded to the local storage are lost).
+
+To run the steps one at a time:
 
 ```bash
 pnpm install
@@ -131,7 +142,7 @@ Only a few places read `process.env` directly, each for a reason:
 - **Accounts:** verified email or Google sign-in, saved addresses, order history.
 - **Checkout and payments:** card (Stripe) or cash on delivery, with stock held from the moment the order is made.
 - **Admin:** a dashboard, sortable order and product lists, order handling with refunds, product editing with photos, an audit log.
-- **Demo mode:** demo accounts and 72 sample orders (`pnpm db:seed`), with a demo admin.
+- **Demo mode:** demo accounts and 72 sample orders (`pnpm demo` or `pnpm db:seed`), with a demo admin.
 - **Privacy and security:** legal pages, cookie consent, a Content-Security-Policy.
 
 ## Infrastructure and deployment
@@ -228,6 +239,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the workflow, and [docs/decisions.md]
 | Script                                      | Purpose                                                                                            |
 | ------------------------------------------- | -------------------------------------------------------------------------------------------------- |
 | `pnpm dev`                                  | Start the development server                                                                       |
+| `pnpm demo`                                 | Start the services and the app with demo data                                                      |
 | `pnpm build` / `pnpm start`                 | Production build, and serve it                                                                     |
 | `pnpm lint` / `pnpm lint:fix`               | Check, or fix, lint errors                                                                         |
 | `pnpm format` / `pnpm format:check`         | Write, or check, formatting                                                                        |
