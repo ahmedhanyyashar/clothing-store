@@ -4,11 +4,7 @@
 // containers.
 import { spawn, spawnSync } from "node:child_process"
 import { randomBytes } from "node:crypto"
-import {
-  existsSync,
-  readFileSync,
-  writeFileSync,
-} from "node:fs"
+import { readFileSync, writeFileSync } from "node:fs"
 import { fileURLToPath } from "node:url"
 
 process.chdir(fileURLToPath(new URL("..", import.meta.url)))
@@ -22,7 +18,7 @@ function run(command) {
 }
 
 // a first run gets a .env from the template; one that exists is left alone
-if (!existsSync(".env")) {
+try {
   const settings = readFileSync(".env.example", "utf8")
     .replace(
       "replace-with-output-of-openssl-rand-base64-32",
@@ -32,6 +28,8 @@ if (!existsSync(".env")) {
     .replace(/^GOOGLE_CLIENT_(ID|SECRET)=.*\r?\n/gm, "")
   writeFileSync(".env", settings, { flag: "wx" })
   console.log("Created .env from .env.example.")
+} catch (error) {
+  if (error.code !== "EEXIST") throw error
 }
 
 run("pnpm compose")

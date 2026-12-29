@@ -74,13 +74,14 @@ RUN node scripts/bundle-seed.mjs
 # Pin the migration tooling to exactly the versions the app was built with.
 # `effect`, which the Prisma CLI pulls in, is raised past a high advisory in
 # the version the CLI asks for (found by the image scan in CI); drop the
-# override once the CLI asks for a fixed version itself.
+# override once the CLI asks for a fixed version itself. `mysql2`, unused here,
+# is raised past a high advisory as in pnpm-workspace.yaml.
 RUN mkdir /migrate && node -e '\
 const v = (p) => require(`${p}/package.json`).version; \
 require("fs").writeFileSync("/migrate/package.json", JSON.stringify({ \
   private: true, \
   dependencies: { prisma: v("prisma"), dotenv: v("dotenv") }, \
-  overrides: { effect: "3.22.1" } \
+  overrides: { effect: "3.22.1", mysql2: "^3.25.0" } \
 }))'
 
 # ---- migrate: one-off `prisma migrate deploy` job --------------------------
